@@ -7,6 +7,7 @@
  */
 import { API_MODE } from "./api";
 import { PARTICIPANT_SURFACE_ENABLED } from "./participant-flag";
+import { MOCK_DEMO_ENABLED } from "./mock-demo-flag";
 
 let started: Promise<void> | null = null;
 
@@ -33,6 +34,14 @@ function scenarioFromLocation(): {
   if (typeof location === "undefined") return {};
   const mock = new URLSearchParams(location.search).get("mock");
   switch (mock) {
+    case "reset":
+      // Demo only: forget everything this browser kept (accounts registered in the demo included)
+      // and start again from the clean demo. The parameter is dropped so a reload does not repeat it.
+      for (const area of [localStorage, sessionStorage]) {
+        for (const key of Object.keys(area)) if (key.startsWith("masaha.mock.")) area.removeItem(key);
+      }
+      history.replaceState(null, "", location.pathname);
+      return MOCK_DEMO_ENABLED ? { demo: true } : {};
     case "demo":
       // The populated demo (packages/mocks/src/demo.ts): every screen starts with linked records.
       return { demo: true };
@@ -63,12 +72,9 @@ function scenarioFromLocation(): {
       // A demo deployment (NEXT_PUBLIC_MOCK_DEMO=on, inlined at build time) opens on the populated
       // demo when no other scenario is asked for. Every other build, the e2e ones included, starts
       // empty as before.
-      return mock === null && MOCK_DEMO_DEFAULT ? { demo: true } : {};
+      return mock === null && MOCK_DEMO_ENABLED ? { demo: true } : {};
   }
 }
-
-/** Build-time literal: only a mock demo deployment sets it. It never reaches an API build's data. */
-const MOCK_DEMO_DEFAULT = process.env.NEXT_PUBLIC_MOCK_DEMO === "on";
 
 export function startMocks(): Promise<void> {
   if (started) return started;

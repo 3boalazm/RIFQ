@@ -149,31 +149,43 @@ const DELETED_KEY = "masaha.mock.deleted";
 /** The populated demo's state (`demo: true` only), so it survives a reload until the tab closes. */
 const DEMO_KEY = "masaha.mock.demo";
 
-const browserStore = {
-  read<T>(key: string): T | undefined {
+/**
+ * Browser storage for the mock. sessionStorage everywhere, except the populated demo, which uses
+ * localStorage so an account registered in the demo survives closing the tab, as a real account
+ * would (D57). `msw/node` has neither, so the tests never persist anything.
+ */
+const browserStoreFor = (kind: "sessionStorage" | "localStorage") => {
+  const area = (): Storage | undefined => {
     try {
-      if (typeof sessionStorage === "undefined") return undefined;
-      const raw = sessionStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as T) : undefined;
+      return typeof globalThis[kind] === "undefined" ? undefined : globalThis[kind];
     } catch {
       return undefined;
     }
-  },
-  write(key: string, value: unknown): void {
-    try {
-      if (typeof sessionStorage === "undefined") return;
-      sessionStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // Storage disabled: the mock simply behaves like a server that dropped the session.
-    }
-  },
-  remove(key: string): void {
-    try {
-      if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(key);
-    } catch {
-      // Nothing to do.
-    }
-  },
+  };
+  return {
+    read<T>(key: string): T | undefined {
+      try {
+        const raw = area()?.getItem(key);
+        return raw ? (JSON.parse(raw) as T) : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    write(key: string, value: unknown): void {
+      try {
+        area()?.setItem(key, JSON.stringify(value));
+      } catch {
+        // Storage disabled: the mock simply behaves like a server that dropped the session.
+      }
+    },
+    remove(key: string): void {
+      try {
+        area()?.removeItem(key);
+      } catch {
+        // Nothing to do.
+      }
+    },
+  };
 };
 
 /** Same gate as the API middleware: every non-GET needs the double-submit header. */
@@ -198,6 +210,7 @@ export function createHandlers({
   deletionEnabled = false,
   demo = false,
 }: HandlerOptions = {}): RequestHandler[] {
+  const browserStore = browserStoreFor(demo ? "localStorage" : "sessionStorage");
   const reviewer = createSession();
   const admin = createSession();
   admin.me = {
@@ -541,9 +554,15 @@ export function createHandlers({
       staff: Record<string, Pick<MockSession, "attempts" | "comments">>;
       invites: [string, typeof seedInvite][];
       participant?: unknown;
+      /** Accounts registered in the demo (the D37 flow), so their owner can sign in again later. */
+      users?: { email: string; me: MockSession["me"]; password: string; consents: ConsentRow[] }[];
       nextAttempt: number;
       nextInvite: number;
     };
+    const registeredEntries = () =>
+      [...accounts.entries()].filter(
+        ([key, account]) => key !== "__guest__" && account.me.accountId.startsWith("mock-account-"),
+      );
     const staffEntries = () =>
       [...accounts.entries()].filter(
         ([key, account]) =>
@@ -568,6 +587,15 @@ export function createHandlers({
       for (const [token, invite] of saved.invites) issuedInvites.set(token, invite);
       nextAttempt = saved.nextAttempt;
       nextInvite = saved.nextInvite;
+      for (const user of saved.users ?? []) {
+        if (deletedAccountIds.has(user.me.accountId)) continue;
+        // The tab that registered may still be signed in: keep that session object as the account.
+        const account = session.me.accountId === user.me.accountId ? session : createSession();
+        account.me = { ...user.me };
+        accounts.set(user.email, account);
+        loginPasswordByEmail.set(user.email, user.password);
+        if (!accepted.has(account)) accepted.set(account, user.consents);
+      }
     } else {
       const seeded = seedDemo({
         now: Date.now(),
@@ -628,6 +656,12 @@ export function createHandlers({
           ...(participantStore
             ? { participant: serializeParticipantStore(participantStore) }
             : {}),
+          users: registeredEntries().map(([email, account]) => ({
+            email,
+            me: account.me,
+            password: loginPasswordByEmail.get(email) ?? "",
+            consents: accepted.get(account) ?? [],
+          })),
           nextAttempt,
           nextInvite,
         } satisfies DemoSnapshot);
@@ -644,6 +678,25 @@ export function createHandlers({
     return created;
   };
   return [
+    // Demo only (D57): the demo sends no email, so the code screen reads the pending code here.
+    // Never registered outside the demo; the real API has no such route.
+    ...(demo && serveParticipant
+      ? [
+          http.get(`${baseUrl}/mock/demo-code`, async () => {
+            await pause();
+            if (
+              unauthenticated() ||
+              !pendingRegistration ||
+              pendingRegistration.guestAccountId !== session.me.accountId
+            )
+              return problemResponse(404, "no pending registration", "NO_PENDING_REGISTRATION");
+            return HttpResponse.json({
+              code: pendingRegistration.code,
+              existing: pendingRegistration.existing,
+            });
+          }),
+        ]
+      : []),
     ...versions.handlers,
     http.get(`${baseUrl}/health/live`, () => HttpResponse.json({ status: "ok", version: "mock" })),
     http.get(`${baseUrl}/health/ready`, () =>

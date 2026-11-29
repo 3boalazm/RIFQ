@@ -245,6 +245,11 @@ export const ar: Record<string, string> = {
   "participant.registration.unavailable": "تعذّر إرسال رسالة التأكيد الآن. حاول مجدداً لاحقاً.",
   "participant.registration.invalidForm": "تحقّق من البريد الإلكتروني وكلمة المرور وحاول مجدداً.",
   "participant.registration.noPending": "لا يوجد تسجيل بانتظار التأكيد. ابدأ التسجيل من جديد.",
+  "participant.registration.demoNotice":
+    "نسخة عرض: الحساب يُحفظ في هذا المتصفح فقط ولا يُرسل أي بريد. لا تستخدم كلمة مرور حقيقية.",
+  "participant.registration.demoCode": "نسخة عرض: لا يُرسل بريد فعلاً. رمز التأكيد: {code}",
+  "participant.registration.demoExisting":
+    "نسخة عرض: هذا البريد مسجّل من قبل في هذا المتصفح. سجّل الدخول به.",
   "participant.registration.haveAccount": "عندك حساب بالفعل؟",
   "participant.registration.signIn": "سجّل الدخول",
 
