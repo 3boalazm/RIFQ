@@ -28,10 +28,14 @@ function scenarioFromLocation(): {
   insightsRecords?: boolean;
   deletionEnabled?: boolean;
   slowReads?: boolean;
+  demo?: boolean;
 } {
   if (typeof location === "undefined") return {};
   const mock = new URLSearchParams(location.search).get("mock");
   switch (mock) {
+    case "demo":
+      // The populated demo (packages/mocks/src/demo.ts): every screen starts with linked records.
+      return { demo: true };
     case "surface-disabled":
       return { surfaceDisabled: true };
     case "attempt-closed":
@@ -56,9 +60,15 @@ function scenarioFromLocation(): {
       // proves the measurement waits for the data-bound content, not just the first paint.
       return { slowReads: true };
     default:
-      return {};
+      // A demo deployment (NEXT_PUBLIC_MOCK_DEMO=on, inlined at build time) opens on the populated
+      // demo when no other scenario is asked for. Every other build, the e2e ones included, starts
+      // empty as before.
+      return mock === null && MOCK_DEMO_DEFAULT ? { demo: true } : {};
   }
 }
+
+/** Build-time literal: only a mock demo deployment sets it. It never reaches an API build's data. */
+const MOCK_DEMO_DEFAULT = process.env.NEXT_PUBLIC_MOCK_DEMO === "on";
 
 export function startMocks(): Promise<void> {
   if (started) return started;

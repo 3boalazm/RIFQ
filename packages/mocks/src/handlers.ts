@@ -51,6 +51,7 @@ import {
 import { createInsightStore, createInsightsHandlers, seedInsightsScenario } from "./insights.js";
 import { createExercisesHandlers, createExerciseStore } from "./exercises.js";
 import { createLibraryHandlers, createLibraryStore, MOCK_LIBRARY_ARTICLES } from "./library.js";
+import { DEMO_VERSION_ID, demoVersionData, seedDemo, seedDemoParticipant } from "./demo.js";
 
 export interface HandlerOptions {
   publishMode?: "review" | "participants";
@@ -102,6 +103,13 @@ export interface HandlerOptions {
    * Off by default, like every real build until the owner's off-host deletion ledger exists (D51).
    */
   deletionEnabled?: boolean;
+  /**
+   * Mock-only populated demo (`demo.ts`): the demo version (v1 + placeholder steps + placeholder
+   * articles) is published, the staff and participant accounts have accepted their consents, and
+   * the reviewer and participant start with linked records. In the browser the demo's state is kept
+   * in sessionStorage until the tab closes. Off by default; the tests never turn it on.
+   */
+  demo?: boolean;
 }
 
 const MOCK_INVITE_TOKEN = "mock-invite-token-for-review-build";
@@ -138,6 +146,8 @@ const PARTICIPANT_KEY = "masaha.mock.participant";
  * this marker a full reload would bring a deleted account (and its password) back.
  */
 const DELETED_KEY = "masaha.mock.deleted";
+/** The populated demo's state (`demo: true` only), so it survives a reload until the tab closes. */
+const DEMO_KEY = "masaha.mock.demo";
 
 const browserStore = {
   read<T>(key: string): T | undefined {
@@ -186,6 +196,7 @@ export function createHandlers({
   contentLibrary = false,
   insightsRecords = false,
   deletionEnabled = false,
+  demo = false,
 }: HandlerOptions = {}): RequestHandler[] {
   const reviewer = createSession();
   const admin = createSession();
@@ -461,7 +472,9 @@ export function createHandlers({
     },
     () => [...accounts.values()].flatMap((a) => a.comments),
     publishMode,
-    contentLibrary
+    demo
+      ? { id: DEMO_VERSION_ID, data: demoVersionData(assessmentV1Data), published: true }
+      : contentLibrary
       ? {
           id: "assessment-v2-library",
           data: {
@@ -517,6 +530,110 @@ export function createHandlers({
       Date.now(),
     );
   };
+  if (demo) {
+    type DemoSnapshot = {
+      v: 1;
+      tracking: TrackingStore["accounts"];
+      exercise: typeof exerciseStore.accounts;
+      library: typeof libraryStore.accounts;
+      insights: typeof insightStore.settings;
+      grants: typeof reportStore.grants;
+      staff: Record<string, Pick<MockSession, "attempts" | "comments">>;
+      invites: [string, typeof seedInvite][];
+      participant?: unknown;
+      nextAttempt: number;
+      nextInvite: number;
+    };
+    const staffEntries = () =>
+      [...accounts.entries()].filter(
+        ([key, account]) =>
+          key !== "__guest__" &&
+          account.me.roles.some((role) => (STAFF_ROLES as readonly string[]).includes(role)),
+      );
+    const saved = browserStore.read<DemoSnapshot>(DEMO_KEY);
+    if (saved?.v === 1) {
+      trackingStore.accounts = saved.tracking;
+      exerciseStore.accounts = saved.exercise;
+      libraryStore.accounts = saved.library;
+      insightStore.settings = saved.insights;
+      reportStore.grants = saved.grants;
+      for (const [email, account] of staffEntries()) {
+        const kept = saved.staff[email];
+        if (kept) {
+          account.attempts = kept.attempts;
+          account.comments = kept.comments;
+        }
+      }
+      issuedInvites.clear();
+      for (const [token, invite] of saved.invites) issuedInvites.set(token, invite);
+      nextAttempt = saved.nextAttempt;
+      nextInvite = saved.nextInvite;
+    } else {
+      const seeded = seedDemo({
+        now: Date.now(),
+        document: (versionId) => versions.document(versionId ?? versions.active()),
+        reviewer,
+        trackingStore,
+        exerciseStore,
+        libraryStore,
+        insightStore,
+        reportStore,
+        ...(serveParticipant ? { participantAccountId: participant.me.accountId } : {}),
+        reviewTargetKeys: (versionId) => targets(versionId) ?? [],
+      });
+      nextAttempt = seeded.nextAttempt;
+      for (const { token, invite } of seeded.invites) issuedInvites.set(token, invite);
+    }
+    // The participant's attempts: what this tab already saved, else the demo's two attempts. Only
+    // when the participant surface is served — a review build never reads participant storage.
+    if (serveParticipant) {
+      const document = (versionId?: string) => versions.document(versionId ?? versions.active());
+      participantStore =
+        hydrateParticipantStore(browserStore.read(PARTICIPANT_KEY), document) ??
+        hydrateParticipantStore(saved?.participant, document) ??
+        seedDemoParticipant(participant.me.accountId, document, Date.now());
+    }
+    // Every seeded account has already accepted the consents its roles need, so the demo opens
+    // straight on its data (the invite and registration flows still ask a new account as usual).
+    for (const account of new Set([...accounts.values()])) {
+      if (account.me.guest || accepted.has(account)) continue;
+      const required = new Set(requiredConsentKeys(account.me.roles));
+      accepted.set(
+        account,
+        definitions()
+          .filter((consent) => required.has(consent.consentKey))
+          .map((consent) => ({
+            consentKey: consent.consentKey,
+            textVersion: consent.textVersion,
+            accepted: true,
+          })),
+      );
+    }
+    if (typeof addEventListener === "function") {
+      addEventListener("pagehide", () => {
+        browserStore.write(DEMO_KEY, {
+          v: 1,
+          tracking: trackingStore.accounts,
+          exercise: exerciseStore.accounts,
+          library: libraryStore.accounts,
+          insights: insightStore.settings,
+          grants: reportStore.grants,
+          staff: Object.fromEntries(
+            staffEntries().map(([email, account]) => [
+              email,
+              { attempts: account.attempts, comments: account.comments },
+            ]),
+          ),
+          invites: [...issuedInvites.entries()],
+          ...(participantStore
+            ? { participant: serializeParticipantStore(participantStore) }
+            : {}),
+          nextAttempt,
+          nextInvite,
+        } satisfies DemoSnapshot);
+      });
+    }
+  }
   const trackingFor = (accountId: string): AccountTracking | null => {
     const existing = trackingStore.accounts[accountId];
     if (existing) return existing;
