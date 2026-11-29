@@ -1,0 +1,34 @@
+# Build context for both images (repository root). Keep this list boring: everything that is not
+# source code stays out, and dotenv files NEVER enter the context.
+#
+# Why the explicit dotenv rules (review finding 2): both Dockerfiles `COPY` whole app directories,
+# so a developer's `.env` — real credentials — would be copied into the build and, worse, Next.js
+# can copy dotenv files into the standalone output. `.env*` is ignored wholesale below; only the
+# sanitized examples are allowed back in, and those contain development defaults only.
+**/.env
+**/.env.*
+**/*.env
+!**/.env.example
+!**/.env.*.example
+!**/*.env.example
+
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/.expo
+apps/web/test-results
+apps/web/playwright-report
+.git
+.github
+artifacts
+sources
+design
+# The web image copies exactly one file out of docs/ (the design tokens). Everything else is not
+# needed in a build context, but this one path must stay reachable or `COPY docs/design/tokens.json`
+# fails.
+docs
+!docs/design
+!docs/design/tokens.json

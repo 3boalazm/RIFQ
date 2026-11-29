@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "رِفق",
+    "slug": "masaha",
+    "scheme": "masaha",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "extra": {
+      "router": {
+        "origin": false
+      }
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.masaha.review"
+    },
+    "android": {
+      "package": "app.masaha.review"
+    },
+    "plugins": [
+      "expo-router",
+      "./plugins/with-app-switcher-cover",
+      "./plugins/with-android-secure-window"
+    ]
+  }
+}

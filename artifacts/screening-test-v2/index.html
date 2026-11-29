@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار الاستهلاك الإشكالي للمواد الإباحية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Kufi+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: single reading column, 3 question steps then a result sheet; summary before detail. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#17282b; --muted:#5b6b6d; --line:#d6dedc;
+  --accent:#0f6b6f; --accent-soft:#dcedec; --on-accent:#ffffff;
+  --ok:#2f7d4f; --warn:#b06a12; --crit:#b23a3a;
+  --ok-soft:#e2f1e7; --warn-soft:#f8ecd9; --crit-soft:#f7e1e1;
+  --display:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101819; --surface:#182325; --ink:#e6eeed; --muted:#9fb0b0; --line:#2c3b3d;
+    --accent:#5cc0c0; --accent-soft:#1d3536; --on-accent:#0c1a1b;
+    --ok:#6cc48d; --warn:#e0a659; --crit:#ec8585;
+    --ok-soft:#183024; --warn-soft:#3a2c15; --crit-soft:#3d2020;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101819; --surface:#182325; --ink:#e6eeed; --muted:#9fb0b0; --line:#2c3b3d;
+  --accent:#5cc0c0; --accent-soft:#1d3536; --on-accent:#0c1a1b;
+  --ok:#6cc48d; --warn:#e0a659; --crit:#ec8585;
+  --ok-soft:#183024; --warn-soft:#3a2c15; --crit-soft:#3d2020;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);line-height:1.5;margin:0;text-wrap:balance}
+h1{font-size:1.6rem}
+h2{font-size:1.2rem}
+h3{font-size:1rem}
+p{margin:0}
+.muted{color:var(--muted);font-size:.92rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.notice{border-inline-start:4px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:12px 14px;font-size:.93rem}
+ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps span{flex:1 1 120px;text-align:center;padding:6px 8px;border-radius:999px;border:1px solid var(--line);font-size:.85rem;color:var(--muted);background:var(--surface)}
+.steps span.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.dim{font-family:var(--display);font-size:.9rem;color:var(--accent);margin-top:6px}
+fieldset{border:0;margin:0;padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;min-width:0}
+fieldset.miss legend{color:var(--crit)}
+legend{padding:0;font-weight:500}
+.scale{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.scale label{position:relative}
+.scale input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.scale span{display:grid;place-items:center;min-width:40px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-variant-numeric:tabular-nums;font-size:.92rem}
+.scale input:checked + span{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.scale input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);max-width:320px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+.opts input{margin-top:8px;accent-color:var(--accent)}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+button{font:inherit;font-weight:600;padding:10px 20px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.err{color:var(--crit);font-size:.9rem;min-height:1.4em}
+.pill{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:600;font-size:.95rem}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.crit{background:var(--crit-soft);color:var(--crit)}
+.big{font-family:var(--display);font-size:2.2rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.bar{display:grid;grid-template-columns:minmax(110px,170px) 1fr 52px;gap:10px;align-items:center;font-size:.9rem}
+.track{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:var(--accent)}
+.fill.warn{background:var(--warn)} .fill.crit{background:var(--crit)}
+.bar b{font-variant-numeric:tabular-nums;font-weight:500;text-align:end}
+.alert{border-inline-start:4px solid var(--crit);background:var(--crit-soft);border-radius:6px;padding:12px 14px}
+.plan{counter-reset:s;display:flex;flex-direction:column;gap:12px}
+.plan section{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px}
+a{color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header class="card">
+    <h1>اختبار الاستهلاك الإشكالي للمواد الإباحية</h1>
+    <p>فحص ذاتي من أربعة أجزاء: شدة السلوك، مدى التأثر به، نمط السلوك ومصدر الضيق، وما تحتاجه في مرحلة العلاج. أجب بحسب ما كان عليه حالك خلال <strong>الأشهر الستة الماضية</strong>. يستغرق نحو 10 دقائق.</p>
+    <div class="notice">
+      <ul>
+        <li>إجاباتك لا تُرسل إلى أي جهة. لا يُحفظ شيء إلا إذا ضغطت بنفسك زر حفظ النتيجة على هذا الجهاز في النهاية.</li>
+        <li>هذا فحص أولي وليس تشخيصاً. التشخيص يقوم به مختص نفسي بعد مقابلة سريرية.</li>
+        <li>البنود مصاغة لهذا الاختبار اعتماداً على الأبعاد الستة لمقياس PPCS ومعايير ICD-11 لاضطراب السلوك الجنسي القهري، ولم تُقنَّن إحصائياً. حدود الدرجات استرشادية.</li>
+      </ul>
+    </div>
+    <div class="steps" id="steps" aria-hidden="true">
+      <span>1 · شدة السلوك</span><span>2 · مدى التأثر</span><span>3 · النمط ومصدر الضيق</span><span>4 · احتياجات العلاج</span><span>النتيجة</span>
+    </div>
+  </header>
+
+  <form id="quiz" novalidate>
+    <section class="card" id="step0"></section>
+    <section class="card" id="step1" hidden></section>
+    <section class="card" id="step2" hidden></section>
+    <section class="card" id="step3" hidden></section>
+    <div class="card" id="navcard">
+      <p class="muted" id="prog"></p>
+      <p class="err" id="err" role="alert"></p>
+      <div class="nav">
+        <button type="button" class="ghost" id="back" hidden>السابق</button>
+        <button type="submit" id="next">التالي</button>
+      </div>
+    </div>
+  </form>
+
+  <section id="result" hidden></section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var DIMS=[
+ {k:"salience",t:"الانشغال الذهني",q:[
+  "أجد نفسي أفكر في مشاهدة المواد الإباحية وأنا منشغل بأمور أخرى.",
+  "أرتّب مسبقاً الوقت أو المكان الذي سأشاهد فيه.",
+  "تأخذ المشاهدة مساحة من يومي أكبر من اهتماماتي الأخرى."]},
+ {k:"mood",t:"تعديل المزاج والهروب",q:[
+  "ألجأ إلى المشاهدة عندما أشعر بالتوتر أو الضغط.",
+  "أشاهد لأنسى الحزن أو الوحدة أو الملل.",
+  "المشاهدة هي أسرع وسيلة أعرفها لتهدئة نفسي."]},
+ {k:"conflict",t:"الصراع مع الحياة اليومية",q:[
+  "أهملت واجبات في العمل أو الدراسة أو البيت بسبب المشاهدة.",
+  "أضرّت المشاهدة بعلاقتي بشريك حياتي أو بالمقربين مني.",
+  "أخفي حجم مشاهدتي عن الآخرين أو لا أصدُق بشأنه."]},
+ {k:"tolerance",t:"التحمّل والتصعيد",q:[
+  "أحتاج وقتاً أطول في المشاهدة من السابق لأحصل على الأثر نفسه.",
+  "أبحث عن محتوى أشد أو أكثر جِدّة مما كان يكفيني.",
+  "ما كان يثيرني في السابق لم يعد كافياً."]},
+ {k:"relapse",t:"فقدان السيطرة والانتكاس",q:[
+  "حاولت تقليل المشاهدة أو إيقافها ولم أنجح.",
+  "أعود إلى المشاهدة بعد وقت قصير من قراري بالتوقف.",
+  "أستمر في المشاهدة أطول بكثير مما نويت."]},
+ {k:"withdrawal",t:"أعراض الانقطاع",q:[
+  "أتوتر أو أغضب بسرعة حين لا أستطيع المشاهدة.",
+  "تلحّ عليّ الرغبة ويصعب عليّ التركيز عندما أمتنع فترة.",
+  "يتعكر مزاجي بوضوح إذا مُنعت من المشاهدة."]}
+];
+var IMPACT=[
+ {k:"psych",t:"الحالة النفسية",q:[
+  "أشعر بذنب أو خجل شديد بعد المشاهدة.",
+  "مزاجي منخفض أو أفقد المتعة بالأشياء في أغلب الأيام.",
+  "تراجع تقديري لنفسي بسبب هذا السلوك."]},
+ {k:"rel",t:"العلاقة الزوجية والاجتماعية",q:[
+  "قلّ رضاي عن العلاقة الحميمة الواقعية.",
+  "أقارن شريك حياتي بما أشاهده أو أتوقع منه ما أراه.",
+  "أنسحب من اللقاءات العائلية والاجتماعية."]},
+ {k:"func",t:"العمل والدراسة ونمط الحياة",q:[
+  "تراجع إنجازي في العمل أو الدراسة.",
+  "أسهر للمشاهدة على حساب نومي.",
+  "تركت هوايات أو أنشطة كنت أستمتع بها."]},
+ {k:"exec",t:"التركيز واتخاذ القرار",q:[
+  "يتشتت تركيزي في مهامي إذا خطرت لي فكرة المشاهدة.",
+  "أختار المتعة الفورية وأنا أعلم أن ثمنها سيأتي لاحقاً.",
+  "أتخذ قرارات متسرعة أندم عليها."]}
+];
+var TRIGGERS=[["stress","ضغط العمل أو الدراسة"],["lonely","الوحدة أو العزلة"],["bored","الملل ووقت الفراغ"],["low","الحزن أو المزاج المنخفض"],["night","الهاتف في السرير ليلاً"],["conflict","خلاف مع شريك الحياة أو الأهل"]];
+var FLAGS=[["dep","مزاج مكتئب أو فقدان اهتمام في أغلب الأيام لأسبوعين أو أكثر"],["anx","قلق شديد أو خوف واضح من المواقف الاجتماعية"],["subst","ألجأ إلى الكحول أو مواد أخرى للهروب من مشاعري"],["harm","يأس شديد أو أفكار بإيذاء نفسي"],["illegal","انجذاب إلى محتوى غير قانوني، أو خوف من أن أتصرف بما يؤذي غيري"]];
+
+function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var a in attrs){if(a==="text")e.textContent=attrs[a];else if(a==="class")e.className=attrs[a];else e.setAttribute(a,attrs[a]);}
+ (kids||[]).forEach(function(k){e.appendChild(k);});return e;}
+
+function likert(name,legend,min,max){
+  var sc=el("div",{class:"scale"});
+  for(var v=min;v<=max;v++){
+    var id=name+"_"+v;
+    sc.appendChild(el("label",{for:id},[el("input",{type:"radio",name:name,id:id,value:String(v)}),el("span",{text:String(v)})]));
+  }
+  return el("fieldset",{"data-req":name},[el("legend",{text:legend}),sc]);
+}
+function choice(name,legend,opts,type){
+  var box=el("div",{class:"opts"});
+  opts.forEach(function(o){var id=name+"_"+o[0];
+    box.appendChild(el("label",{for:id},[el("input",{type:type||"radio",name:name,id:id,value:o[0]}),el("span",{text:o[1]})]));});
+  var fs=el("fieldset",null,[el("legend",{text:legend}),box]);
+  if(type!=="checkbox")fs.setAttribute("data-req",name);
+  return fs;
+}
+
+// Step 1
+var s0=document.getElementById("step0");
+s0.appendChild(el("h2",{text:"الجزء الأول: شدة السلوك"}));
+s0.appendChild(el("p",{class:"muted",text:"اختر رقماً من 1 إلى 7. الرقم 1 يعني «لم يحدث أبداً» والرقم 7 يعني «يحدث دائماً»."}));
+var n=0;
+DIMS.forEach(function(d){
+  s0.appendChild(el("div",{class:"dim",text:d.t}));
+  d.q.forEach(function(q,i){n++;s0.appendChild(likert("a_"+d.k+"_"+i,n+". "+q,1,7));});
+});
+// Step 2
+var s1=document.getElementById("step1");
+s1.appendChild(el("h2",{text:"الجزء الثاني: مدى التأثر"}));
+s1.appendChild(el("p",{class:"muted",text:"اختر من 0 إلى 4. الرقم 0 يعني «لا ينطبق عليّ إطلاقاً» والرقم 4 يعني «ينطبق عليّ تماماً». إن لم يكن البند مناسباً لحالتك (مثل بنود شريك الحياة لغير المتزوج) فاختر 0."}));
+n=0;
+IMPACT.forEach(function(d){
+  s1.appendChild(el("div",{class:"dim",text:d.t}));
+  d.q.forEach(function(q,i){n++;s1.appendChild(likert("b_"+d.k+"_"+i,n+". "+q,0,4));});
+});
+// Step 3: ICD-11 pattern + moral incongruence
+var ICD=[["i1","صارت المشاهدة محور يومي حتى أهملت صحتي أو نومي أو عنايتي بنفسي أو مسؤولياتي."],
+ ["i2","بذلت محاولات كثيرة لتقليلها ولم تنجح."],
+ ["i3","أستمر فيها رغم أنها سببت لي مشكلات واضحة."],
+ ["i4","أستمر فيها رغم أنني لم أعد أجد فيها متعة تُذكر."]];
+var MORAL=["أرى أن مشاهدة هذه المواد خطأ دينياً أو أخلاقياً.",
+ "أشعر أنني أخالف قيمي في كل مرة أشاهد، مهما كانت المدة قصيرة.",
+ "أكثر ما يؤلمني هو الشعور بالذنب، وليس ما تسببه المشاهدة في عملي أو علاقاتي."];
+var sx=document.getElementById("step2");
+sx.appendChild(el("h2",{text:"الجزء الثالث: نمط السلوك ومصدر الضيق"}));
+sx.appendChild(el("div",{class:"dim",text:"نمط السلوك خلال الأشهر الستة الماضية"}));
+ICD.forEach(function(q,i){sx.appendChild(choice("c_"+q[0],(i+1)+". "+q[1],[["0","لا"],["1","أحياناً"],["2","نعم، بوضوح"]]));});
+sx.appendChild(el("div",{class:"dim",text:"التعارض مع القيم"}));
+sx.appendChild(el("p",{class:"muted",text:"اختر من 0 إلى 4. الرقم 0 يعني «لا أوافق إطلاقاً» والرقم 4 يعني «أوافق تماماً»."}));
+MORAL.forEach(function(q,i){sx.appendChild(likert("m_"+i,(i+5)+". "+q,0,4));});
+// Step 4
+var s2=document.getElementById("step3");
+s2.appendChild(el("h2",{text:"الجزء الرابع: احتياجات العلاج"}));
+s2.appendChild(choice("dur","منذ متى وأنت تشعر بصعوبة في التحكم في المشاهدة؟",[["none","لا أشعر بصعوبة في التحكم"],["lt6","أقل من 6 أشهر"],["6to24","من 6 أشهر إلى سنتين"],["gt24","أكثر من سنتين"]]));
+s2.appendChild(choice("hrs","كم ساعة تقضيها في المشاهدة أسبوعياً بالتقريب؟",[["h0","أقل من ساعة"],["h1","من ساعة إلى 3 ساعات"],["h2","من 4 إلى 7 ساعات"],["h3","من 8 إلى 14 ساعة"],["h4","أكثر من 14 ساعة"]]));
+s2.appendChild(choice("att","كم مرة حاولت التوقف أو التقليل بجدية؟",[["a0","لم أحاول"],["a1","مرة أو مرتين"],["a2","ثلاث مرات أو أكثر"]]));
+s2.appendChild(choice("trg","ما المواقف التي تسبق المشاهدة عادةً؟ (اختر كل ما ينطبق)",TRIGGERS,"checkbox"));
+s2.appendChild(likert("ready","ما مدى استعدادك الآن لبدء تغيير فعلي؟ (1 = غير مستعد، 5 = مستعد تماماً)",1,5));
+s2.appendChild(choice("sup","هل يعلم أحد بما تمرّ به؟",[["s0","لا أحد يعلم"],["s1","شخص أثق به يعلم"],["s2","أتابع مع مختص نفسي"]]));
+s2.appendChild(choice("flag","هل ينطبق عليك أي مما يلي؟ (اختر كل ما ينطبق، أو اتركها فارغة)",FLAGS,"checkbox"));
+
+var steps=[s0,s1,sx,s2],LAST=3,cur=0,form=document.getElementById("quiz"),err=document.getElementById("err"),
+    back=document.getElementById("back"),next=document.getElementById("next"),res=document.getElementById("result"),
+    chips=document.getElementById("steps").children;
+
+function show(i){
+  cur=i;
+  steps.forEach(function(s,j){s.hidden=j!==i;});
+  var done=i>LAST;
+  form.hidden=done;res.hidden=!done;
+  back.hidden=i===0;next.textContent=i===LAST?"اعرض النتيجة":"التالي";progress();
+  for(var c=0;c<chips.length;c++)chips[c].className=c===Math.min(i,LAST+1)?"on":"";
+  err.textContent="";
+  document.querySelector("header").scrollIntoView({block:"start"});
+}
+function progress(){
+  var p=document.getElementById("prog");if(cur>LAST){p.textContent="";return;}
+  var fs=steps[cur].querySelectorAll("fieldset[data-req]"),a=0;
+  fs.forEach(function(f){if(val(f.getAttribute("data-req"))!==null)a++;});
+  p.textContent="أجبت عن "+a+" من "+fs.length+" في هذا الجزء.";
+}
+function val(name){var r=form.querySelector('input[name="'+name+'"]:checked');return r?r.value:null;}
+function vals(name){return Array.prototype.map.call(form.querySelectorAll('input[name="'+name+'"]:checked'),function(x){return x.value;});}
+function validate(sec){
+  var first=null,miss=0;
+  sec.querySelectorAll("fieldset[data-req]").forEach(function(fs){
+    var ok=val(fs.getAttribute("data-req"))!==null;
+    fs.classList.toggle("miss",!ok);
+    if(!ok){miss++;if(!first)first=fs;}
+  });
+  if(first){err.textContent="بقي "+miss+" سؤال بلا إجابة في هذا الجزء. الأسئلة الناقصة ملوّنة بالأحمر.";first.scrollIntoView({block:"center"});return false;}
+  return true;
+}
+form.addEventListener("change",function(e){var fs=e.target.closest("fieldset");if(fs)fs.classList.remove("miss");progress();});
+back.addEventListener("click",function(){show(cur-1);});
+form.addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!validate(steps[cur]))return;
+  if(cur<LAST){show(cur+1);return;}
+  render(score());show(LAST+1);
+});
+
+function score(){
+  var r={dims:[],impact:[],total:0,impTotal:0};
+  DIMS.forEach(function(d){var s=0;d.q.forEach(function(_,i){s+=+val("a_"+d.k+"_"+i);});r.dims.push({k:d.k,t:d.t,s:s});r.total+=s;});
+  IMPACT.forEach(function(d){var s=0;d.q.forEach(function(_,i){s+=+val("b_"+d.k+"_"+i);});r.impact.push({k:d.k,t:d.t,s:s});r.impTotal+=s;});
+  r.dur=val("dur");r.hrs=val("hrs");r.att=val("att");r.trg=vals("trg");r.ready=+val("ready");r.sup=val("sup");r.flags=vals("flag");
+  r.icdN=0;ICD.forEach(function(q){if(val("c_"+q[0])==="2")r.icdN++;});
+  r.mi=0;MORAL.forEach(function(_,i){r.mi+=+val("m_"+i);});
+  r.hIdx={h0:0,h1:1,h2:2,h3:3,h4:4}[r.hrs];
+  var by={};r.dims.forEach(function(d){by[d.k]=d.s;});r.by=by;
+  var long=r.dur==="6to24"||r.dur==="gt24";
+  var imp={};r.impact.forEach(function(d){imp[d.k]=d.s;});
+  var impaired=(imp.rel+imp.func+imp.exec)>=14||by.conflict>=13;
+  r.moralOnly=r.mi>=8&&r.total<50&&!impaired;
+  r.icd=long&&r.icdN>=1&&by.relapse>=12&&impaired;
+  r.dys=by.relapse+by.withdrawal+by.mood;
+  r.path=r.moralOnly?"moral":(r.total>=50&&r.mi>=8)?"mixed":(r.total>=50?"dys":"none");
+  if(r.total>=76||r.icd)r.level=3;
+  else if(r.total>=50||r.impTotal>=18||by.relapse>=13)r.level=2;
+  else r.level=1;
+  return r;
+}
+
+var LEVELS={
+ 1:{c:"ok",t:"استخدام ضمن السيطرة",d:"إجاباتك لا تشير إلى فقدان سيطرة واضح. السلوك لا يتداخل حالياً مع واجباتك الأساسية بدرجة مقلقة."},
+ 2:{c:"warn",t:"استخدام خطِر",d:"تظهر علامات مبكرة: استخدام المشاهدة لتعديل المزاج، وصعوبة متكررة في الضبط أو التوقف. هذه المرحلة هي الأنسب للتدخل الذاتي المنظم قبل أن يترسخ النمط."},
+ 3:{c:"crit",t:"استخدام قهري محتمل",d:"إجاباتك تتوافق مع نمط فقدان السيطرة والاستمرار رغم العواقب. يُنصح بتقييم لدى مختص نفسي، والمساعدة الذاتية وحدها غير كافية غالباً في هذه المرحلة."}
+};
+
+function bar(label,v,max,txt){
+  var p=Math.round(v/max*100),cls=p>=67?"fill crit":p>=45?"fill warn":"fill";
+  var f=el("div",{class:cls});f.style.width=p+"%";
+  return el("div",{class:"bar"},[el("span",{text:label}),el("div",{class:"track"},[f]),el("b",{text:txt||(v+" / "+max)})]);
+}
+function sec(title,lines){
+  var s=el("section",null,[el("h3",{text:title})]);
+  lines.forEach(function(l){s.appendChild(el("p",{text:l}));});
+  return s;
+}
+function has(a,x){return a.indexOf(x)>=0;}
+
+function render(r){
+  res.textContent="";
+  var L=LEVELS[r.level],summary=[];
+  // urgent flags
+  if(has(r.flags,"harm")||has(r.flags,"illegal")){
+    var a=el("div",{class:"alert"});
+    if(has(r.flags,"harm"))a.appendChild(el("p",{text:"ذكرت يأساً شديداً أو أفكاراً بإيذاء نفسك. هذا أهم من نتيجة الاختبار. تواصل اليوم مع طبيب نفسي أو مع شخص تثق به، وإن شعرت بخطر قريب فتوجه إلى أقرب طوارئ أو اتصل برقم الطوارئ في بلدك."}));
+    if(has(r.flags,"illegal"))a.appendChild(el("p",{text:"ذكرت انجذاباً إلى محتوى غير قانوني أو خوفاً من إيذاء غيرك. اطلب موعداً عاجلاً مع طبيب أو معالج نفسي متخصص ولا تعتمد على المساعدة الذاتية."}));
+    res.appendChild(el("div",{class:"card"},[a]));
+  }
+  // headline
+  var head=el("div",{class:"card"},[
+    el("div",{class:"head"},[
+      el("div",null,[el("p",{class:"muted",text:"المرحلة التقديرية"}),el("span",{class:"pill "+L.c,text:"المرحلة "+r.level+" · "+L.t})]),
+      el("div",null,[el("p",{class:"muted",text:"درجة الشدة (18–126)"}),el("div",{class:"big",text:String(r.total)})]),
+      el("div",null,[el("p",{class:"muted",text:"درجة التأثر (0–48)"}),el("div",{class:"big",text:String(r.impTotal)})])
+    ]),
+    el("p",{text:L.d}),
+    el("p",{class:"muted",text:"نطاقات الشدة الاسترشادية: أقل من 50 منخفض، من 50 إلى 75 خطِر، 76 فأكثر مرتفع. الحد 76 مأخوذ من مقياس PPCS الأصلي الذي يماثله هذا الاختبار في البنية، وليس مقنّناً على هذه البنود."})
+  ]);
+  if(r.icd)head.appendChild(el("div",{class:"notice"},[el("p",{text:"اجتمعت في إجاباتك عناصر وصف ICD-11 لاضطراب السلوك الجنسي القهري: نمط واضح من فشل السيطرة ("+r.icdN+" من 4 مظاهر)، مدة 6 أشهر أو أكثر، وتدهور وظيفي لا يقتصر على الشعور بالذنب. هذا يستدعي تقييماً سريرياً ولا يساوي تشخيصاً."})]));
+  if(r.moralOnly)head.appendChild(el("div",{class:"notice"},[el("p",{text:"درجة الشدة منخفضة والأثر الوظيفي محدود، وضيقك مرتبط أساساً بتعارض السلوك مع قيمك. تصنيف ICD-11 ينص على أن الضيق الناتج عن الحكم الأخلاقي وحده لا يكفي للتشخيص. المطلوب هنا التعامل مع الذنب وبناء سلوك منسجم مع قيمك، وليس علاج إدمان."})]));
+  res.appendChild(head);
+  summary.push("المرحلة "+r.level+": "+L.t,"درجة الشدة: "+r.total+" من 126","درجة التأثر: "+r.impTotal+" من 48");
+
+  // profile
+  var prof=el("div",{class:"card"},[el("h2",{text:"ملف الأبعاد الستة"}),el("p",{class:"muted",text:"كل بُعد من 3 إلى 21. البعد الأعلى هو نقطة البداية في العلاج."})]);
+  r.dims.forEach(function(d){prof.appendChild(bar(d.t,d.s,21));summary.push(d.t+": "+d.s+"/21");});
+  res.appendChild(prof);
+  var imp=el("div",{class:"card"},[el("h2",{text:"مدى التأثر حسب المجال"}),el("p",{class:"muted",text:"كل مجال من 0 إلى 12."})]);
+  r.impact.forEach(function(d){imp.appendChild(bar(d.t,d.s,12));summary.push(d.t+": "+d.s+"/12");});
+  res.appendChild(imp);
+
+  // pathways
+  var PATH={moral:"المصدر الأرجح لمعاناتك هو التعارض مع القيم، وليس فقدان السيطرة.",
+   mixed:"يجتمع عندك مساران: ضعف فعلي في السيطرة، وتعارض قوي مع قيمك. كل منهما يحتاج عملاً علاجياً مختلفاً.",
+   dys:"المصدر الأرجح هو ضعف تنظيم الانفعال والسيطرة على السلوك.",
+   none:"لا يظهر مسار مسيطر في إجاباتك."};
+  var pw=el("div",{class:"card"},[el("h2",{text:"مصدر المشكلة"}),el("p",{text:PATH[r.path]}),
+    bar("ضعف التنظيم والسيطرة",r.dys,63),
+    bar("حجم عادة الاستخدام",r.hIdx,4,["< 1 س","1–3 س","4–7 س","8–14 س","> 14 س"][r.hIdx]),
+    bar("التعارض مع القيم",r.mi,12),
+    el("p",{class:"muted",text:"هذا التقسيم مأخوذ من نموذج المشكلات الناتجة عن التعارض الأخلاقي، الذي يفسّر الشعور بالإدمان بثلاثة عوامل: ضعف التنظيم، عادات الاستخدام، والتعارض مع القيم."})]);
+  res.appendChild(pw);
+  summary.push("ضعف التنظيم والسيطرة: "+r.dys+"/63","التعارض مع القيم: "+r.mi+"/12","مظاهر نمط ICD-11 الواضحة: "+r.icdN+"/4");
+
+  // plan
+  var plan=el("div",{class:"plan"});
+  var top=r.dims.slice().sort(function(a,b){return b.s-a.s;})[0];
+  var focus={
+   salience:"الانشغال الذهني هو الأعلى عندك. ابدأ بسجل يومي يحدد متى تبدأ الفكرة وما الذي يسبقها، ثم استبدل أوقات الخطر بنشاط محدد مسبقاً.",
+   mood:"تستخدم المشاهدة أساساً لتنظيم مشاعرك. الأولوية هي تعلّم بدائل للتهدئة (حركة، تنفس، حديث مع شخص) ومعالجة مصدر الضغط نفسه. هذا محور المرحلة الثالثة في العلاج المعرفي السلوكي.",
+   conflict:"الأثر على حياتك وعلاقاتك هو الأبرز. يفيدك إشراك شخص موثوق، وإن كنت متزوجاً فجلسات مشتركة مع معالج عند الحاجة.",
+   tolerance:"يظهر عندك تصعيد في المدة أو نوع المحتوى. هذا مؤشر على الاعتياد. ضع حداً زمنياً واضحاً وأدوات حجب، واطلب تقييماً متخصصاً إذا استمر التصعيد.",
+   relapse:"فقدان السيطرة وتكرار العودة هو الأعلى. تحتاج خطة انتكاس مكتوبة وتعديلاً بيئياً صارماً، ويُفضّل برنامج علاج معرفي سلوكي منظم.",
+   withdrawal:"تعاني عند الانقطاع من توتر وإلحاح. توقّع أن تكون الأسابيع الأولى الأصعب، وجهّز بدائل لحظات الإلحاح (تمرين إعادة التدريب التخيلي مناسب هنا)."
+  };
+  plan.appendChild(sec("أولوية العلاج عندك",[focus[top.k]]));
+
+  if(r.level===1){
+    plan.appendChild(sec("ما يناسب مرحلتك",["حافظ على النمط الحالي وراقب ساعات الاستخدام.","أعد الاختبار إذا لاحظت زيادة في المدة، أو لجوءاً إلى المشاهدة عند الضغط، أو صعوبة في التوقف."]));
+  } else {
+    plan.appendChild(sec("1. الرصد اليومي (الأسبوع الأول والثاني)",["سجّل كل يوم: وقت المشاهدة، الجهاز، المدة، والشعور الذي سبقها. الهدف معرفة مثيراتك الفعلية وحساب متوسطك الأسبوعي."]));
+    plan.appendChild(sec("2. إعادة التدريب التخيلي (من الأسبوع الثاني إلى السادس)",[
+      "مرتان يومياً، من 5 إلى 10 دقائق.",
+      "الاجتناب: تخيّل المثير والجهاز، انحنِ بجسدك واستحضر العواقب، ثم ادفعه بحركة حقيقية بعيداً نحو الأرض.",
+      "الاقتراب: قف منتصباً، خذ نفساً عميقاً، وتخيّل سلوكاً بديلاً تحبه واقترب منه بحركة فعلية.",
+      "للعلم: الدراسة التي اختبرت هذه التقنية وجدت أثراً صغيراً، وظهر فقط عند من واظبوا عليها أسبوعياً. الانتظام شرط الفائدة."]));
+    plan.appendChild(sec("3. تعديل البيئة",["الهاتف خارج غرفة النوم، برنامج حجب على الأجهزة، إلغاء الإشعارات، واستخدام الأجهزة في أماكن مفتوحة. الهدف تقليل سهولة الوصول والسرية."]));
+    if(r.level===3){
+      plan.appendChild(sec("4. علاج نفسي متخصص",[
+        "اطلب موعداً مع معالج نفسي لبرنامج علاج معرفي سلوكي (CBT-IA) بمراحله الثلاث: مراقبة السلوك، إعادة الهيكلة المعرفية، ومعالجة المشكلات المصاحبة.",
+        "قرار العلاج الدوائي يعود للطبيب النفسي وحده بعد التقييم. لا تبدأ أي دواء من تلقاء نفسك."]));
+    } else {
+      plan.appendChild(sec("4. متى تنتقل إلى مختص",["إذا لم تتحسن درجتك بعد 6 أسابيع من الالتزام، أو ارتفعت، فاطلب جلسات علاج معرفي سلوكي مع معالج نفسي."]));
+    }
+    if(r.mi>=8||top.k==="mood"||top.k==="withdrawal"){
+      plan.appendChild(sec("العلاج بالقبول والالتزام (ACT)",[
+        "مناسب لحالتك لأن مقاومة الإلحاح بصرامة والصراع مع الذنب يزيدان المشكلة عند كثيرين. يدرّبك هذا العلاج على ملاحظة الرغبة دون الانسياق لها، وعلى توجيه سلوكك نحو قيمك.",
+        "تجربة عشوائية صغيرة (28 رجلاً، 12 جلسة فردية) سجّلت انخفاضاً كبيراً في ساعات المشاهدة مقارنة بقائمة الانتظار. العينة صغيرة ومن خلفية دينية واحدة، فالنتيجة مشجعة وليست نهائية."]));
+    }
+    plan.appendChild(sec("5. التعامل مع الانتكاس",["الانتكاس حدث للتعلّم وليس فشلاً. حلّل الموقف الذي سبقه، عدّل خطتك البيئية، وعد إلى التمرين في اليوم نفسه دون جلد للذات.","أعد هذا الاختبار كل أسبوعين وقارن الدرجات."]));
+  }
+
+  // triggers
+  var tips={stress:"ضغط العمل أو الدراسة: خصص استراحة قصيرة مخططة بعيداً عن الشاشة عند نهاية كل مهمة مرهقة.",
+    lonely:"الوحدة: ثبّت موعدين اجتماعيين أسبوعياً على الأقل، ولو مكالمة.",
+    bored:"الملل: حضّر قائمة من ثلاثة أنشطة جاهزة لأوقات الفراغ.",
+    low:"المزاج المنخفض: النشاط البدني اليومي أولوية، وراجع مختصاً إن استمر المزاج المنخفض.",
+    night:"الهاتف ليلاً: اشحن الهاتف خارج غرفة النوم واستخدم منبهاً عادياً.",
+    conflict:"الخلافات: اتفق مع نفسك على مهلة 20 دقيقة مشياً بعد أي خلاف قبل الإمساك بالهاتف."};
+  if(r.trg.length){plan.appendChild(sec("مثيراتك التي اخترتها",r.trg.map(function(t){return tips[t];})));}
+
+  // comorbidity & context
+  var ctx=[];
+  if(has(r.flags,"dep"))ctx.push("ذكرت مزاجاً مكتئباً مستمراً. الاكتئاب قد يكون سبباً للمشاهدة أو نتيجة لها، ويحتاج تقييماً مستقلاً لدى طبيب أو معالج نفسي.");
+  if(has(r.flags,"anx"))ctx.push("ذكرت قلقاً شديداً أو خوفاً اجتماعياً. علاجه جزء أساسي من الخطة لأنه من العوامل التي تغذي الهروب إلى المشاهدة.");
+  if(has(r.flags,"subst"))ctx.push("ذكرت استخدام الكحول أو مواد أخرى للهروب. أخبر المختص بذلك لأنه يغيّر خطة العلاج.");
+  if(r.att==="a2")ctx.push("حاولت التوقف ثلاث مرات أو أكثر. تكرار المحاولات دون نجاح يرجّح أنك تحتاج دعماً خارجياً منظماً وليس مزيداً من قوة الإرادة.");
+  if(r.hrs==="h3"||r.hrs==="h4")ctx.push("عدد ساعاتك الأسبوعية مرتفع. اجعل تقليل الساعات هدفاً رقمياً تتابعه أسبوعياً.");
+  if(r.sup==="s0"&&r.level>1)ctx.push("لا أحد يعلم بما تمرّ به. السرية من أقوى ما يُبقي هذا السلوك. إخبار شخص واحد موثوق أو مختص خطوة علاجية بحد ذاتها.");
+  if(r.ready<=2&&r.level>1)ctx.push("استعدادك للتغيير منخفض حالياً. ابدأ بالرصد اليومي فقط لأسبوعين دون محاولة التوقف، ثم أعد تقييم استعدادك.");
+  if(r.ready>=4&&r.level>1)ctx.push("استعدادك للتغيير مرتفع. حدّد تاريخ بدء خلال هذا الأسبوع واكتب خطتك.");
+  if(ctx.length)plan.appendChild(sec("ملاحظات خاصة بحالتك",ctx));
+
+  res.appendChild(el("div",{class:"card"},[el("h2",{text:"ما تحتاجه في مرحلة العلاج"}),plan]));
+
+  // actions
+  var msg=el("p",{class:"muted",role:"status"});
+  var copy=el("button",{type:"button",text:"انسخ ملخص النتيجة"});
+  copy.addEventListener("click",function(){
+    var txt="ملخص اختبار الاستهلاك الإشكالي للمواد الإباحية (فحص أولي غير تشخيصي)\n"+summary.join("\n");
+    try{navigator.clipboard.writeText(txt).then(function(){msg.textContent="تم النسخ. يمكنك لصقه في ملاحظاتك أو عرضه على المختص.";},function(){msg.textContent="تعذر النسخ التلقائي. حدّد النص وانسخه يدوياً.";});}
+    catch(e){msg.textContent="تعذر النسخ التلقائي. حدّد النص وانسخه يدوياً.";}
+  });
+  var again=el("button",{type:"button",class:"ghost",text:"أعد الاختبار"});
+  again.addEventListener("click",function(){form.reset();show(0);});
+  res.appendChild(el("div",{class:"card"},[el("div",{class:"nav"},[again,copy]),msg,
+    el("p",{class:"muted",text:"النتيجة تصف إجاباتك فقط. لا يمكن لأي استبيان أن يحدد حالة دماغك أو يشخّص اضطراباً. التغيرات العصبية المذكورة في الأبحاث نتائج متوسطات مجموعات وارتباطات، وليست حكماً على فرد بعينه."})]));
+  // history (opt-in, this device only)
+  var hist=el("div",{class:"card"},[el("h2",{text:"متابعة التقدم"}),el("p",{class:"muted",text:"اختياري. يحفظ التاريخ والدرجات فقط في متصفح هذا الجهاز. لا تستخدمه على جهاز مشترك."})]);
+  var list=el("div",{class:"opts"}),hmsg=el("p",{class:"muted",role:"status"});
+  function load(){try{return JSON.parse(localStorage.getItem("ppuTestHistory")||"[]");}catch(e){return [];}}
+  function draw(){list.textContent="";var h=load();
+    if(!h.length){list.appendChild(el("p",{class:"muted",text:"لا توجد نتائج محفوظة."}));return;}
+    h.slice(-8).forEach(function(x,i,a){var prev=i?a[i-1].t:null,d=prev===null?"":(x.t-prev>0?"  (+"+(x.t-prev)+")":"  ("+(x.t-prev)+")");
+      list.appendChild(el("p",{text:x.d+" · الشدة "+x.t+d+" · التأثر "+x.i+" · المرحلة "+x.l}));});}
+  var save=el("button",{type:"button",text:"احفظ هذه النتيجة على هذا الجهاز"});
+  save.addEventListener("click",function(){try{var h=load();h.push({d:new Date().toISOString().slice(0,10),t:r.total,i:r.impTotal,l:r.level});localStorage.setItem("ppuTestHistory",JSON.stringify(h));hmsg.textContent="تم الحفظ.";save.disabled=true;draw();}catch(e){hmsg.textContent="تعذر الحفظ في هذا المتصفح. انسخ الملخص واحتفظ به بنفسك.";}});
+  var wipe=el("button",{type:"button",class:"ghost",text:"احذف كل النتائج المحفوظة"});
+  wipe.addEventListener("click",function(){try{localStorage.removeItem("ppuTestHistory");hmsg.textContent="تم الحذف.";}catch(e){}draw();});
+  hist.appendChild(list);hist.appendChild(el("div",{class:"nav"},[wipe,save]));hist.appendChild(hmsg);draw();
+  res.appendChild(hist);
+  // sources
+  var SRC=[["ICD-11، الرمز 6C72: اضطراب السلوك الجنسي القهري","https://www.findacode.com/icd-11/code-1630268048.html"],
+   ["Bőthe وآخرون (2018): تطوير مقياس PPCS","https://pubmed.ncbi.nlm.nih.gov/28276929/"],
+   ["Lewczuk وآخرون (2020): تقييم نموذج التعارض الأخلاقي","https://mostwiedzy.pl/en/publication/evaluating-pornography-problems-due-to-moral-incongruence-model,202201011418589905901-0"],
+   ["Crosby و Twohig (2016): تجربة ACT العشوائية","https://contextualscience.org/publications/acceptance_commitment_therapy_problematic_internet_pornography_use_randomized_trial"]];
+  var ul=el("ul");SRC.forEach(function(x){ul.appendChild(el("li",null,[el("a",{href:x[1],text:x[0]})]));});
+  res.appendChild(el("div",{class:"card"},[el("h2",{text:"المراجع"}),el("p",{class:"muted",text:"إضافة إلى التقريرين المرفقين (Kühn & Gallinat 2014، Brand وآخرون 2014/2016، Baumeister وآخرون 2024، Young 2011)."}),ul]));
+  res.style.display="flex";res.style.flexDirection="column";res.style.gap="20px";
+}
+show(0);window.scrollTo(0,0);
+})();
+</script>
+</body>
+</html>

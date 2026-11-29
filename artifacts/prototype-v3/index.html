@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نموذج أولي لمنظومة التقييم والمتابعة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Kufi+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: top tab bar over one reading column; each tab is a tool view. Summary before detail. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#17282b; --muted:#5b6b6d; --line:#d6dedc;
+  --accent:#0f6b6f; --accent-soft:#dcedec; --on-accent:#ffffff;
+  --ok:#2f7d4f; --warn:#b06a12; --crit:#b23a3a;
+  --ok-soft:#e2f1e7; --warn-soft:#f8ecd9; --crit-soft:#f7e1e1;
+  --display:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101819; --surface:#182325; --ink:#e6eeed; --muted:#9fb0b0; --line:#2c3b3d;
+    --accent:#5cc0c0; --accent-soft:#1d3536; --on-accent:#0c1a1b;
+    --ok:#6cc48d; --warn:#e0a659; --crit:#ec8585;
+    --ok-soft:#183024; --warn-soft:#3a2c15; --crit-soft:#3d2020;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101819; --surface:#182325; --ink:#e6eeed; --muted:#9fb0b0; --line:#2c3b3d;
+  --accent:#5cc0c0; --accent-soft:#1d3536; --on-accent:#0c1a1b;
+  --ok:#6cc48d; --warn:#e0a659; --crit:#ec8585;
+  --ok-soft:#183024; --warn-soft:#3a2c15; --crit-soft:#3d2020;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+main{max-width:820px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);line-height:1.5;margin:0;text-wrap:balance}
+h1{font-size:1.45rem} h2{font-size:1.15rem} h3{font-size:1rem}
+p{margin:0}
+a{color:var(--accent)}
+.muted{color:var(--muted);font-size:.92rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.banner{border:1px dashed var(--warn);background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:.88rem}
+.notice{border-inline-start:4px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:10px 14px;font-size:.93rem}
+.alert{border-inline-start:4px solid var(--crit);background:var(--crit-soft);border-radius:6px;padding:10px 14px}
+ul,ol{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs a{flex:1 1 auto;text-align:center;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--ink);font-size:.9rem}
+nav.tabs a.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+nav.tabs a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.view{display:flex;flex-direction:column;gap:18px}
+.dim{font-family:var(--display);font-size:.9rem;color:var(--accent);margin-top:4px}
+fieldset{border:0;margin:0;padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-width:0}
+fieldset.miss legend{color:var(--crit)}
+legend{padding:0;font-weight:500}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale label{position:relative}
+.scale input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.scale span{display:grid;place-items:center;min-width:40px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-variant-numeric:tabular-nums;font-size:.92rem}
+.scale input:checked + span{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.scale input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts.row{flex-direction:row;flex-wrap:wrap}
+.opts label{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+.opts input{margin-top:8px;accent-color:var(--accent)}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;padding:9px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button.sos{background:var(--crit);border-color:var(--crit);color:#fff;font-size:1.1rem;padding:16px 24px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.err{color:var(--crit);font-size:.9rem;min-height:1.4em}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:600;font-size:.9rem}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.crit{background:var(--crit-soft);color:var(--crit)} .pill.plain{background:var(--accent-soft);color:var(--accent)}
+.big{font-family:var(--display);font-size:2rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.head{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.bar{display:grid;grid-template-columns:minmax(110px,180px) 1fr 64px;gap:10px;align-items:center;font-size:.9rem}
+.track{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:var(--accent)}
+.fill.warn{background:var(--warn)} .fill.crit{background:var(--crit)}
+.bar b{font-variant-numeric:tabular-nums;font-weight:500;text-align:end}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.ladder div{padding:8px 4px;text-align:center;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+.ladder div.on{background:var(--warn-soft);border-color:var(--warn);color:var(--ink);font-weight:600}
+.ladder div.on.hi{background:var(--crit-soft);border-color:var(--crit)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.axis{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.axis small{color:var(--muted)}
+.rule{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.rule .why{color:var(--muted);font-size:.88rem}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:start;vertical-align:top}
+th{background:var(--bg);font-weight:600}
+td.num{font-variant-numeric:tabular-nums}
+.pbar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+textarea,select,input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.breath{width:140px;height:140px;border-radius:50%;background:var(--accent-soft);border:2px solid var(--accent);display:grid;place-items:center;margin:8px auto;font-family:var(--display);transition:transform 4s ease-in-out}
+.breath.in{transform:scale(1.25)} .breath.out{transform:scale(.85);transition-duration:6s}
+@media (prefers-reduced-motion: reduce){.breath{transition:none}.breath.in,.breath.out{transform:none}}
+.game{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:280px;margin:0 auto}
+.game button{padding:12px 0;background:var(--bg);color:var(--ink);border-color:var(--line);font-variant-numeric:tabular-nums}
+.game button.done{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+pre.report{white-space:pre-wrap;font-family:var(--body);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0;font-size:.92rem;line-height:1.9}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header class="card">
+    <h1>منظومة التقييم والمتابعة للاستهلاك الإشكالي للمواد الإباحية</h1>
+    <div class="banner">نموذج أولي للمراجعة السريرية. البنود والحدود والقواعد فرضيات غير مقنّنة، والنتيجة ليست تشخيصاً. لا يُرسل أي شيء من هذه الصفحة إلى أي جهة.</div>
+    <nav class="tabs" id="tabs" aria-label="أقسام النموذج">
+      <a href="#home">البداية</a><a href="#assess">التقييم</a><a href="#profile">ملف الحالة</a><a href="#track">المتابعة</a><a href="#sos">الطوارئ</a><a href="#report">تقرير المعالج</a><a href="#review">للمراجعين</a>
+    </nav>
+  </header>
+  <section class="view" id="v-home"></section>
+  <section class="view" id="v-assess" hidden></section>
+  <section class="view" id="v-profile" hidden></section>
+  <section class="view" id="v-track" hidden></section>
+  <section class="view" id="v-sos" hidden></section>
+  <section class="view" id="v-report" hidden></section>
+  <section class="view" id="v-review" hidden></section>
+</main>
+<script>
+(function(){
+"use strict";
+function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var a in attrs){if(a==="text")e.textContent=attrs[a];else if(a==="class")e.className=attrs[a];else e.setAttribute(a,attrs[a]);}
+ (kids||[]).forEach(function(k){if(k)e.appendChild(k);});return e;}
+function P(t,c){return el("p",c?{class:c,text:t}:{text:t});}
+function has(a,x){return a.indexOf(x)>=0;}
+function $(id){return document.getElementById(id);}
+
+/* ---------- data ---------- */
+var DIMS=[
+ {k:"salience",t:"الانشغال الذهني",q:["أجد نفسي أفكر في مشاهدة المواد الإباحية وأنا منشغل بأمور أخرى.","أرتّب مسبقاً الوقت أو المكان الذي سأشاهد فيه.","تأخذ المشاهدة مساحة من يومي أكبر من اهتماماتي الأخرى."]},
+ {k:"mood",t:"تعديل المزاج والهروب",q:["ألجأ إلى المشاهدة عندما أشعر بالتوتر أو الضغط.","أشاهد لأنسى الحزن أو الوحدة أو الملل.","المشاهدة هي أسرع وسيلة أعرفها لتهدئة نفسي."]},
+ {k:"conflict",t:"الصراع مع الحياة اليومية",q:["أهملت واجبات في العمل أو الدراسة أو البيت بسبب المشاهدة.","أضرّت المشاهدة بعلاقتي بشريك حياتي أو بالمقربين مني.","أخفي حجم مشاهدتي عن الآخرين أو لا أصدُق بشأنه."]},
+ {k:"tolerance",t:"التحمّل والتصعيد",q:["أحتاج وقتاً أطول في المشاهدة من السابق لأحصل على الأثر نفسه.","أبحث عن محتوى أشد أو أكثر جِدّة مما كان يكفيني.","ما كان يثيرني في السابق لم يعد كافياً."]},
+ {k:"relapse",t:"فقدان السيطرة والانتكاس",q:["حاولت تقليل المشاهدة أو إيقافها ولم أنجح.","أعود إلى المشاهدة بعد وقت قصير من قراري بالتوقف.","أستمر في المشاهدة أطول بكثير مما نويت."]},
+ {k:"withdrawal",t:"أعراض الانقطاع",q:["أتوتر أو أغضب بسرعة حين لا أستطيع المشاهدة.","تلحّ عليّ الرغبة ويصعب عليّ التركيز عندما أمتنع فترة.","يتعكر مزاجي بوضوح إذا مُنعت من المشاهدة."]}
+];
+var IMPACT=[
+ {k:"psych",t:"الحالة النفسية",q:["أشعر بذنب أو خجل شديد بعد المشاهدة.","مزاجي منخفض أو أفقد المتعة بالأشياء في أغلب الأيام.","تراجع تقديري لنفسي بسبب هذا السلوك."]},
+ {k:"rel",t:"العلاقة الزوجية والاجتماعية",q:["قلّ رضاي عن العلاقة الحميمة الواقعية.","أقارن شريك حياتي بما أشاهده أو أتوقع منه ما أراه.","أنسحب من اللقاءات العائلية والاجتماعية."]},
+ {k:"func",t:"العمل والدراسة ونمط الحياة",q:["تراجع إنجازي في العمل أو الدراسة.","أسهر للمشاهدة على حساب نومي.","تركت هوايات أو أنشطة كنت أستمتع بها."]},
+ {k:"exec",t:"التركيز واتخاذ القرار",q:["يتشتت تركيزي في مهامي إذا خطرت لي فكرة المشاهدة.","أختار المتعة الفورية وأنا أعلم أن ثمنها سيأتي لاحقاً.","أتخذ قرارات متسرعة أندم عليها."]}
+];
+var ICD=[["i1","صارت المشاهدة محور يومي حتى أهملت صحتي أو نومي أو عنايتي بنفسي أو مسؤولياتي."],["i2","بذلت محاولات كثيرة لتقليلها ولم تنجح."],["i3","أستمر فيها رغم أنها سببت لي مشكلات واضحة."],["i4","أستمر فيها رغم أنني لم أعد أجد فيها متعة تُذكر."]];
+var MORAL=["أرى أن مشاهدة هذه المواد خطأ دينياً أو أخلاقياً.","أشعر أنني أخالف قيمي في كل مرة أشاهد، مهما كانت المدة قصيرة.","أكثر ما يؤلمني هو الشعور بالذنب، وليس ما تسببه المشاهدة في عملي أو علاقاتي."];
+var CH=[["tube","مواقع الفيديو المجانية"],["social","تطبيقات التواصل والفيديو القصير"],["live","بث مباشر أو محادثة مدفوعة"],["subs","اشتراكات لحسابات بعينها"],["ai","محتوى مولّد بالذكاء الاصطناعي أو رفيق محادثة"],["games","ألعاب أو قصص مرسومة"]];
+var CHX={
+ tube:["محتوى لا ينتهي، توصيات آلية، وجِدّة مستمرة تدفع إلى التنقل بين النوافذ.","حجب المواقع، حد زمني للجلسة، وإبعاد الجهاز عن غرفة النوم."],
+ social:["خلاصة خوارزمية تعرض محتوى موحياً دون بحث، وروابط تقود إلى محتوى مدفوع.","إعادة ضبط الخلاصة، إلغاء المتابعات المثيرة، وحذف التطبيق في أوقات الخطر."],
+ live:["تفاعل شخصي واستجابة فورية للدفع، ومكافأة غير متوقعة تشد إلى الاستمرار.","إزالة وسائل الدفع المحفوظة، وضع حد إنفاق، والعمل على الوحدة."],
+ subs:["دفع تلقائي متكرر ورسائل خاصة توهم بعلاقة شخصية.","إلغاء الاشتراكات، ومشاركة كشف الإنفاق مع شخص موثوق."],
+ ai:["تخصيص بلا حدود وتوفر دائم واستجابة لكل طلب.","لا توجد أدلة كافية بعد. يُسجَّل الاستخدام ويُعرض على المختص."],
+ games:["انغماس في قصة وآليات جمع وتقدم تطيل الجلسة.","حد زمني وبدائل للانغماس مثل القراءة أو الألعاب العادية."]};
+var CAT=[["main","معتاد"],["drawn","مرسوم أو أنمي"],["niche","متخصص في نمط بعينه"],["violent","عنيف أو مهين"],["animals","يتضمن حيوانات"],["minors","محتوى غير قانوني يخص قاصرين"]];
+var SX=[["a1",1,"ضيق أو ذنب بعد المشاهدة يزول خلال ساعات"],["b1",2,"أفكار عن المشاهدة تقتحم يومي"],["b2",2,"عصبية أو توتر عند الامتناع"],["b3",2,"سهر متكرر بسببها"],["c1",3,"تراجع واضح في عملي أو دراستي"],["c2",3,"فتور في علاقتي الزوجية أو ابتعاد عن الناس"],["c3",3,"تركت أنشطة كنت أحبها"],["d1",4,"مزاج منخفض أغلب الأيام لأسبوعين أو أكثر"],["d2",4,"أستمر في المشاهدة دون أن أجد فيها متعة"],["e1",5,"أقضي معظم يومي فيها وأهملت نومي أو عنايتي بنفسي"],["e2",5,"انقطعت عن العمل أو الدراسة أو أسرتي"],["e3",5,"يأس شديد أو أفكار بإيذاء نفسي"]];
+var LAD=["بلا أعراض","ضيق عابر","انشغال وتوتر","تأثر وظيفي","مزاج اكتئابي وانسحاب","هروب كامل من الواقع"];
+var TRG=[["stress","ضغط العمل أو الدراسة"],["lonely","الوحدة أو العزلة"],["bored","الملل ووقت الفراغ"],["low","الحزن أو المزاج المنخفض"],["urge","حاجة جنسية"],["habit","عادة تلقائية بلا سبب واضح"],["conflict","خلاف مع شريك الحياة أو الأهل"]];
+var FLAGS=[["dep","شخّصني مختص باكتئاب أو أشعر بمزاج مكتئب مستمر"],["anx","قلق شديد أو خوف واضح من المواقف الاجتماعية"],["subst","ألجأ إلى الكحول أو مواد أخرى للهروب من مشاعري"],["harmother","أخاف أن أتصرف بما يؤذي غيري"]];
+var MARM={single:"أعزب",engaged:"خاطب",married:"متزوج",divorced:"مطلق أو أرمل"},MARF={single:"عزباء",engaged:"مخطوبة",married:"متزوجة",divorced:"مطلقة أو أرملة"};
+var AGE={a1:"18 إلى 24",a2:"25 إلى 34",a3:"35 إلى 44",a4:"45 إلى 59",a5:"60 فأكثر"};
+function who(r){return (r.sex==="f"?"أنثى، "+MARF[r.mar]:"ذكر، "+MARM[r.mar])+"، "+AGE[r.age]+" سنة";}
+var SPEND={free:"لا أدفع شيئاً",sub:"اشتراك ثابت",tips:"إكراميات أو دفع مقابل المحتوى",hidden:"إنفاق أخفيه أو سبّب لي ديوناً"};
+var HRS={h0:"أقل من ساعة",h1:"1 إلى 3 ساعات",h2:"4 إلى 7 ساعات",h3:"8 إلى 14 ساعة",h4:"أكثر من 14 ساعة"};
+
+/* ---------- form builders ---------- */
+function likert(name,legend,min,max){
+  var sc=el("div",{class:"scale"});
+  for(var v=min;v<=max;v++){var id=name+"_"+v;sc.appendChild(el("label",{for:id},[el("input",{type:"radio",name:name,id:id,value:String(v)}),el("span",{text:String(v)})]));}
+  return el("fieldset",{"data-req":name},[el("legend",{text:legend}),sc]);
+}
+function choice(name,legend,opts,type,row){
+  var box=el("div",{class:"opts"+(row?" row":"")});
+  opts.forEach(function(o){var id=name+"_"+o[0];box.appendChild(el("label",{for:id},[el("input",{type:type||"radio",name:name,id:id,value:o[0]}),el("span",{text:o[1]})]));});
+  var fs=el("fieldset",null,[el("legend",{text:legend}),box]);
+  if(type!=="checkbox")fs.setAttribute("data-req",name);
+  return fs;
+}
+var FREQ=[["0","نادراً أو لا"],["1","أحياناً"],["2","كثيراً"]];
+var steps=[],form=el("form",{id:"quiz",novalidate:""});
+function step(title,note){var s=el("section",{class:"card"},[el("h2",{text:title})]);if(note)s.appendChild(P(note,"muted"));steps.push(s);form.appendChild(s);return s;}
+
+var s=step("1. بيانات أساسية","تحدد شكل الخطة فقط، ولا تُطلب أسماء أو بيانات تعريفية. الأداة للجنسين، والأسئلة مكتوبة بصيغة المذكر للاختصار.");
+s.appendChild(choice("sex","الجنس",[["m","ذكر"],["f","أنثى"]],null,true));
+s.appendChild(choice("age","الفئة العمرية",[["u18","أقل من 18"],["a1","18 إلى 24"],["a2","25 إلى 34"],["a3","35 إلى 44"],["a4","45 إلى 59"],["a5","60 فأكثر"]],null,true));
+s.appendChild(choice("mar","الحالة الاجتماعية",[["single","أعزب / عزباء"],["engaged","خاطب / مخطوبة"],["married","متزوج / متزوجة"],["divorced","مطلق أو أرمل / مطلقة أو أرملة"]],null,true));
+s.appendChild(choice("pk","هل يعلم شريك حياتك بالأمر؟",[["na","لا ينطبق"],["no","لا يعلم"],["yes","يعلم"]],null,true));
+
+s=step("2. شدة السلوك","خلال الأشهر الستة الماضية. من 1 «لم يحدث أبداً» إلى 7 «يحدث دائماً».");
+var n=0;DIMS.forEach(function(d){s.appendChild(el("div",{class:"dim",text:d.t}));d.q.forEach(function(q,i){n++;s.appendChild(likert("a_"+d.k+"_"+i,n+". "+q,1,7));});});
+
+s=step("3. مدى التأثر","من 0 «لا ينطبق إطلاقاً» إلى 4 «ينطبق تماماً». إن لم يناسبك البند فاختر 0.");
+n=0;IMPACT.forEach(function(d){s.appendChild(el("div",{class:"dim",text:d.t}));d.q.forEach(function(q,i){n++;s.appendChild(likert("b_"+d.k+"_"+i,n+". "+q,0,4));});});
+
+s=step("4. نمط السلوك ومصدر الضيق");
+ICD.forEach(function(q,i){s.appendChild(choice("c_"+q[0],(i+1)+". "+q[1],[["0","لا"],["1","أحياناً"],["2","نعم، بوضوح"]],null,true));});
+s.appendChild(el("div",{class:"dim",text:"التعارض مع القيم (من 0 «لا أوافق» إلى 4 «أوافق تماماً»)"}));
+MORAL.forEach(function(q,i){s.appendChild(likert("m_"+i,(i+5)+". "+q,0,4));});
+
+s=step("5. قناة الاستخدام ونمط الجلسة");
+s.appendChild(choice("ch","عبر أي القنوات تشاهد؟ (اختر كل ما ينطبق)",CH,"checkbox"));
+s.appendChild(choice("spend","هل تنفق مالاً على ذلك؟",[["free",SPEND.free],["sub",SPEND.sub],["tips",SPEND.tips],["hidden",SPEND.hidden]]));
+s.appendChild(choice("longest","أطول جلسة متواصلة في الشهر الأخير",[["l0","أقل من نصف ساعة"],["l1","نصف ساعة إلى ساعة"],["l2","ساعة إلى 3 ساعات"],["l3","أكثر من 3 ساعات"]],null,true));
+s.appendChild(choice("binge","جلسات مطوّلة تتجاوز ما نويته بكثير",FREQ,null,true));
+s.appendChild(choice("tabs","أتنقل بين نوافذ أو مقاطع كثيرة بحثاً عن الأفضل",FREQ,null,true));
+s.appendChild(choice("edge","أؤخر الإشباع عمداً لأطيل الجلسة",FREQ,null,true));
+s.appendChild(choice("tod","في أي وقت تحدث المشاهدة غالباً؟ (اختر كل ما ينطبق)",[["am","الصباح"],["work","وقت العمل أو الدراسة"],["eve","المساء"],["night","آخر الليل في السرير"]],"checkbox",true));
+
+s=step("6. نوع المحتوى ومساره","فئات عريضة فقط. لا نطلب وصفاً ولا أسماء. الفئة ليست مشكلة بحد ذاتها، وما يهم هو تغيّرها مع الوقت.");
+s.appendChild(choice("cat","أي الفئات تشاهد؟ (اختر كل ما ينطبق)",CAT,"checkbox"));
+var YN=[["0","لا"],["1","إلى حد ما"],["2","نعم"]];
+s.appendChild(choice("esc0","اتسعت الفئات التي أشاهدها مقارنة بما بدأت به",YN,null,true));
+s.appendChild(choice("esc1","أحتاج الآن محتوى أشد مما كان يكفيني",YN,null,true));
+s.appendChild(choice("esc2","أشاهد أحياناً ما لا يوافق ميولي أو ينفّرني بعد انتهائي",YN,null,true));
+
+s=step("7. الأعراض","اختر كل ما استمر معك خلال الشهر الأخير. اتركها فارغة إن لم ينطبق شيء.");
+s.appendChild(choice("sx","الأعراض",SX.map(function(x){return [x[0],x[2]];}),"checkbox"));
+
+s=step("8. الوظيفة والاحتياجات");
+s.appendChild(choice("trg","ما الذي يسبق المشاهدة عادةً؟ (اختر كل ما ينطبق)",TRG,"checkbox"));
+s.appendChild(choice("dur","منذ متى تشعر بصعوبة في التحكم؟",[["none","لا أشعر بصعوبة"],["lt6","أقل من 6 أشهر"],["6to24","6 أشهر إلى سنتين"],["gt24","أكثر من سنتين"]],null,true));
+s.appendChild(choice("hrs","ساعات المشاهدة أسبوعياً",[["h0",HRS.h0],["h1",HRS.h1],["h2",HRS.h2],["h3",HRS.h3],["h4",HRS.h4]],null,true));
+s.appendChild(choice("att","محاولات التوقف الجادة",[["a0","لم أحاول"],["a1","مرة أو مرتان"],["a2","ثلاث أو أكثر"]],null,true));
+s.appendChild(likert("ready","استعدادك لبدء تغيير فعلي الآن (1 غير مستعد، 5 مستعد تماماً)",1,5));
+s.appendChild(choice("sup","هل يعلم أحد بما تمرّ به؟",[["s0","لا أحد"],["s1","شخص أثق به"],["s2","أتابع مع مختص"]],null,true));
+s.appendChild(choice("goal","ما الهدف الذي تريده؟",[["abs","الامتناع التام"],["red","تقليل الاستخدام"],["unsure","لست متأكداً"]],null,true));
+s.appendChild(choice("flag","هل ينطبق عليك أي مما يلي؟ (اختياري)",FLAGS,"checkbox"));
+
+var prog=el("div",{class:"pbar"},[el("i")]),progT=P("","muted"),err=el("p",{class:"err",role:"alert"}),
+    back=el("button",{type:"button",class:"ghost",text:"السابق"}),next=el("button",{type:"submit",text:"التالي"});
+form.appendChild(el("div",{class:"card"},[progT,prog,err,el("div",{class:"nav"},[back,next])]));
+$("v-assess").appendChild(form);
+var cur=0;
+function val(name){var r=form.querySelector('input[name="'+name+'"]:checked');return r?r.value:null;}
+function vals(name){return Array.prototype.map.call(form.querySelectorAll('input[name="'+name+'"]:checked'),function(x){return x.value;});}
+function showStep(i){cur=i;steps.forEach(function(x,j){x.hidden=j!==i;});back.hidden=i===0;next.textContent=i===steps.length-1?"اعرض ملف الحالة":"التالي";
+  prog.firstChild.style.width=Math.round((i+1)/steps.length*100)+"%";progT.textContent="الخطوة "+(i+1)+" من "+steps.length;err.textContent="";}
+function validate(sec){var first=null,miss=0;sec.querySelectorAll("fieldset[data-req]").forEach(function(fs){var ok=val(fs.getAttribute("data-req"))!==null;fs.classList.toggle("miss",!ok);if(!ok){miss++;if(!first)first=fs;}});
+  if(first){err.textContent="بقي "+miss+" سؤال بلا إجابة. الأسئلة الناقصة ملوّنة بالأحمر.";first.scrollIntoView({block:"center"});return false;}return true;}
+form.addEventListener("change",function(e){var fs=e.target.closest("fieldset");if(fs)fs.classList.remove("miss");});
+back.addEventListener("click",function(){showStep(cur-1);$("tabs").scrollIntoView();});
+form.addEventListener("submit",function(e){e.preventDefault();if(!validate(steps[cur]))return;
+  if(cur===0&&val("age")==="u18"){err.textContent="هذه الأداة مصممة للبالغين فقط. إن كنت دون 18 فتحدث إلى أحد والديك أو مرشد مدرستك أو طبيب، فالمساعدة المناسبة لعمرك تختلف.";return;}
+  if(cur<steps.length-1){showStep(cur+1);$("tabs").scrollIntoView();return;}
+  caseName="";R=score();renderAll();location.hash="#profile";});
+
+/* ---------- scoring ---------- */
+var R=null,caseName="";
+function score(){
+  var r={dims:[],impact:[],total:0,impTotal:0,by:{},imp:{}};
+  DIMS.forEach(function(d){var s=0;d.q.forEach(function(_,i){s+=+val("a_"+d.k+"_"+i);});r.dims.push({k:d.k,t:d.t,s:s});r.total+=s;r.by[d.k]=s;});
+  IMPACT.forEach(function(d){var s=0;d.q.forEach(function(_,i){s+=+val("b_"+d.k+"_"+i);});r.impact.push({k:d.k,t:d.t,s:s});r.impTotal+=s;r.imp[d.k]=s;});
+  ["sex","age","mar","pk","spend","longest","dur","hrs","att","sup","goal"].forEach(function(k){r[k]=val(k);});
+  ["binge","tabs","edge","ready"].forEach(function(k){r[k]=+val(k);});
+  ["ch","tod","cat","sx","trg","flag"].forEach(function(k){r[k]=vals(k);});
+  r.icdN=0;ICD.forEach(function(q){if(val("c_"+q[0])==="2")r.icdN++;});
+  r.mi=0;MORAL.forEach(function(_,i){r.mi+=+val("m_"+i);});
+  r.esc=+val("esc0")+ +val("esc1")+ +val("esc2");
+  r.ladder=0;SX.forEach(function(x){if(has(r.sx,x[0])&&x[1]>r.ladder)r.ladder=x[1];});
+  r.harm=has(r.sx,"e3");r.minors=has(r.cat,"minors");r.harmOther=has(r.flag,"harmother");
+  r.paid=r.spend!=="free"||has(r.ch,"live")||has(r.ch,"subs");
+  r.hIdx={h0:0,h1:1,h2:2,h3:3,h4:4}[r.hrs];
+  r.session=r.binge+r.tabs+r.edge+({l0:0,l1:0,l2:1,l3:2}[r.longest]);
+  var long=r.dur==="6to24"||r.dur==="gt24";
+  r.impaired=(r.imp.rel+r.imp.func+r.imp.exec)>=14||r.by.conflict>=13||r.ladder>=3;
+  r.moralOnly=r.mi>=8&&r.total<50&&!r.impaired;
+  r.icd=long&&r.icdN>=1&&r.by.relapse>=12&&r.impaired;
+  r.dys=r.by.relapse+r.by.withdrawal+r.by.mood;
+  r.path=r.moralOnly?"moral":(r.total>=50&&r.mi>=8)?"mixed":(r.total>=50?"dys":"none");
+  r.stage=(r.total>=76||r.icd)?3:(r.total>=50||r.impTotal>=18||r.by.relapse>=13)?2:1;
+  r.top=r.dims.slice().sort(function(a,b){return b.s-a.s;})[0];
+  r.rules=RULES.filter(function(x){return x.c(r);});
+  return r;
+}
+var STAGE={1:["ok","استخدام ضمن السيطرة"],2:["warn","استخدام خطِر"],3:["crit","استخدام قهري محتمل"]};
+var PATH={moral:"التعارض مع القيم هو الغالب، وليس فقدان السيطرة",mixed:"ضعف في السيطرة مع تعارض قوي مع القيم",dys:"ضعف تنظيم الانفعال والسيطرة",none:"لا يظهر مصدر مسيطر"};
+
+/* ---------- matching rules (all hypotheses for clinical review) ---------- */
+var RULES=[
+ {id:"R01",ph:0,t:"إحالة عاجلة: خطر على النفس",cond:"اختيار «يأس شديد أو أفكار بإيذاء نفسي»",c:function(r){return r.harm;},a:"تواصل اليوم مع طبيب نفسي أو شخص تثق به. إن شعرت بخطر قريب فتوجه إلى أقرب طوارئ. هذا يسبق أي خطة أخرى."},
+ {id:"R02",ph:0,t:"إحالة عاجلة: محتوى غير قانوني أو خوف من إيذاء الغير",cond:"اختيار فئة المحتوى غير القانوني، أو الخوف من إيذاء الغير",c:function(r){return r.minors||r.harmOther;},a:"اطلب موعداً عاجلاً مع طبيب أو معالج نفسي متخصص. الأداة لا تعرض مساراً ذاتياً لهذه الحالة."},
+ {id:"R03",ph:0,t:"العلاج يقوده مختص",cond:"درجة سلّم الأعراض 4 أو 5",c:function(r){return r.ladder>=4;},a:"راجع طبيباً نفسياً لتقييم المزاج والحاجة إلى دواء. استخدم الأداة داعماً للعلاج فقط."},
+ {id:"R04",ph:0,t:"تقييم طبي لاستخدام المواد",cond:"اختيار اللجوء إلى الكحول أو مواد أخرى",c:function(r){return has(r.flag,"subst");},a:"أخبر المختص بذلك، فخطة العلاج تتغير عند وجود استخدام مواد."},
+ {id:"R05",ph:0,t:"تقييم متخصص قبل المسار الذاتي",cond:"تصعيد المحتوى 4 من 6 فأكثر، أو فئة عنيفة أو تتضمن حيوانات",c:function(r){return r.esc>=4||has(r.cat,"violent")||has(r.cat,"animals");},a:"يظهر تصعيد في نوع المحتوى. اعرض ذلك على مختص ليحدد ما وراءه قبل الاعتماد على المساعدة الذاتية."},
+ {id:"R06",ph:1,t:"لا تأطير إدماني: العمل على الذنب والقيم",cond:"التعارض مع القيم 8 من 12 فأكثر، مع شدة أقل من 50 وبلا تدهور وظيفي",c:function(r){return r.moralOnly;},a:"معاناتك مصدرها التعارض مع قيمك. المناسب علاج بالقبول والالتزام يركز على التعامل مع الذنب وبناء سلوك منسجم مع قيمك."},
+ {id:"R07",ph:2,t:"إضافة العلاج بالقبول والالتزام",cond:"التعارض مع القيم 8 فأكثر مع شدة 50 فأكثر",c:function(r){return r.path==="mixed";},a:"يُضاف تدريب على ملاحظة الرغبة دون الانسياق لها، بجانب برنامج السيطرة السلوكية."},
+ {id:"R08",ph:2,t:"تنظيم الانفعال أولاً",cond:"«تعديل المزاج» أعلى الأبعاد، أو المحفز حزن أو ضغط",c:function(r){return r.top.k==="mood"||has(r.trg,"low")||has(r.trg,"stress");},a:"تستخدم المشاهدة لتهدئة مشاعرك. تعلّم بديلاً لكل شعور: حركة عند الضغط، تواصل عند الوحدة، نشاط محدد عند الملل."},
+ {id:"R09",ph:2,t:"علاج المزاج بالتوازي",cond:"اختيار اكتئاب أو قلق شديد",c:function(r){return has(r.flag,"dep")||has(r.flag,"anx");},a:"الاكتئاب أو القلق قد يكون سبباً للمشاهدة وليس نتيجة لها. يحتاج تقييماً وعلاجاً مستقلاً."},
+ {id:"R10",ph:3,t:"وحدة العلاقة الزوجية",cond:"متزوج، مع أثر على العلاقة 6 من 12 فأكثر أو صراع 13 فأكثر",c:function(r){return r.mar==="married"&&(r.imp.rel>=6||r.by.conflict>=13);},a:"يُنصح بإرشاد زوجي. قرار مصارحة شريك الحياة وطريقته يُتخذان مع المعالج وليس منفرداً."},
+ {id:"R11",ph:2,t:"تفعيل اجتماعي",cond:"غير متزوج، والمحفز وحدة أو ملل",c:function(r){return r.mar!=="married"&&(has(r.trg,"lonely")||has(r.trg,"bored"));},a:"ثبّت موعدين اجتماعيين أسبوعياً ونشاطاً خارج البيت. ناقش مع مختص توقعاتك عن العلاقة الزوجية."},
+ {id:"R12",ph:1,t:"ضوابط مالية",cond:"أي إنفاق، أو قناة بث مباشر أو اشتراكات",c:function(r){return r.paid;},a:"احذف وسائل الدفع المحفوظة، ألغِ الاشتراكات، وضع حداً للإنفاق. إن وُجد إنفاق مخفي فشاركه مع شخص موثوق."},
+ {id:"R13",ph:1,t:"نقاط قطع للجلسة",cond:"مؤشر نمط الجلسة 4 من 8 فأكثر، أو المشاهدة آخر الليل",c:function(r){return r.session>=4||has(r.tod,"night");},a:"الهاتف خارج غرفة النوم، مؤقت يقطع الجلسة، ونافذة واحدة فقط. هذه تستهدف الجلسات المطوّلة والتنقل بين المقاطع."},
+ {id:"R14",ph:1,t:"ضبط تطبيقات التواصل",cond:"اختيار قناة تطبيقات التواصل",c:function(r){return has(r.ch,"social");},a:"أعد ضبط الخلاصة، ألغِ المتابعات المثيرة، واحذف التطبيق في أوقات الخطر."},
+ {id:"R15",ph:2,t:"مسار ذاتي منظم",cond:"المرحلة 2 مع سلّم أعراض 3 أو أقل",c:function(r){return r.stage===2&&r.ladder<=3&&!r.moralOnly;},a:"رصد يومي، إعادة تدريب تخيلي مرتين يومياً، وتعديل بيئي. إن لم تتحسن الدرجة بعد 6 أسابيع فانتقل إلى معالج."},
+ {id:"R16",ph:2,t:"برنامج علاج معرفي سلوكي مع معالج",cond:"المرحلة 3، أو اجتماع عناصر ICD-11",c:function(r){return r.stage===3;},a:"اطلب برنامجاً منظماً مع معالج نفسي: إعادة هيكلة معرفية، تحكم في الاندفاع، وتعرض للمحفزات دون استجابة."},
+ {id:"R17",ph:2,t:"دعم خارجي منظم",cond:"ثلاث محاولات توقف أو أكثر",c:function(r){return r.att==="a2";},a:"تكرار المحاولات يرجّح أنك تحتاج دعماً منظماً من معالج أو مجموعة، وليس مزيداً من قوة الإرادة."},
+ {id:"R18",ph:3,t:"كسر السرية",cond:"لا أحد يعلم، والمرحلة 2 أو 3",c:function(r){return r.sup==="s0"&&r.stage>1;},a:"إخبار شخص واحد موثوق أو مختص خطوة علاجية بحد ذاتها."},
+ {id:"R19",ph:1,t:"رصد فقط في البداية",cond:"الاستعداد 1 أو 2، والمرحلة 2 أو 3",c:function(r){return r.ready<=2&&r.stage>1;},a:"ابدأ بالتسجيل اليومي أسبوعين دون محاولة التوقف، ثم أعد تقييم استعدادك."},
+ {id:"R21",ph:1,t:"الأدلة على النساء محدودة",cond:"الجنس أنثى",c:function(r){return r.sex==="f";},a:"أغلب الدراسات والمقاييس طُبّقت على عينات معظمها رجال، فالحدود الرقمية هنا أقل يقيناً في حالتك. إن طلبتِ مساعدة متخصصة فمن حقك اختيار معالِجة."},
+ {id:"R20",ph:1,t:"قناة بلا أدلة كافية",cond:"اختيار المحتوى المولّد بالذكاء الاصطناعي",c:function(r){return has(r.ch,"ai");},a:"سجّل استخدامك لهذه القناة واعرضه على المختص. الأبحاث عنها ما زالت قليلة."}
+];
+var PH=["إجراءات تسبق الخطة","المرحلة الأولى: التقييم والوعي (الأسابيع 1 إلى 4)","المرحلة الثانية: التدخل وإعادة التدريب (الأسابيع 5 إلى 16)","المرحلة الثالثة: الوقاية والاستدامة (مستمر)"];
+var BASE={1:["سجّل مرتين يومياً شدة الرغبة والمزاج والسياق.","حدّد محفزاتك الثلاثة الأكثر تكراراً من السجل."],
+          2:["تمرين إعادة التدريب التخيلي مرتين يومياً، من 5 إلى 10 دقائق.","استخدم زر الطوارئ عند الرغبة الشديدة."],
+          3:["أعد التقييم الكامل شهرياً وقارن الاتجاه.","بعد أي زلّة: سجّل المحفز، عدّل إجراءً بيئياً واحداً، وعد إلى الخطة في اليوم نفسه."]};
+
+/* ---------- profile view ---------- */
+function bar(label,v,max,txt){var p=Math.round(v/max*100),cls=p>=67?"fill crit":p>=45?"fill warn":"fill",f=el("div",{class:cls});f.style.width=p+"%";
+  return el("div",{class:"bar"},[el("span",{text:label}),el("div",{class:"track"},[f]),el("b",{text:txt||(v+" / "+max)})]);}
+function axis(t,v,imp){return el("div",{class:"axis"},[el("small",{text:t}),el("strong",{text:v}),P(imp,"muted")]);}
+function names(list,dict){return list.map(function(k){for(var i=0;i<dict.length;i++)if(dict[i][0]===k)return dict[i][1];return k;});}
+function empty(v,msg){v.textContent="";v.appendChild(el("div",{class:"card"},[P(msg),el("div",{class:"nav"},[el("a",{href:"#assess",text:"ابدأ التقييم"}),el("a",{href:"#home",text:"أو حمّل حالة تجريبية"})])]));}
+
+function renderProfile(){
+  var v=$("v-profile");if(!R){empty(v,"لا يوجد ملف حالة بعد.");return;}
+  var r=R;v.textContent="";
+  if(caseName)v.appendChild(el("div",{class:"banner",text:"حالة تجريبية مختلقة للعرض: "+caseName}));
+  var urgent=r.rules.filter(function(x){return x.id==="R01"||x.id==="R02";});
+  if(urgent.length){var a=el("div",{class:"alert"});urgent.forEach(function(x){a.appendChild(P(x.a));});v.appendChild(el("div",{class:"card"},[a]));}
+  var S=STAGE[r.stage];
+  var lad=el("div",{class:"ladder"});for(var i=1;i<=5;i++){lad.appendChild(el("div",{class:(i<=r.ladder?"on":"")+(i<=r.ladder&&r.ladder>=4?" hi":""),text:i+" · "+LAD[i]}));}
+  var head=el("div",{class:"card"},[
+    el("div",{class:"head"},[
+      el("div",null,[P("المرحلة التقديرية","muted"),el("span",{class:"pill "+S[0],text:"المرحلة "+r.stage+" · "+S[1]})]),
+      el("div",null,[P("الشدة (18–126)","muted"),el("div",{class:"big",text:String(r.total)})]),
+      el("div",null,[P("التأثر (0–48)","muted"),el("div",{class:"big",text:String(r.impTotal)})])]),
+    P("سلّم الأعراض: الدرجة "+r.ladder+" ("+LAD[r.ladder]+")","muted"),lad]);
+  if(r.icd)head.appendChild(el("div",{class:"notice",text:"اجتمعت عناصر وصف ICD-11: نمط فشل في السيطرة ("+r.icdN+" من 4 مظاهر)، مدة 6 أشهر أو أكثر، وتدهور وظيفي. يستدعي تقييماً سريرياً ولا يساوي تشخيصاً."}));
+  if(r.moralOnly)head.appendChild(el("div",{class:"notice",text:"الشدة منخفضة والأثر الوظيفي محدود، والضيق مرتبط بالتعارض مع القيم. ICD-11 لا يعدّ الضيق الأخلاقي وحده كافياً للتشخيص."}));
+  v.appendChild(head);
+
+  var g=el("div",{class:"grid2"});
+  g.appendChild(axis("1. الجنس والعمر والحالة الاجتماعية",who(r)+(r.mar==="married"?(r.pk==="yes"?"، الشريك يعلم":r.pk==="no"?"، الشريك لا يعلم":""):""),r.mar==="married"?"تُفعَّل وحدة العلاقة الزوجية عند وجود أثر عليها.":"التركيز على الوحدة والحياة الاجتماعية والتوقعات عن الزواج."));
+  g.appendChild(axis("2. الانشغال الذهني والأثر المعرفي",(r.by.salience+r.imp.exec)+" من 33",(r.by.salience+r.imp.exec)>=20?"انشغال مرتفع. تدريب على إدارة الإلحاح وحماية أوقات التركيز.":"انشغال محدود."));
+  g.appendChild(axis("3. قناة الاستخدام",r.ch.length?names(r.ch,CH).join("، "):"لم تُحدَّد",r.ch.length>2?"تعدد القنوات يتطلب إجراءً بيئياً لكل قناة.":"إجراء بيئي موجّه للقناة."));
+  g.appendChild(axis("4. نوع المحتوى ومساره","التصعيد "+r.esc+" من 6"+(r.cat.length?"، "+r.cat.length+" فئات":""),r.esc>=4?"تصعيد واضح. تقييم متخصص.":r.esc>=2?"بداية تصعيد تُراقَب شهرياً.":"لا تصعيد ملحوظ."));
+  g.appendChild(axis("5. الإنفاق المالي",SPEND[r.spend],r.paid?"ضوابط مالية ضمن المرحلة الأولى.":"لا ضرر مالي."));
+  g.appendChild(axis("6. نمط الجلسة",r.session+" من 8",r.session>=4?"جلسات مطوّلة. نقاط قطع للجلسة.":"جلسات قصيرة نسبياً."));
+  g.appendChild(axis("7. الوظيفة النفسية",r.trg.length?names(r.trg,TRG).join("، "):"لم تُحدَّد","لكل وظيفة سلوك بديل محدد في الخطة."));
+  g.appendChild(axis("8. مصدر الضيق",PATH[r.path],"السيطرة "+r.dys+"/63، القيم "+r.mi+"/12."));
+  v.appendChild(el("div",{class:"card"},[el("h2",{text:"ملف الحالة: المحاور الثمانية"}),g]));
+
+  var d=el("div",{class:"card"},[el("h2",{text:"الأبعاد الستة للشدة"}),P("كل بُعد من 3 إلى 21.","muted")]);r.dims.forEach(function(x){d.appendChild(bar(x.t,x.s,21));});v.appendChild(d);
+  var m=el("div",{class:"card"},[el("h2",{text:"التأثر حسب المجال"}),P("كل مجال من 0 إلى 12.","muted")]);r.impact.forEach(function(x){m.appendChild(bar(x.t,x.s,12));});v.appendChild(m);
+
+  if(r.ch.length){var pc=el("div",{class:"card"},[el("h2",{text:"كيف صُمّمت قنواتك لتستبقيك"}),P("استنتاج من أدبيات التصميم الإقناعي. الدراسات التي تقارن القنوات مباشرة قليلة.","muted")]);
+    r.ch.forEach(function(k){pc.appendChild(el("div",{class:"rule"},[el("strong",{text:names([k],CH)[0]}),P(CHX[k][0]),P("الإجراء: "+CHX[k][1],"why")]));});v.appendChild(pc);}
+
+  var plan=el("div",{class:"card"},[el("h2",{text:"الخطة المطابقة"}),
+    P("الهدف المختار: "+({abs:"الامتناع التام",red:"تقليل الاستخدام",unsure:"غير محدد بعد، يُحسم مع المعالج أو بعد أسبوعين من الرصد"}[r.goal])+".")]);
+  for(var ph=0;ph<4;ph++){
+    var fired=r.rules.filter(function(x){return x.ph===ph;});
+    if(ph===0&&!fired.length)continue;
+    plan.appendChild(el("h3",{text:PH[ph]}));
+    var ul=el("ul");
+    if(ph>0&&r.stage>1)BASE[ph].forEach(function(t){ul.appendChild(el("li",{text:t}));});
+    if(ph>0&&r.stage===1&&ph===1)ul.appendChild(el("li",{text:"حافظ على النمط الحالي وأعد التقييم إذا لاحظت زيادة أو صعوبة في التوقف."}));
+    fired.forEach(function(x){ul.appendChild(el("li",null,[el("strong",{text:x.t+": "}),document.createTextNode(x.a)]));});
+    if(ul.children.length)plan.appendChild(ul);
+  }
+  v.appendChild(plan);
+
+  var tr=el("div",{class:"card"},[el("h2",{text:"لماذا هذه التوصيات"}),P("القواعد التي انطبقت على هذه الحالة وشرط كل قاعدة. الغرض أن يراجعها المختص ويعدّلها.","muted")]);
+  if(!r.rules.length)tr.appendChild(P("لم تنطبق أي قاعدة خاصة."));
+  r.rules.forEach(function(x){tr.appendChild(el("div",{class:"rule"},[el("div",null,[el("span",{class:"pill plain",text:x.id}),document.createTextNode(" "+x.t)]),P("الشرط: "+x.cond,"why")]));});
+  v.appendChild(tr);
+  v.appendChild(el("div",{class:"card"},[el("div",{class:"nav"},[el("a",{href:"#report",text:"اعرض تقرير المعالج"}),el("a",{href:"#track",text:"انتقل إلى المتابعة"})])]));
+}
+
+/* ---------- report ---------- */
+function reportText(){
+  var r=R,L=[];
+  L.push("ملخص حالة للمعالج (فحص ذاتي أولي، غير تشخيصي)");
+  if(caseName)L.push("حالة تجريبية مختلقة: "+caseName);
+  L.push("");
+  L.push("المرحلة التقديرية: "+r.stage+" ("+STAGE[r.stage][1]+")");
+  L.push("الشدة: "+r.total+"/126 · التأثر: "+r.impTotal+"/48 · سلّم الأعراض: "+r.ladder+" ("+LAD[r.ladder]+")");
+  L.push("مظاهر نمط ICD-11 الواضحة: "+r.icdN+"/4 · المدة: "+({none:"لا صعوبة",lt6:"أقل من 6 أشهر","6to24":"6 أشهر إلى سنتين",gt24:"أكثر من سنتين"}[r.dur]));
+  L.push("");
+  L.push("الأبعاد: "+r.dims.map(function(x){return x.t+" "+x.s+"/21";}).join(" · "));
+  L.push("التأثر: "+r.impact.map(function(x){return x.t+" "+x.s+"/12";}).join(" · "));
+  L.push("");
+  L.push("البيانات الأساسية: "+who(r));
+  L.push("القنوات: "+(names(r.ch,CH).join("، ")||"لم تُحدَّد")+" · الإنفاق: "+SPEND[r.spend]);
+  L.push("الساعات أسبوعياً: "+HRS[r.hrs]+" · مؤشر نمط الجلسة: "+r.session+"/8");
+  L.push("فئات المحتوى: "+(names(r.cat,CAT).join("، ")||"لم تُحدَّد")+" · التصعيد: "+r.esc+"/6");
+  L.push("المحفزات: "+(names(r.trg,TRG).join("، ")||"لم تُحدَّد"));
+  L.push("مصدر الضيق: "+PATH[r.path]+" (السيطرة "+r.dys+"/63، القيم "+r.mi+"/12)");
+  L.push("الهدف المفضل: "+({abs:"الامتناع التام",red:"التقليل",unsure:"غير محدد"}[r.goal])+" · الاستعداد: "+r.ready+"/5 · محاولات سابقة: "+({a0:"لا",a1:"1–2",a2:"3 أو أكثر"}[r.att]));
+  var fl=names(r.flag,FLAGS);if(r.harm)fl.unshift("يأس شديد أو أفكار بإيذاء النفس");
+  L.push("مؤشرات تحتاج انتباهاً: "+(fl.join("، ")||"لا شيء"));
+  L.push("");
+  L.push("القواعد المنطبقة: "+(r.rules.map(function(x){return x.id+" "+x.t;}).join(" · ")||"لا شيء"));
+  if(LOG.length){var st=stats();L.push("");L.push("المتابعة: "+LOG.length+" تسجيلات · أيام بلا مشاهدة "+st.free+" من "+st.days+" · متوسط الرغبة آخر 7 أيام "+st.u7);}
+  return L.join("\n");
+}
+function renderReport(){
+  var v=$("v-report");if(!R){empty(v,"التقرير يُبنى من ملف الحالة.");return;}
+  v.textContent="";var pre=el("pre",{class:"report",text:reportText()}),msg=el("p",{class:"muted",role:"status"}),b=el("button",{type:"button",text:"انسخ التقرير"});
+  b.addEventListener("click",function(){try{navigator.clipboard.writeText(pre.textContent).then(function(){msg.textContent="تم النسخ.";},function(){msg.textContent="تعذر النسخ التلقائي. حدّد النص وانسخه يدوياً.";});}catch(e){msg.textContent="تعذر النسخ التلقائي. حدّد النص وانسخه يدوياً.";}});
+  v.appendChild(el("div",{class:"card"},[el("h2",{text:"تقرير المعالج"}),P("صفحة واحدة يحملها المريض إلى الجلسة الأولى. شكل التقرير نفسه مطروح للمراجعة.","muted"),pre,el("div",{class:"nav"},[b]),msg]));
+}
+
+/* ---------- tracking ---------- */
+var LOG=[],keep=false,KEY="ppuV3";
+function store(){if(!keep)return;try{localStorage.setItem(KEY,JSON.stringify({log:LOG,note:NOTE}));}catch(e){}}
+function stats(){
+  var byDay={};LOG.forEach(function(x){var d=byDay[x.d]||(byDay[x.d]={u:[],m:0,v:false});d.u.push(x.u);d.m+=x.m;if(x.v)d.v=true;});
+  var days=Object.keys(byDay).sort(),free=days.filter(function(k){return !byDay[k].v;}).length;
+  function avg(a){if(!a.length)return 0;var s=0;a.forEach(function(k){var u=byDay[k].u,t=0;u.forEach(function(z){t+=z;});s+=t/u.length;});return Math.round(s/a.length*10)/10;}
+  var last=days.slice(-7),prev=days.slice(-14,-7),mins=0;last.forEach(function(k){mins+=byDay[k].m;});
+  return {byDay:byDay,list:days,days:days.length,free:free,u7:avg(last),uPrev:prev.length?avg(prev):null,mins:mins};
+}
+function chart(st){
+  var W=640,H=180,pad=28,n=st.list.length,ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("role","img");svg.setAttribute("aria-label","شدة الرغبة اليومية ودقائق المشاهدة");svg.style.width="100%";svg.style.direction="ltr";
+  function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+  [0,5,10].forEach(function(g){var y=H-pad-(g/10)*(H-2*pad);mk("line",{x1:pad,x2:W-8,y1:y,y2:y,stroke:"var(--line)"});var t=mk("text",{x:4,y:y+4,fill:"var(--muted)","font-size":"11"});t.textContent=g;});
+  var step=(W-pad-16)/Math.max(n-1,1),pts=[],maxM=1;st.list.forEach(function(k){if(st.byDay[k].m>maxM)maxM=st.byDay[k].m;});
+  st.list.forEach(function(k,i){var d=st.byDay[k],u=0;d.u.forEach(function(z){u+=z;});u/=d.u.length;var x=pad+i*step,y=H-pad-(u/10)*(H-2*pad);pts.push(x+","+y);
+    if(d.m>0){var h=(d.m/maxM)*(H-2*pad)*0.6;mk("rect",{x:x-5,y:H-pad-h,width:10,height:h,fill:"var(--warn)",opacity:".45"});}});
+  mk("polyline",{points:pts.join(" "),fill:"none",stroke:"var(--accent)","stroke-width":"2.5"});
+  if(pts.length){var lp=pts[pts.length-1].split(",");mk("circle",{cx:lp[0],cy:lp[1],r:4,fill:"var(--accent)"});}
+  var t1=mk("text",{x:pad,y:H-6,fill:"var(--muted)","font-size":"11"});t1.textContent=st.list[0]||"";
+  var t2=mk("text",{x:W-8,y:H-6,fill:"var(--muted)","font-size":"11","text-anchor":"end"});t2.textContent=st.list[n-1]||"";
+  return svg;
+}
+function renderTrack(){
+  var v=$("v-track");v.textContent="";
+  var u=el("input",{type:"range",min:"0",max:"10",value:"3",id:"t_urge"}),uo=el("b",{text:"3"});u.addEventListener("input",function(){uo.textContent=u.value;});
+  var mood=el("select",{id:"t_mood"});[["2","جيد"],["1","متوسط"],["0","منخفض"]].forEach(function(o){mood.appendChild(el("option",{value:o[0],text:o[1]}));});
+  var ctx=el("select",{id:"t_ctx"});TRG.forEach(function(o){ctx.appendChild(el("option",{value:o[0],text:o[1]}));});
+  var viewed=el("input",{type:"checkbox",id:"t_view"}),mins=el("input",{type:"number",id:"t_min",min:"0",max:"600",value:"0"});
+  var add=el("button",{type:"button",text:"سجّل"}),msg=el("p",{class:"muted",role:"status"});
+  add.addEventListener("click",function(){LOG.push({d:new Date().toISOString().slice(0,10),u:+u.value,mo:+mood.value,c:ctx.value,v:viewed.checked,m:viewed.checked?(+mins.value||0):0});store();renderTrack();});
+  var kp=el("input",{type:"checkbox",id:"t_keep"});kp.checked=keep;kp.addEventListener("change",function(){keep=kp.checked;if(keep)store();else{try{localStorage.removeItem(KEY);}catch(e){}}});
+  v.appendChild(el("div",{class:"card"},[el("h2",{text:"تسجيل يومي"}),P("مرتان يومياً، نصف دقيقة في كل مرة.","muted"),
+    el("label",{for:"t_urge"},[document.createTextNode("شدة الرغبة الآن (0 إلى 10): "),uo]),u,
+    el("label",{for:"t_mood",text:"المزاج"}),mood,el("label",{for:"t_ctx",text:"السياق الغالب"}),ctx,
+    el("div",{class:"opts row"},[el("label",{for:"t_view"},[viewed,el("span",{text:"حدثت مشاهدة منذ آخر تسجيل"})])]),
+    el("label",{for:"t_min",text:"مدتها بالدقائق"}),mins,
+    el("div",{class:"nav"},[el("div",{class:"opts row"},[el("label",{for:"t_keep"},[kp,el("span",{text:"احفظ السجل على هذا الجهاز"})])]),add]),msg]));
+
+  var card=el("div",{class:"card"},[el("h2",{text:"الاتجاه"})]);
+  if(!LOG.length){card.appendChild(P("لا توجد تسجيلات بعد.","muted"));}
+  else{var st=stats();
+    card.appendChild(el("div",{class:"head"},[
+      el("div",null,[P("أيام بلا مشاهدة","muted"),el("div",{class:"big",text:st.free+" / "+st.days})]),
+      el("div",null,[P("متوسط الرغبة، آخر 7 أيام","muted"),el("div",{class:"big",text:String(st.u7)}),st.uPrev!==null?P("الأسبوع السابق: "+st.uPrev,"muted"):null]),
+      el("div",null,[P("دقائق المشاهدة، آخر 7 أيام","muted"),el("div",{class:"big",text:String(st.mins)})])]));
+    card.appendChild(chart(st));
+    card.appendChild(P("الخط: متوسط شدة الرغبة اليومي من 0 إلى 10. الأعمدة: دقائق المشاهدة في اليوم.","muted"));
+    card.appendChild(P("لا يوجد عدّاد أيام متتالية يُصفَّر. الزلّة تظهر كعمود في يومها ولا تمحو ما قبلها.","muted"));
+  }
+  var demo=el("button",{type:"button",class:"ghost",text:"املأ 21 يوماً تجريبياً"}),clr=el("button",{type:"button",class:"ghost",text:"امسح السجل"});
+  demo.addEventListener("click",function(){LOG=[];var now=Date.now();for(var i=20;i>=0;i--){var d=new Date(now-i*864e5).toISOString().slice(0,10),base=7-(20-i)*0.2;
+    for(var k=0;k<2;k++){var uu=Math.max(0,Math.min(10,Math.round(base+Math.sin(i*1.7+k)*1.6))),vv=(i%6===2||i===17||i===13)&&k===1;LOG.push({d:d,u:uu,mo:1,c:"stress",v:vv,m:vv?Math.round(25+i*2):0});}}
+    store();renderTrack();});
+  clr.addEventListener("click",function(){LOG=[];try{localStorage.removeItem(KEY);}catch(e){}renderTrack();});
+  card.appendChild(el("div",{class:"nav"},[clr,demo]));v.appendChild(card);
+}
+
+/* ---------- emergency ---------- */
+var NOTE="",timer=null;
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+function renderSos(){
+  stopTimer();var v=$("v-sos");v.textContent="";
+  var stage=el("div",{class:"card"},[P("اختر أداة من الأعلى.","muted")]);
+  function set(nodes){stopTimer();stage.textContent="";nodes.forEach(function(x){stage.appendChild(x);});}
+  var b1=el("button",{type:"button",class:"ghost",text:"تنفس واسترخاء"}),b2=el("button",{type:"button",class:"ghost",text:"تذكيري الشخصي"}),b3=el("button",{type:"button",class:"ghost",text:"لعبة تشغل ذهنك"}),b4=el("button",{type:"button",class:"ghost",text:"تمرين الدفع والاقتراب"});
+  b1.addEventListener("click",function(){var c=el("div",{class:"breath",text:"استعد"}),cnt=P("","muted"),t=0,cycles=0;
+    set([el("h2",{text:"تنفس واسترخاء"}),P("شهيق 4 ثوانٍ ثم زفير 6 ثوانٍ، ست مرات. الرغبة ترتفع ثم تهبط خلال دقائق حتى لو لم تستجب لها."),c,cnt]);
+    function tick(){var ph=t%10;if(ph===0){c.className="breath in";c.textContent="شهيق";}if(ph===4){c.className="breath out";c.textContent="زفير";}
+      t++;if(t%10===0){cycles++;cnt.textContent="أتممت "+cycles+" من 6";if(cycles>=6){stopTimer();c.className="breath";c.textContent="انتهى";}}}
+    tick();timer=setInterval(tick,1000);});
+  b2.addEventListener("click",function(){var ta=el("textarea",{id:"s_note",rows:"4",placeholder:"اكتب بكلماتك: لماذا أريد التوقف؟ من أجل من؟"});ta.value=NOTE;
+    ta.addEventListener("input",function(){NOTE=ta.value;store();});
+    var dh=el("input",{type:"checkbox",id:"s_dhikr"}),box=el("div",{class:"notice",hidden:""},[P("أعوذ بالله من الشيطان الرجيم."),P("أستغفر الله وأتوب إليه."),P("قم فتوضأ وصلّ ركعتين، أو غيّر مكانك الآن.")]);
+    dh.addEventListener("change",function(){box.hidden=!dh.checked;});
+    set([el("h2",{text:"تذكيري الشخصي"}),P("يكتبه المستخدم مسبقاً في وقت هدوء ليقرأه وقت الرغبة. في التطبيق الفعلي يمكن أن يكون صورة أو تسجيلاً صوتياً محفوظاً على الجهاز.","muted"),el("label",{for:"s_note",text:"تذكيرك"}),ta,
+      el("div",{class:"opts row"},[el("label",{for:"s_dhikr"},[dh,el("span",{text:"أظهر محتوى دينياً (اختياري)"})])]),box]);});
+  b3.addEventListener("click",function(){var grid=el("div",{class:"game"}),info=P("اضغط الأرقام بالترتيب من 1 إلى 16.","muted"),nums=[],want=1,start=Date.now();
+    for(var i=1;i<=16;i++)nums.push(i);nums.sort(function(){return Math.random()-0.5;});
+    nums.forEach(function(k){var b=el("button",{type:"button",text:String(k)});b.addEventListener("click",function(){if(k!==want)return;b.className="done";b.disabled=true;want++;
+      if(want>16)info.textContent="أتممتها في "+Math.round((Date.now()-start)/1000)+" ثانية. كيف شدة الرغبة الآن؟";});grid.appendChild(b);});
+    set([el("h2",{text:"لعبة تشغل ذهنك"}),P("مهمة بصرية مكانية تزاحم الصور الذهنية على الذاكرة العاملة."),grid,info]);});
+  b4.addEventListener("click",function(){var S=[["1. الاستدعاء","تخيّل المثير الذي يجذبك والجهاز الذي تشاهد عليه، بوضوح."],["2. الرفض الجسدي","انحنِ بجسدك واستحضر ما سبّبه لك هذا السلوك، ثم ادفع الجهاز المتخيَّل بحركة حقيقية بعيداً نحو الأرض."],["3. الاستبدال","قف منتصباً وخذ نفساً عميقاً. تخيّل نشاطاً تحبه واسحبه نحوك بحركة فعلية."]],i=0,h=el("h3"),p=P(""),nx=el("button",{type:"button",text:"التالي"});
+    function show(){h.textContent=S[i][0];p.textContent=S[i][1];nx.textContent=i<2?"التالي":"أعد التمرين";}
+    nx.addEventListener("click",function(){i=(i+1)%3;show();});show();
+    set([el("h2",{text:"تمرين الدفع والاقتراب"}),P("إعادة التدريب التخيلي. الدراسة التي اختبرته وجدت أثراً صغيراً عند من واظبوا عليه فقط.","muted"),h,p,el("div",{class:"nav"},[nx])]);});
+  v.appendChild(el("div",{class:"card"},[el("h2",{text:"صندوق الطوارئ اللحظي"}),P("يُفتح بضغطة واحدة وقت الرغبة الشديدة. أربع أدوات قصيرة."),el("div",{class:"nav"},[b1,b2,b3,b4])]));
+  v.appendChild(stage);
+}
+
+/* ---------- review ---------- */
+function table(head,rows){var t=el("table"),tr=el("tr");head.forEach(function(h){tr.appendChild(el("th",{text:h}));});t.appendChild(el("thead",null,[tr]));var tb=el("tbody");
+  rows.forEach(function(r){var x=el("tr");r.forEach(function(c){x.appendChild(el("td",{text:c}));});tb.appendChild(x);});t.appendChild(tb);return el("div",{class:"tblwrap"},[t]);}
+function renderReview(){
+  var v=$("v-review");v.textContent="";
+  v.appendChild(el("div",{class:"card"},[el("h2",{text:"ما نطلبه من المراجع"}),P("كل رقم وكل قاعدة في هذا النموذج فرضية عمل. الجدولان التاليان يعرضانها كاملة لتعديلها."),
+    el("p",null,[document.createTextNode("التصور الكامل والأسئلة المفتوحة في "),el("a",{href:"https://claude.ai/artifact/1YxPFURHYDUUch8gmpaRgv",text:"وثيقة التصور المبدئي"}),document.createTextNode(".")])]));
+  v.appendChild(el("div",{class:"card"},[el("h2",{text:"الحدود الرقمية"}),table(["المؤشر","الحد","مصدره"],[
+    ["الفئة المستهدفة","بالغون من الجنسين، من 18 سنة بلا حد أعلى","اقتراح للمراجعة. من 13 إلى 17 يحتاجون نسخة مستقلة بموافقة ولي الأمر وإشراف مختص"],
+    ["المرحلة 3","شدة 76 فأكثر، أو اجتماع عناصر ICD-11","76 مأخوذ من بنية PPCS الأصلي، غير مقنّن على هذه البنود"],
+    ["المرحلة 2","شدة 50 إلى 75، أو تأثر 18 فأكثر، أو فقدان السيطرة 13 فأكثر","تقدير"],
+    ["عناصر ICD-11","مدة 6 أشهر فأكثر، مظهر واحد واضح على الأقل، فقدان السيطرة 12 فأكثر، تدهور وظيفي","صياغة ICD-11، والأرقام تقدير"],
+    ["تدهور وظيفي","مجموع (العلاقات، العمل، التركيز) 14 فأكثر، أو صراع 13 فأكثر، أو سلّم 3 فأكثر","تقدير"],
+    ["التعارض مع القيم مرتفع","8 من 12 فأكثر","تقدير"],
+    ["تصعيد واضح","4 من 6 فأكثر","تقدير"],
+    ["سلّم الأعراض","أعلى درجة فيها عرض مستمر خلال الشهر الأخير","فرضية من ملاحظة ميدانية"]])]));
+  v.appendChild(el("div",{class:"card"},[el("h2",{text:"قواعد المطابقة"}),table(["الرمز","القاعدة","الشرط","المرحلة"],RULES.map(function(x){return [x.id,x.t,x.cond,x.ph===0?"قبل الخطة":String(x.ph)];}))]));
+  v.appendChild(el("div",{class:"card"},[el("h2",{text:"حدود النموذج"}),el("ul",null,[
+    el("li",{text:"البنود مصاغة لهذا النموذج على أبعاد PPCS الستة ومعايير ICD-11، وليست بنود المقاييس الأصلية."}),
+    el("li",{text:"لا يصف النموذج حالة دماغ المستخدم. نتائج التصوير العصبي متوسطات مجموعات."}),
+    el("li",{text:"برنامج PornLoS الذي أُخذت منه المراحل الثلاث وصندوق الطوارئ منشور كبروتوكول دراسة."}),
+    el("li",{text:"المتابعة هنا تُحفظ في المتصفح فقط. التطبيق الفعلي يحتاج تخزيناً محلياً مقفلاً."}),
+    el("li",{text:"الأداة للبالغين من الجنسين. من يختار أقل من 18 يُوقَف ويُوجَّه إلى شخص بالغ موثوق."}),
+    el("li",{text:"الحدود الرقمية أقل يقيناً للنساء ولمن تجاوزوا الستين، لأن عينات الدراسات معظمها رجال في العشرينات والثلاثينات."})])]));
+}
+
+/* ---------- home + demo cases ---------- */
+var CASES=[
+ {n:"عازب، 24 سنة، مواقع مجانية وتطبيقات تواصل، يشاهد هروباً من الضغط",
+  a:{salience:3,mood:5,conflict:2,tolerance:3,relapse:4,withdrawal:3},b:{psych:2,rel:1,func:2,exec:2},c:1,m:1,
+  sel:{sex:"m",age:"a1",mar:"single",pk:"na",spend:"free",longest:"l2",binge:"1",tabs:"2",edge:"1",esc0:"1",esc1:"1",esc2:"0",dur:"6to24",hrs:"h2",att:"a1",ready:"4",sup:"s0",goal:"abs"},
+  multi:{ch:["tube","social"],tod:["night"],cat:["main","drawn"],sx:["a1","b1","b3"],trg:["stress","lonely","bored"],flag:[]}},
+ {n:"متزوج، 36 سنة، اشتراكات وبث مباشر، إنفاق مخفي وأثر على الزواج",
+  a:{salience:5,mood:4,conflict:6,tolerance:5,relapse:6,withdrawal:4},b:{psych:3,rel:3,func:2,exec:3},c:2,m:2,
+  sel:{sex:"m",age:"a3",mar:"married",pk:"no",spend:"hidden",longest:"l3",binge:"2",tabs:"1",edge:"2",esc0:"2",esc1:"2",esc2:"1",dur:"gt24",hrs:"h3",att:"a2",ready:"3",sup:"s0",goal:"abs"},
+  multi:{ch:["tube","live","subs"],tod:["work","night"],cat:["main","niche","violent"],sx:["a1","b1","b2","b3","c1","c2","d2"],trg:["habit","conflict","stress"],flag:["dep"]}},
+ {n:"خاطب، 28 سنة، مشاهدة قليلة وذنب شديد",
+  a:{salience:2,mood:2,conflict:1,tolerance:1,relapse:3,withdrawal:1},b:{psych:3,rel:0,func:0,exec:1},c:0,m:4,
+  sel:{sex:"m",age:"a2",mar:"engaged",pk:"na",spend:"free",longest:"l0",binge:"0",tabs:"0",edge:"0",esc0:"0",esc1:"0",esc2:"0",dur:"lt6",hrs:"h0",att:"a1",ready:"5",sup:"s1",goal:"abs"},
+  multi:{ch:["social"],tod:["eve"],cat:["main"],sx:["a1"],trg:["urge","bored"],flag:[]}},
+ {n:"متزوجة، 31 سنة، قصص مرسومة وتطبيقات تواصل، تشاهد عند الوحدة",
+  a:{salience:4,mood:5,conflict:3,tolerance:3,relapse:4,withdrawal:3},b:{psych:3,rel:2,func:1,exec:2},c:1,m:2,
+  sel:{sex:"f",age:"a2",mar:"married",pk:"no",spend:"free",longest:"l2",binge:"2",tabs:"0",edge:"0",esc0:"1",esc1:"0",esc2:"0",dur:"6to24",hrs:"h2",att:"a1",ready:"3",sup:"s0",goal:"abs"},
+  multi:{ch:["games","social"],tod:["night"],cat:["drawn"],sx:["a1","b1","b3","c2"],trg:["lonely","low"],flag:[]}}
+];
+function loadCase(c){
+  form.reset();
+  form.querySelectorAll("fieldset[data-req]").forEach(function(fs){var name=fs.getAttribute("data-req"),v,p=name.split("_");
+    if(p[0]==="a")v=c.a[p[1]];else if(p[0]==="b")v=c.b[p[1]];else if(p[0]==="c")v=c.c;else if(p[0]==="m")v=c.m;else v=c.sel[name];
+    var inp=form.querySelector('input[name="'+name+'"][value="'+v+'"]');if(inp)inp.checked=true;});
+  for(var k in c.multi)c.multi[k].forEach(function(v){var inp=form.querySelector('input[name="'+k+'"][value="'+v+'"]');if(inp)inp.checked=true;});
+  caseName=c.n;R=score();renderAll();location.hash="#profile";
+}
+function renderHome(){
+  var v=$("v-home");v.textContent="";
+  var fresh=el("button",{type:"button",text:"ابدأ تقييماً جديداً"});
+  fresh.addEventListener("click",function(){form.reset();caseName="";showStep(0);location.hash="#assess";});
+  v.appendChild(el("div",{class:"card"},[el("h2",{text:"ما الذي يعرضه هذا النموذج"}),
+    el("ol",null,[el("li",{text:"تقييم من 8 خطوات يبني ملف حالة بثمانية محاور، وليس درجة واحدة."}),el("li",{text:"خطة علاج مطابقة للملف، مع بيان القاعدة التي أنتجت كل توصية."}),el("li",{text:"متابعة يومية تعرض الاتجاه دون عدّاد يُصفَّر."}),el("li",{text:"صندوق طوارئ لحظي بأربع أدوات."}),el("li",{text:"تقرير من صفحة واحدة يحمله المريض إلى معالجه."})]),
+    el("div",{class:"nav"},[fresh,el("a",{href:"#review",text:"اعرض الحدود والقواعد"})])]));
+  var cc=el("div",{class:"card"},[el("h2",{text:"حالات تجريبية للعرض"}),P("أربع حالات مختلقة تُظهر كيف يتغير الملف والخطة. اضغط على حالة لتحميلها.","muted")]);
+  CASES.forEach(function(c){var b=el("button",{type:"button",class:"ghost",text:c.n});b.addEventListener("click",function(){loadCase(c);});cc.appendChild(b);});
+  v.appendChild(cc);
+}
+function renderAll(){renderProfile();renderReport();}
+
+/* ---------- routing ---------- */
+var VIEWS=["home","assess","profile","track","sos","report","review"];
+function route(){var h=(location.hash||"#home").slice(1);if(!has(VIEWS,h))h="home";stopTimer();
+  VIEWS.forEach(function(k){$("v-"+k).hidden=k!==h;});
+  Array.prototype.forEach.call($("tabs").children,function(a){a.className=a.getAttribute("href")==="#"+h?"on":"";});
+  if(h==="report")renderReport();if(h==="sos")renderSos();window.scrollTo(0,0);}
+window.addEventListener("hashchange",route);
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){LOG=sv.log||[];NOTE=sv.note||"";keep=true;}}catch(e){}
+renderHome();showStep(0);renderAll();renderTrack();renderSos();renderReview();route();
+})();
+</script>
+</body>
+</html>

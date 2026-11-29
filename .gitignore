@@ -1,0 +1,30 @@
+# secrets and env — examples only are committed
+.env
+.env.*
+!*.example
+deploy/secrets/
+**/secrets/*
+!deploy/secrets.example/**
+# heavy owner originals (D26 open) — kept outside git until decided
+sources/originals/
+# build / deps
+node_modules/
+.next/
+# the AT-01 run builds its own bundle (mock API mode is a build-time setting)
+.next-e2e/
+dist/
+coverage/
+*.dump
+*.dump.sha256
+releases.log
+
+# app build artifacts
+.turbo/
+**/.turbo/
+apps/web/playwright-report/
+apps/web/test-results/
+# staged seed copy (canonical file is data/assessment-v0.json)
+packages/mocks/src/data/
+apps/mobile/.expo/
+
+*.tsbuildinfo

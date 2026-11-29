@@ -1,0 +1,45 @@
+name: release-images
+# Builds immutable images for a commit on main (tag sha-<7>), pushes to GHCR, prints digests.
+# It does NOT deploy. Deploying a tag to the server is a manual, owner-approved action (docs/operations/release-and-recovery.md).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  detect:
+    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.d.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        run: if [ -f apps/api/Dockerfile ] && [ -f apps/web/Dockerfile ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; fi
+  images:
+    needs: detect
+    if: needs.detect.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - { app: api, image: masaha-api, mode: "" }
+          - { app: web, image: masaha-web, mode: api }          # real API
+          - { app: web, image: masaha-web-review, mode: mock }  # closed review build on MSW (D22)
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        id: build
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          push: true
+          build-args: ${{ matrix.mode && format('NEXT_PUBLIC_API_MODE={0}', matrix.mode) || '' }}
+          tags: ghcr.io/${{ github.repository_owner }}/masaha/${{ matrix.image }}:${{ steps.v.outputs.tag }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+      - run: echo "${{ matrix.image }} ${{ steps.v.outputs.tag }} ${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"

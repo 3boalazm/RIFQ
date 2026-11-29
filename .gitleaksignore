@@ -1,0 +1,24 @@
+# gitleaks ignore list. Owner: Claude Code (lead). Changes need GPT review.
+# Exact finding fingerprints (commit:file:rule:line) only. No patterns, no global allowlist.
+# PR #18 (ARENA-005a) commit ae49c2e: test item keys (severity.salience.q1/q2, severity.nope.q1)
+# and the RFC 4122 example UUID misread by generic-api-key. Verified by Claude Code 2026-11-21.
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:1101
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:277
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:313
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:397
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:467
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:473
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:479
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:501
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:503
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:527
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:apps/api/test/integration/participant.test.ts:generic-api-key:612
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:packages/assessment/test/questionnaire.test.ts:generic-api-key:132
+ae49c2e3d10d1e5a1e1257d38209a4d09f1da37b:packages/assessment/test/questionnaire.test.ts:generic-api-key:194
+# PR #21 (ARENA-005a2): an inline test item key in participant.test.ts:1283 (commit 959e673) misread
+# by generic-api-key — the hoisted constant, not a credential; it is removed in this same commit.
+959e673099d5bb12d231fd3a111049aa508dc446:apps/api/test/integration/participant.test.ts:generic-api-key:1283
+# PR #22 (ARENA-005b): a test item key in packages/mocks/src/participant.test.ts:259 (commit ac6840b)
+# misread by generic-api-key — `severity.salience.q1`, a questionnaire item, not a credential. The
+# field is renamed in later commits; history keeps the line, so this one exact fingerprint stays.
+ac6840bae235d8129f3c7ec15679c82b2a549c5d:packages/mocks/src/participant.test.ts:generic-api-key:259

@@ -1,0 +1,73 @@
+import type { Config } from "tailwindcss";
+
+/**
+ * Every colour resolves to a CSS variable generated from docs/design/tokens.json
+ * (packages/ui-tokens). No hex literals in components (design-guidelines §2).
+ */
+const config: Config = {
+  content: ["./src/**/*.{ts,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        bg: "var(--color-bg)",
+        surface: "var(--color-surface)",
+        surface2: "var(--color-surface-2)",
+        line: "var(--color-line)",
+        ink: "var(--color-ink)",
+        ink2: "var(--color-ink-2)",
+        ink3: "var(--color-ink-3)",
+        primary: "var(--color-primary)",
+        primaryHover: "var(--color-primary-hover)",
+        onPrimary: "var(--color-on-primary)",
+        primarySoft: "var(--color-primary-soft)",
+        accent: "var(--color-accent)",
+        success: "var(--color-success)",
+        warning: "var(--color-warning)",
+        danger: "var(--color-danger)",
+        focus: "var(--color-focus)",
+      },
+      fontFamily: {
+        display: "var(--font-display)",
+        ui: "var(--font-ui)",
+      },
+      borderRadius: {
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+        xl: "var(--radius-xl)",
+        pill: "var(--radius-pill)",
+      },
+      spacing: {
+        1: "var(--space-1)",
+        2: "var(--space-2)",
+        3: "var(--space-3)",
+        4: "var(--space-4)",
+        5: "var(--space-5)",
+        6: "var(--space-6)",
+        8: "var(--space-8)",
+        10: "var(--space-10)",
+        12: "var(--space-12)",
+        16: "var(--space-16)",
+        20: "var(--space-20)",
+        24: "var(--space-24)",
+      },
+      boxShadow: { 1: "var(--shadow-1)", 2: "var(--shadow-2)" },
+      maxWidth: { content: "var(--layout-max-width)", reading: "var(--layout-reading-width)" },
+      transitionTimingFunction: { quiet: "var(--motion-easing)" },
+      // Type scale from the same tokens (design-guidelines §3); never a raw rem in a component.
+      fontSize: {
+        display: ["var(--type-display-size)", { lineHeight: "var(--type-display-lh)" }],
+        h1: ["var(--type-h1-size)", { lineHeight: "var(--type-h1-lh)" }],
+        h2: ["var(--type-h2-size)", { lineHeight: "var(--type-h2-lh)" }],
+        h3: ["var(--type-h3-size)", { lineHeight: "var(--type-h3-lh)" }],
+        "body-lg": ["var(--type-body-lg-size)", { lineHeight: "var(--type-body-lg-lh)" }],
+        body: ["var(--type-body-size)", { lineHeight: "var(--type-body-lh)" }],
+        small: ["var(--type-small-size)", { lineHeight: "var(--type-small-lh)" }],
+        caption: ["var(--type-caption-size)", { lineHeight: "var(--type-caption-lh)" }],
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;

@@ -1,0 +1,42 @@
+{
+  "name": "@masaha/mocks",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/copy-seed.mjs && tsc -p tsconfig.json",
+    "typecheck": "node scripts/copy-seed.mjs && tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src --no-error-on-unmatched-pattern",
+    "test": "node scripts/copy-seed.mjs && vitest run"
+  },
+  "dependencies": {
+    "@masaha/assessment": "workspace:*",
+    "@masaha/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "msw": "2.15.0",
+    "typescript": "5.9.3",
+    "vitest": "2.1.9",
+    "yaml": "2"
+  },
+  "peerDependencies": {
+    "msw": "^2.7.0"
+  },
+  "peerDependenciesMeta": {
+    "msw": {
+      "optional": false
+    }
+  }
+}

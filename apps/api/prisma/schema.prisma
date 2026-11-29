@@ -1,0 +1,597 @@
+// masaha data model — two schemas, never mixed (ADR-001, data-model §1/§3).
+//   identity : login material only (email, name, phone, sessions, invites, role grants, consents)
+//   clinical : no email, no name, no phone — linked only by a random subjectId
+// Owned by Arena until further notice (docs/delivery/ownership.md). Migrations are additive-first.
+
+generator client {
+  provider = "prisma-client-js"
+  // Driver adapters + the query compiler replace the native query-engine binary:
+  // the runtime image carries no .so.node, so it is libc-independent and smaller.
+  // The schema engine (CLI, used by `prisma migrate deploy`) is still a binary.
+  engineType      = "client"
+  previewFeatures = ["queryCompiler", "driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["identity", "clinical"]
+}
+
+// ---------------------------------------------------------------- identity
+
+enum Role {
+  owner
+  admin
+  clinical_approver
+  reviewer
+  user
+
+  @@schema("identity")
+}
+
+enum InviteStatus {
+  pending
+  accepted
+  revoked
+
+  @@schema("identity")
+}
+
+model Account {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// NULL only for a guest participant account (D37): a guest has no login material at all.
+  /// ARENA-012b: a field envelope (common/field-crypto.ts), never the address itself.
+  /// The pre-0014 unique index stays (compatibility with the previous API during a deploy).
+  emailEnc     String?  @unique(map: "account_email_key") @map("email")
+  /// Keyed hash of the normalized email: the only way to find an account by email (0014).
+  emailLookup  String?  @unique @map("email_lookup")
+  /// Field envelopes (ARENA-012b).
+  nameEnc      String   @map("name")
+  phoneEnc     String?  @map("phone")
+  /// NULL only together with `email` (a guest); checked at the database level (0006).
+  passwordHash String?  @map("password_hash")
+  /// Random identifier linking this account to the clinical schema. Never reused.
+  subjectId    String   @unique @map("subject_id") @db.Uuid
+  disabledAt      DateTime? @map("disabled_at")
+  /// Verified at invite acceptance for staff, at email-code verification for participants (D37).
+  emailVerifiedAt  DateTime? @map("email_verified_at") @db.Timestamptz
+  /// NULL until the participant explicitly chooses a content preference; reads fall back to islam.
+  faith            String?  @map("faith")
+  /// In-app reminder before the hour the participant's own records repeat (D47). OFF by default.
+  reminderRisk     Boolean  @default(false) @map("reminder_risk")
+  /// In-app reminder from 18:00 local when the day has no check-in (D47). OFF by default.
+  reminderCheckIn  Boolean  @default(false) @map("reminder_check_in")
+  /// deleteMyAccount password budget (0012): start of the fixed 15-minute window, wrong count in it.
+  deleteFailWindowStart DateTime? @map("delete_fail_window_start") @db.Timestamptz
+  deleteFailCount       Int       @default(0) @map("delete_fail_count")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  roles        RoleGrant[]
+  sessions     Session[]
+  consents     Consent[]
+  auditLogs    AuditLog[]
+  registrations PendingRegistration[]
+
+  @@map("account")
+  @@schema("identity")
+}
+
+/// Permissions are granted explicitly. One role never implies another permission (D25-2).
+model RoleGrant {
+  id        String   @id @default(uuid()) @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  role      Role
+  /// The individual permission this grant carries (review.comment, content.approve, …).
+  permission String
+  grantedById String? @map("granted_by_id") @db.Uuid
+  grantedAt DateTime @default(now()) @map("granted_at")
+  revokedAt DateTime? @map("revoked_at")
+
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, role, permission])
+  @@index([accountId])
+  @@map("role_grant")
+  @@schema("identity")
+}
+
+/// One-time field encryption state (ARENA-012b, 0014; common/field-backfill.ts). A single row
+/// (CHECK singleton in the migration); `keyCheck` is an envelope of a fixed text made with the key.
+model FieldEncryption {
+  singleton   Boolean  @id @default(true)
+  keyCheck    String   @map("key_check")
+  encryptedAt DateTime @map("encrypted_at") @db.Timestamptz
+
+  @@map("field_encryption")
+  @@schema("identity")
+}
+
+model Invite {
+  id           String       @id @default(uuid()) @db.Uuid
+  /// Store only a hash of the token; the raw token is shown once (data-model §7).
+  tokenHash    String       @unique @map("token_hash")
+  /// ARENA-012b: a field envelope; find invites by invitedEmailLookup.
+  invitedEmailEnc String    @map("invited_email")
+  invitedEmailLookup String? @map("invited_email_lookup")
+  role         Role
+  status       InviteStatus @default(pending)
+  issuedById   String?      @map("issued_by_id") @db.Uuid
+  /// Set when the invite is atomically consumed; second use → 410.
+  usedAt       DateTime?    @map("used_at")
+  usedByAccountId String?   @map("used_by_account_id") @db.Uuid
+  expiresAt    DateTime     @map("expires_at")
+  revokedAt    DateTime?    @map("revoked_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  @@index([invitedEmailLookup])
+  /// The pre-0014 index stays (compatibility with the previous API during a deploy).
+  @@index([invitedEmailEnc], map: "invite_invited_email_idx")
+  @@map("invite")
+  @@schema("identity")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  /// sha256 of the session token in the HttpOnly cookie.
+  tokenHash String   @unique @map("token_hash")
+  csrfToken String   @map("csrf_token")
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+  /// ARENA-012b: slides with use, never past expiresAt (migration 0013).
+  idleExpiresAt DateTime @default(dbgenerated("(now() + '00:30:00'::interval)")) @map("idle_expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at")
+
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("session")
+  @@schema("identity")
+}
+
+model Consent {
+  id          String   @id @default(uuid()) @db.Uuid
+  accountId   String   @map("account_id") @db.Uuid
+  consentKey  String   @map("consent_key")
+  textVersion String   @map("text_version")
+  accepted    Boolean
+  acceptedAt  DateTime @default(now()) @map("accepted_at")
+
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, consentKey, textVersion])
+  @@map("consent")
+  @@schema("identity")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  accountId String?  @map("account_id") @db.Uuid
+  action    String
+  target    String?
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  account   Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@map("audit_log")
+  @@schema("identity")
+}
+
+/// A pending participant registration (D37): at most one live row per guest. `code_hmac` is NULL
+/// on the existing-account notice branch — every code entered there counts as a wrong entry.
+model PendingRegistration {
+  id              String   @id @default(uuid()) @db.Uuid
+  guestAccountId  String   @map("guest_account_id") @db.Uuid
+  /// ARENA-012b: a field envelope of the normalized email.
+  emailEnc        String   @map("email_normalized")
+  addressHash     String   @map("address_hash")
+  passwordHash    String   @map("password_hash")
+  codeHmac        String?  @map("code_hmac")
+  branch          String
+  wrongEntries    Int      @default(0) @map("wrong_entries")
+  expiresAt       DateTime @map("expires_at") @db.Timestamptz
+  issuedAt        DateTime @default(now()) @map("issued_at") @db.Timestamptz
+  burnedAt        DateTime? @map("burned_at") @db.Timestamptz
+  replacedAt      DateTime? @map("replaced_at") @db.Timestamptz
+  consumedAt      DateTime? @map("consumed_at") @db.Timestamptz
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  account         Account  @relation(fields: [guestAccountId], references: [id], onDelete: Cascade, map: "participant_registration_guest_account_fkey")
+
+  @@index([guestAccountId], map: "participant_registration_guest_idx")
+  @@map("participant_registration")
+  @@schema("identity")
+}
+
+/// The issuance / wrong-entry ledger (ARENA-006a): the rolling 24 h budgets are counted from it,
+/// per guest account and per address hash. No relation to `account` on purpose: the ledger must
+/// outlive the account so deleting a guest does not return their budget.
+model RegistrationEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  guestAccountId String   @map("guest_account_id") @db.Uuid
+  /// `issuance` | `wrong_entry` (checked in the migration).
+  kind           String
+  /// HMAC of the normalised address; present exactly on issuances.
+  addressHash    String?  @map("address_hash")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([guestAccountId, createdAt], map: "registration_event_guest_created_idx")
+  @@index([addressHash, createdAt], map: "registration_event_address_created_idx")
+  @@map("registration_event")
+  @@schema("identity")
+}
+
+// ---------------------------------------------------------------- clinical
+// No email / name / phone columns may ever be added to these tables (AGENTS §5).
+
+enum VersionStatus {
+  draft
+  published
+  retired
+
+  @@schema("clinical")
+}
+
+enum AttemptStatus {
+  in_progress
+  completed
+  abandoned
+  /// The participant submitted it; `completedAt` is set and the profile is stored (ARENA-005).
+  /// Declared last so the datamodel order matches what `ALTER TYPE … ADD VALUE` appends in 0005
+  /// (PostgreSQL enum order is part of the catalogue; a reorder would show up as drift).
+  submitted
+
+  @@schema("clinical")
+}
+
+enum PathwayState {
+  SELF_GUIDED
+  REFERRAL_ACTIVE
+
+  @@schema("clinical")
+}
+
+/// Content and rules as versioned data. Immutable once published (data-model §4).
+model AssessmentVersion {
+  basedOnVersionId String? @map("based_on_version_id")
+  basedOn AssessmentVersion? @relation("VersionOrigin", fields: [basedOnVersionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  descendants AssessmentVersion[] @relation("VersionOrigin")
+  id            String        @id
+  status        VersionStatus @default(draft)
+  contentHash   String        @map("content_hash")
+  /// The whole assessment-v0 document (items, engine, rules, planAssembly, …) exactly as seeded.
+  payload       Json
+  publishedAt   DateTime?     @map("published_at")
+  retiredAt     DateTime?     @map("retired_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  attempts      AssessmentAttempt[]
+  comments      ReviewComment[]
+  approvals     ContentApproval[]
+  exerciseSessions ExerciseSession[]
+  emergencyUses    EmergencyUse[]
+  readingLogs      ReadingLog[]
+  dailyPicks       DailyPick[]
+
+  @@map("assessment_version")
+  @@schema("clinical")
+}
+
+model ContentApproval {
+  invalidatedAt DateTime? @map("invalidated_at")
+  id                  String   @id @default(uuid()) @db.Uuid
+  assessmentVersionId String   @map("assessment_version_id")
+  itemKey             String   @map("item_key")
+  /// Approval is bound to the item's content hash; editing the item drops the approval.
+  contentHash         String   @map("content_hash")
+  approvedById        String   @map("approved_by_id") @db.Uuid
+  /// ARENA-012b: a field envelope (staff free text).
+  noteEnc             String?  @map("note")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  version             AssessmentVersion @relation(fields: [assessmentVersionId], references: [id], onDelete: Cascade)
+
+  /// Explicit short name: the generated one is 64 chars and PostgreSQL truncates it, which makes
+  /// `prisma migrate diff` report permanent drift. Kept in sync with the migration SQL.
+  @@unique([assessmentVersionId, itemKey, contentHash], map: "content_approval_version_item_hash_key")
+  @@map("content_approval")
+  @@schema("clinical")
+}
+
+/// One row per starting pathway state per subject; locked with SELECT … FOR UPDATE (data-model §5).
+model SubjectPathway {
+  subjectId     String       @id @map("subject_id") @db.Uuid
+  state         PathwayState @default(SELF_GUIDED)
+  /// Rule, version and attempt that moved the subject to REFERRAL_ACTIVE.
+  ruleIds       String[]     @default([]) @map("rule_ids")
+  versionId     String?      @map("version_id")
+  attemptId     String?      @map("attempt_id") @db.Uuid
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@map("subject_pathway")
+  @@schema("clinical")
+}
+
+model AssessmentAttempt {
+  id                  String        @id @default(uuid()) @db.Uuid
+  /// Random subject identifier; the only link to identity.
+  subjectId           String        @map("subject_id") @db.Uuid
+  /// Pinned at start, immutable (D25-1). No route and no service method can change it.
+  assessmentVersionId String        @map("assessment_version_id")
+  status              AttemptStatus @default(in_progress)
+  isMock              Boolean       @default(false) @map("is_mock")
+  mockCaseId          String?       @map("mock_case_id")
+  /// Gate values of a participant attempt (ARENA-005). Null for reviewer mock attempts.
+  sex                 String?
+  ageBand             String?       @map("age_band")
+  /// The submitted attempt this reassessment follows; never changes the older attempt.
+  previousAttemptId   String?       @map("previous_attempt_id") @db.Uuid
+  startedAt           DateTime      @default(now()) @map("started_at")
+  completedAt         DateTime?     @map("completed_at")
+
+  version             AssessmentVersion @relation(fields: [assessmentVersionId], references: [id])
+  previousAttempt     AssessmentAttempt? @relation("AttemptChain", fields: [previousAttemptId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reassessments       AssessmentAttempt[] @relation("AttemptChain")
+  responses           AssessmentResponse[]
+  comments            ReviewComment[]
+  caseProfile         CaseProfile?
+  planItems           PlanItem[]
+
+  @@index([subjectId])
+  @@index([previousAttemptId])
+  @@map("assessment_attempt")
+  @@schema("clinical")
+}
+
+/// One persisted plan item of a submitted attempt (ARENA-005). The wording is not copied here: the
+/// item is identified by phase + index + source and read back from the attempt's pinned version.
+model PlanItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  attemptId String   @map("attempt_id") @db.Uuid
+  phase     Int
+  itemIndex Int      @map("item_index")
+  /// `basePlan:<phase>` | `rule:<id>` | `stage1Note` (contract PlanPhase.items[].source).
+  source    String
+  /// pending | done | skipped (checked in the migration).
+  status    String   @default("pending")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  attempt   AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, phase, itemIndex], map: "plan_item_attempt_phase_index_key")
+  @@map("plan_item")
+  @@schema("clinical")
+}
+
+model AssessmentResponse {
+  id         String   @id @default(uuid()) @db.Uuid
+  attemptId  String   @map("attempt_id") @db.Uuid
+  itemKey    String   @map("item_key")
+  value      Json
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  attempt    AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, itemKey])
+  @@map("assessment_response")
+  @@schema("clinical")
+}
+
+/// Computed profile. Inherits version/attempt from the attempt; never reads "current version".
+model CaseProfile {
+  id                  String   @id @default(uuid()) @db.Uuid
+  attemptId           String   @unique @map("attempt_id") @db.Uuid
+  assessmentVersionId String   @map("assessment_version_id")
+  stage               Int
+  scores              Json
+  ladder              Int
+  distressSource      String   @map("distress_source")
+  matchedRuleIds      String[] @map("matched_rule_ids")
+  rawMatchedRuleIds   String[] @map("raw_matched_rule_ids")
+  payload             Json
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  attempt             AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@map("case_profile")
+  @@schema("clinical")
+}
+
+model ReviewComment {
+  id                  String   @id @default(uuid()) @db.Uuid
+  attemptId           String   @map("attempt_id") @db.Uuid
+  /// Derived server-side from the attempt; never accepted from the client (AGENTS §6).
+  assessmentVersionId String   @map("assessment_version_id")
+  itemType            String   @map("item_type")
+  itemKey             String   @map("item_key")
+  /// ARENA-012b: a field envelope (staff free text).
+  bodyEnc             String   @map("body")
+  /// Author is an identity account id. Clinical tables carry no email/name.
+  authorId            String   @map("author_id") @db.Uuid
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  attempt             AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  version             AssessmentVersion @relation(fields: [assessmentVersionId], references: [id])
+
+  @@index([attemptId])
+  @@index([authorId])
+  @@map("review_comment")
+  @@schema("clinical")
+}
+
+// ---------------------------------------------------------------- tracking (ARENA-007, D5)
+// Clinical tables keyed by subjectId, no identity columns, no free-text columns.
+// Every choice is a key from the version's own lists (triggers, channels); titles are resolved on
+// read from the version the record was written against (immutable once published).
+
+/// Set-once per subject: the tracking time zone (IANA) and the local date tracking started.
+/// The zone never changes: a different zone after the first set is 409 TIME_ZONE_LOCKED.
+model TrackingSettings {
+  subjectId String   @id @map("subject_id") @db.Uuid
+  timeZone  String   @map("time_zone")
+  startedOn DateTime @map("started_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("tracking_settings")
+  @@schema("clinical")
+}
+
+/// A daily check-in: craving 0–10, mood 1–5, trigger keys. No free text.
+model CheckIn {
+  id          String   @id @default(uuid()) @db.Uuid
+  subjectId   String   @map("subject_id") @db.Uuid
+  versionId   String   @map("version_id")
+  occurredAt  DateTime @map("occurred_at") @db.Timestamptz
+  localDate   DateTime @map("local_date") @db.Date
+  craving     Int
+  mood        Int
+  triggerKeys String[] @map("trigger_keys")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([subjectId, localDate], map: "check_in_subject_local_date_idx")
+  @@map("check_in")
+  @@schema("clinical")
+}
+
+/// A lapse event: one environmental action, no blame copy. `deletableUntil` = recordedAt + 24h.
+model LapseEvent {
+  id               String   @id @default(uuid()) @db.Uuid
+  subjectId        String   @map("subject_id") @db.Uuid
+  versionId        String   @map("version_id")
+  occurredAt       DateTime @map("occurred_at") @db.Timestamptz
+  localDate        DateTime @map("local_date") @db.Date
+  durationMinutes  Int      @map("duration_minutes")
+  channelKey       String   @map("channel_key")
+  triggerKey       String   @map("trigger_key")
+  actionChannelKey String   @map("action_channel_key")
+  recordedAt       DateTime @default(now()) @map("recorded_at") @db.Timestamptz
+  deletableUntil   DateTime @map("deletable_until") @db.Timestamptz
+
+  @@index([subjectId, localDate], map: "lapse_event_subject_local_date_idx")
+  @@map("lapse_event")
+  @@schema("clinical")
+}
+
+model ExerciseSession {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectId       String   @map("subject_id") @db.Uuid
+  versionId       String   @map("version_id")
+  exerciseKey     String   @map("exercise_key")
+  startedAt       DateTime @map("started_at") @db.Timestamptz
+  endedAt         DateTime @map("ended_at") @db.Timestamptz
+  localDate       DateTime @map("local_date") @db.Date
+  completedSteps  Int      @map("completed_steps")
+  version         AssessmentVersion @relation(fields: [versionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([subjectId, localDate], map: "exercise_session_subject_local_date_idx")
+  @@map("exercise_session")
+  @@schema("clinical")
+}
+
+model EmergencyUse {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectId      String   @map("subject_id") @db.Uuid
+  versionId      String   @map("version_id")
+  toolKey        String   @map("tool_key")
+  cravingBefore  Int      @map("craving_before")
+  cravingAfter   Int?     @map("craving_after")
+  startedAt      DateTime @map("started_at") @db.Timestamptz
+  endedAt        DateTime @map("ended_at") @db.Timestamptz
+  localDate      DateTime @map("local_date") @db.Date
+  version         AssessmentVersion @relation(fields: [versionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([subjectId, localDate], map: "emergency_use_subject_local_date_idx")
+  @@map("emergency_use")
+  @@schema("clinical")
+}
+
+/// Experimental reading record: one per (subject, article key, local date) across versions.
+model ReadingLog {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectId  String            @map("subject_id") @db.Uuid
+  versionId  String            @map("version_id")
+  articleKey String            @map("article_key")
+  readAt     DateTime          @map("read_at") @db.Timestamptz
+  localDate  DateTime          @map("local_date") @db.Date
+  recordedAt DateTime          @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz
+  version    AssessmentVersion @relation(fields: [versionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([subjectId, articleKey, localDate], map: "reading_log_subject_article_date_key")
+  @@index([subjectId, localDate], map: "reading_log_subject_local_date_idx")
+  @@map("reading_log")
+  @@schema("clinical")
+}
+
+/// Persisted daily article pick per (subject, local date, version, stage, effective faith).
+/// stage = 0 when the caller has no submitted attempt so the unique constraint holds on NOT NULL columns.
+model DailyPick {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectId  String            @map("subject_id") @db.Uuid
+  localDate  DateTime          @map("local_date") @db.Date
+  versionId  String            @map("version_id")
+  stage      Int
+  faith      String
+  articleKey String            @map("article_key")
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  version    AssessmentVersion @relation(fields: [versionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([subjectId, localDate, versionId, stage, faith], map: "daily_pick_tuple_key")
+  @@map("daily_pick")
+  @@schema("clinical")
+}
+
+/// A share link for the therapist report (ARENA-011, contract 0.14.0-draft, D48). Only the SHA-256
+/// of the token is stored. Scope is fixed to the whole report, read only.
+model ShareGrant {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectId      String        @map("subject_id") @db.Uuid
+  scope          String        @default("report")
+  tokenHash      Bytes         @unique(map: "share_grant_token_hash_key") @map("token_hash")
+  createdAt      DateTime      @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz
+  expiresAt      DateTime      @map("expires_at") @db.Timestamptz
+  revokedAt      DateTime?     @map("revoked_at") @db.Timestamptz
+  accessCount    Int           @default(0) @map("access_count")
+  lastAccessedAt DateTime?     @map("last_accessed_at") @db.Timestamptz
+  accesses       ShareAccess[]
+
+  @@index([subjectId, createdAt(sort: Desc)], map: "share_grant_subject_created_idx")
+  @@map("share_grant")
+  @@schema("clinical")
+}
+
+/// One audit row per shared read that resolved to a grant. No IP, user agent or token.
+model ShareAccess {
+  id      String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  grantId String     @map("grant_id") @db.Uuid
+  at      DateTime   @default(dbgenerated("clock_timestamp()")) @db.Timestamptz
+  kind    String
+  outcome String
+  grant   ShareGrant @relation(fields: [grantId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([grantId, at], map: "share_access_grant_at_idx")
+  @@map("share_access")
+  @@schema("clinical")
+}
+
+/// Cache of the off-host deletion ledger (0012). Never authoritative.
+model DeletionLedger {
+  seq         BigInt   @id
+  accountHash Bytes    @map("account_hash")
+  subjectHash Bytes    @map("subject_hash")
+  deletedAt   DateTime @map("deleted_at") @db.Timestamptz
+  prevHash    Bytes    @map("prev_hash")
+  entryHash   Bytes    @unique(map: "deletion_ledger_entry_hash_key") @map("entry_hash")
+  operationId String   @unique(map: "deletion_ledger_operation_id_key") @map("operation_id") @db.Uuid
+
+  @@map("deletion_ledger")
+  @@schema("identity")
+}

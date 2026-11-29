@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/expo/expo/main/eas.schema.json",
+  "cli": { "version": ">= 12.0.0", "appVersionSource": "local" },
+  "build": {
+    "development": { "developmentClient": true, "distribution": "internal" },
+    "review": { "distribution": "internal" }
+  }
+}

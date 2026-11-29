@@ -1,0 +1,165 @@
+name: ci
+# Runs on every PR and on main. main is protected: no merge without green CI + GPT review on the PR head SHA.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: read  # gitleaks-action lists PR commits
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets-scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  ops:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -x scripts/ops/*.sh tests/ops/*.sh
+      - name: compose isolation (static)
+        run: python3 -I tests/ops/test_compose_isolation.py
+      - name: install postgres binaries (isolated test cluster only)
+        run: sudo apt-get update -q && sudo apt-get install -y -q postgresql
+      - name: backup / restore test
+        run: tests/ops/test_backup_restore.sh
+      - name: deploy / rollback sequencing test
+        run: tests/ops/test_deploy_rollback.sh
+
+  detect:
+    runs-on: ubuntu-24.04
+    outputs:
+      app: ${{ steps.d.outputs.app }}
+      migrations: ${{ steps.d.outputs.migrations }}
+      e2e: ${{ steps.d.outputs.e2e }}
+      migimage: ${{ steps.d.outputs.migimage }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        run: |
+          if [ -f package.json ]; then echo "app=true" >> "$GITHUB_OUTPUT"; else echo "app=false" >> "$GITHUB_OUTPUT"; fi
+          if ls apps/api/prisma/migrations/*/migration.sql >/dev/null 2>&1; then echo "migrations=true" >> "$GITHUB_OUTPUT"; else echo "migrations=false" >> "$GITHUB_OUTPUT"; fi
+          if ls apps/web/e2e/*.spec.ts >/dev/null 2>&1; then echo "e2e=true" >> "$GITHUB_OUTPUT"; else echo "e2e=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -f apps/api/Dockerfile ] && ls apps/api/prisma/migrations/*/migration.sql >/dev/null 2>&1; then echo "migimage=true" >> "$GITHUB_OUTPUT"; else echo "migimage=false" >> "$GITHUB_OUTPUT"; fi
+
+  # Enabled automatically once the monorepo exists (ARENA-000). No Prisma here.
+  app:
+    needs: detect
+    if: needs.detect.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: contract lint
+        run: pnpm dlx @stoplight/spectral-cli lint contracts/openapi/*.yaml
+      - run: pnpm -r lint
+      # build first: workspace packages export dist/ (contracts types, generated tokens); a clean checkout has none
+      - run: pnpm -r build
+      - run: pnpm -r typecheck
+      - run: pnpm -r test
+      - name: docker images build (no push)
+        run: |
+          if [ -f apps/api/Dockerfile ]; then docker build -f apps/api/Dockerfile -t masaha-api:ci .; fi
+          if [ -f apps/web/Dockerfile ]; then docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_API_MODE=api -t masaha-web:ci . && docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_API_MODE=mock -t masaha-web-review:ci .; fi
+      - name: full stack through the built images (migrate, seed, owner, invite, consent, comment)
+        if: hashFiles('tests/ops/test_fullstack_images.sh') != ''
+        run: |
+          if [ -f apps/web/Dockerfile ] && [ -f apps/api/Dockerfile ]; then
+            bash tests/ops/test_fullstack_images.sh masaha-api:ci masaha-web:ci
+          fi
+      - name: web image proxy smoke (built image, runtime API_INTERNAL_URL + 503 when unset)
+        if: hashFiles('tests/ops/test_web_image_proxy.sh') != ''
+        run: |
+          if [ -f apps/web/Dockerfile ] && [ -f apps/api/Dockerfile ]; then
+            API_IMAGE=masaha-api:ci bash tests/ops/test_web_image_proxy.sh masaha-web:ci
+          fi
+
+  # Enabled automatically with the first migration (ARENA-001). Separate DBs for the app and the Prisma shadow.
+  migrations:
+    needs: detect
+    if: needs.detect.outputs.migrations == 'true'
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: masaha_ci, POSTGRES_PASSWORD: ci-only-not-secret, POSTGRES_DB: masaha_ci }
+        options: >-
+          --health-cmd "pg_isready -U masaha_ci" --health-interval 5s --health-retries 20
+        ports: ["5432:5432"]
+      shadow:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: masaha_shadow, POSTGRES_PASSWORD: ci-only-not-secret, POSTGRES_DB: masaha_shadow }
+        options: >-
+          --health-cmd "pg_isready -U masaha_shadow" --health-interval 5s --health-retries 20
+        ports: ["5433:5432"]
+    env:
+      DATABASE_URL: postgresql://masaha_ci:ci-only-not-secret@localhost:5432/masaha_ci?schema=public
+      SHADOW_DATABASE_URL: postgresql://masaha_shadow:ci-only-not-secret@localhost:5433/masaha_shadow?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @masaha/contracts build
+      - name: prisma client generate
+        run: pnpm --filter api exec prisma generate
+      - name: migrations apply cleanly on empty DB
+        run: pnpm --filter api exec prisma migrate deploy
+      - name: schema matches migrations (no drift)
+        run: pnpm --filter api exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url "$SHADOW_DATABASE_URL" --exit-code
+      - name: API integration tests (real Postgres)
+        run: pnpm --filter api test:integration
+
+  # Web e2e (AT-01) in mock API mode — the web app is BUILT with NEXT_PUBLIC_API_MODE=mock (inlined at build time).
+  e2e:
+    needs: detect
+    if: needs.detect.outputs.e2e == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      NEXT_PUBLIC_API_MODE: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: build web in mock mode
+        run: pnpm --filter web... build
+      - name: install Playwright Chromium
+        run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: AT-01 e2e
+        run: pnpm --filter web test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report-${{ github.sha }}
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+            apps/web/e2e/screenshots
+          if-no-files-found: ignore
+
+  # Release-path migration: the exact Compose `migrate` command, from the built api image, isolated network.
+  migration-image:
+    needs: detect
+    if: needs.detect.outputs.migimage == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: build api image
+        run: docker build -f apps/api/Dockerfile -t masaha-api:ci .
+      - name: migrate from the image (internal network, ledger check)
+        run: scripts/ops/test_migration_image.sh masaha-api:ci

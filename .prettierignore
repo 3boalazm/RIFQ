@@ -1,0 +1,36 @@
+pnpm-lock.yaml
+**/dist
+**/.next
+**/coverage
+**/src/generated
+tests/golden/*.json
+data/*.json
+artifacts
+design
+sources
+packages/ui-tokens/src/tokens.gen.json
+packages/ui-tokens/dist
+packages/ui-tokens/src/tokens.gen.json
+packages/ui-tokens/dist
+**/.next
+**/dist
+# Pre-existing docs and artifacts (not touched by this ticket; formatting them would pollute the diff)
+docs/
+handoff/
+research/
+claude/
+HANDOFF.md
+CLAUDE.md
+AGENTS.md
+tests/golden/
+artifacts/
+# Contract owner's files and ops files are owned by Claude Code; do not reformat here.
+contracts/
+deploy/compose.yaml
+deploy/ci-workflows/
+deploy/secrets.example/
+scripts/
+tests/ops/
+.github/workflows/release.yml
+# SQL is written for a human reviewer (column alignment matters more than prettier)
+apps/api/prisma/migrations/

@@ -1,0 +1,1958 @@
+{
+  "capturedFrom": "main@74c1008",
+  "seed": "assessment-v0-pre-questions.json",
+  "questionnaire": {
+    "m": [
+      {
+        "item": "severity.salience.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.salience.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.salience.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.mood.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.mood.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.mood.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.conflict.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.conflict.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.conflict.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.tolerance.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.tolerance.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.tolerance.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.relapse.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.relapse.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.relapse.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.withdrawal.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.withdrawal.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.withdrawal.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "impact.psych.q1",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.psych.q2",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.psych.q3",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.rel.q1",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.rel.q2",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.rel.q3",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.func.q1",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.func.q2",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.func.q3",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.exec.q1",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.exec.q2",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.exec.q3",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "icd.i1",
+        "section": "icd",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 2
+        },
+        "options": []
+      },
+      {
+        "item": "icd.i2",
+        "section": "icd",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 2
+        },
+        "options": []
+      },
+      {
+        "item": "icd.i3",
+        "section": "icd",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 2
+        },
+        "options": []
+      },
+      {
+        "item": "icd.i4",
+        "section": "icd",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 2
+        },
+        "options": []
+      },
+      {
+        "item": "moral.q1",
+        "section": "moral",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "moral.q2",
+        "section": "moral",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "moral.q3",
+        "section": "moral",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "single.mar",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "single",
+          "engaged",
+          "married",
+          "divorced"
+        ]
+      },
+      {
+        "item": "single.pk",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "na",
+          "no",
+          "yes"
+        ]
+      },
+      {
+        "item": "single.spend",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "free",
+          "sub",
+          "tips",
+          "hidden"
+        ]
+      },
+      {
+        "item": "single.longest",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "l0",
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "item": "single.binge",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.tabs",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.edge",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.esc0",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.esc1",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.esc2",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.dur",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "lt6",
+          "6to24",
+          "gt24"
+        ]
+      },
+      {
+        "item": "single.hrs",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "h0",
+          "h1",
+          "h2",
+          "h3",
+          "h4"
+        ]
+      },
+      {
+        "item": "single.att",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "a0",
+          "a1",
+          "a2",
+          "a3"
+        ]
+      },
+      {
+        "item": "single.ready",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      {
+        "item": "single.sup",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "s0",
+          "s1",
+          "s2"
+        ]
+      },
+      {
+        "item": "single.goal",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "abs",
+          "reduce",
+          "control"
+        ]
+      },
+      {
+        "item": "multi.ch",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "tube",
+          "social",
+          "live",
+          "subs",
+          "ai",
+          "games"
+        ]
+      },
+      {
+        "item": "multi.tod",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "am",
+          "work",
+          "eve",
+          "night"
+        ]
+      },
+      {
+        "item": "multi.cat",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "main",
+          "drawn",
+          "niche",
+          "violent",
+          "animals",
+          "minors"
+        ]
+      },
+      {
+        "item": "multi.sx",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "a1",
+          "b1",
+          "b2",
+          "b3",
+          "c1",
+          "c2",
+          "c3",
+          "d1",
+          "d2",
+          "e1",
+          "e2",
+          "e3"
+        ]
+      },
+      {
+        "item": "multi.trg",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "stress",
+          "lonely",
+          "bored",
+          "low",
+          "urge",
+          "habit",
+          "conflict"
+        ]
+      },
+      {
+        "item": "multi.flag",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "dep",
+          "anx",
+          "subst",
+          "harmother"
+        ]
+      }
+    ],
+    "f": [
+      {
+        "item": "severity.salience.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.salience.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.salience.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.mood.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.mood.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.mood.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.conflict.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.conflict.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.conflict.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.tolerance.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.tolerance.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.tolerance.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.relapse.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.relapse.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.relapse.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.withdrawal.q1",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.withdrawal.q2",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "severity.withdrawal.q3",
+        "section": "severity",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 1,
+          "max": 7
+        },
+        "options": []
+      },
+      {
+        "item": "impact.psych.q1",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.psych.q2",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.psych.q3",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.rel.q1",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.rel.q2",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.rel.q3",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.func.q1",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.func.q2",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.func.q3",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.exec.q1",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.exec.q2",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "impact.exec.q3",
+        "section": "impact",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "icd.i1",
+        "section": "icd",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 2
+        },
+        "options": []
+      },
+      {
+        "item": "icd.i2",
+        "section": "icd",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 2
+        },
+        "options": []
+      },
+      {
+        "item": "icd.i3",
+        "section": "icd",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 2
+        },
+        "options": []
+      },
+      {
+        "item": "icd.i4",
+        "section": "icd",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 2
+        },
+        "options": []
+      },
+      {
+        "item": "moral.q1",
+        "section": "moral",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "moral.q2",
+        "section": "moral",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "moral.q3",
+        "section": "moral",
+        "kind": "scale",
+        "required": true,
+        "scale": {
+          "min": 0,
+          "max": 4
+        },
+        "options": []
+      },
+      {
+        "item": "single.mar",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "single",
+          "engaged",
+          "married",
+          "divorced"
+        ]
+      },
+      {
+        "item": "single.pk",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "na",
+          "no",
+          "yes"
+        ]
+      },
+      {
+        "item": "single.spend",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "free",
+          "sub",
+          "tips",
+          "hidden"
+        ]
+      },
+      {
+        "item": "single.longest",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "l0",
+          "l1",
+          "l2",
+          "l3"
+        ]
+      },
+      {
+        "item": "single.binge",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.tabs",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.edge",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.esc0",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.esc1",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.esc2",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      {
+        "item": "single.dur",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "lt6",
+          "6to24",
+          "gt24"
+        ]
+      },
+      {
+        "item": "single.hrs",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "h0",
+          "h1",
+          "h2",
+          "h3",
+          "h4"
+        ]
+      },
+      {
+        "item": "single.att",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "a0",
+          "a1",
+          "a2",
+          "a3"
+        ]
+      },
+      {
+        "item": "single.ready",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      {
+        "item": "single.sup",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "s0",
+          "s1",
+          "s2"
+        ]
+      },
+      {
+        "item": "single.goal",
+        "section": "single",
+        "kind": "single",
+        "required": true,
+        "scale": null,
+        "options": [
+          "abs",
+          "reduce",
+          "control"
+        ]
+      },
+      {
+        "item": "multi.ch",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "tube",
+          "social",
+          "live",
+          "subs",
+          "ai",
+          "games"
+        ]
+      },
+      {
+        "item": "multi.tod",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "am",
+          "work",
+          "eve",
+          "night"
+        ]
+      },
+      {
+        "item": "multi.cat",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "main",
+          "drawn",
+          "niche",
+          "violent",
+          "animals",
+          "minors"
+        ]
+      },
+      {
+        "item": "multi.sx",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "a1",
+          "b1",
+          "b2",
+          "b3",
+          "c1",
+          "c2",
+          "c3",
+          "d1",
+          "d2",
+          "e1",
+          "e2",
+          "e3"
+        ]
+      },
+      {
+        "item": "multi.trg",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "stress",
+          "lonely",
+          "bored",
+          "low",
+          "urge",
+          "habit",
+          "conflict"
+        ]
+      },
+      {
+        "item": "multi.flag",
+        "section": "multi",
+        "kind": "multi",
+        "required": false,
+        "scale": null,
+        "options": [
+          "dep",
+          "anx",
+          "subst",
+          "harmother"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "demo0",
+      "scorerInput": {
+        "severity": {
+          "salience.q1": 3,
+          "salience.q2": 3,
+          "salience.q3": 3,
+          "mood.q1": 5,
+          "mood.q2": 5,
+          "mood.q3": 5,
+          "conflict.q1": 2,
+          "conflict.q2": 2,
+          "conflict.q3": 2,
+          "tolerance.q1": 3,
+          "tolerance.q2": 3,
+          "tolerance.q3": 3,
+          "relapse.q1": 4,
+          "relapse.q2": 4,
+          "relapse.q3": 4,
+          "withdrawal.q1": 3,
+          "withdrawal.q2": 3,
+          "withdrawal.q3": 3
+        },
+        "impact": {
+          "psych.q1": 2,
+          "psych.q2": 2,
+          "psych.q3": 2,
+          "rel.q1": 1,
+          "rel.q2": 1,
+          "rel.q3": 1,
+          "func.q1": 2,
+          "func.q2": 2,
+          "func.q3": 2,
+          "exec.q1": 2,
+          "exec.q2": 2,
+          "exec.q3": 2
+        },
+        "icd": {
+          "i1": 1,
+          "i2": 1,
+          "i3": 1,
+          "i4": 1
+        },
+        "moral": {
+          "q1": 1,
+          "q2": 1,
+          "q3": 1
+        },
+        "single": {
+          "sex": "m",
+          "mar": "single",
+          "pk": "na",
+          "spend": "free",
+          "longest": "l2",
+          "binge": "1",
+          "tabs": "2",
+          "edge": "1",
+          "esc0": "1",
+          "esc1": "1",
+          "esc2": "0",
+          "dur": "6to24",
+          "hrs": "h2",
+          "att": "a1",
+          "ready": "4",
+          "sup": "s0",
+          "goal": "abs"
+        },
+        "multi": {
+          "ch": [
+            "tube",
+            "social"
+          ],
+          "tod": [
+            "night"
+          ],
+          "cat": [
+            "main",
+            "drawn"
+          ],
+          "sx": [
+            "a1",
+            "b1",
+            "b3"
+          ],
+          "trg": [
+            "stress",
+            "lonely",
+            "bored"
+          ],
+          "flag": []
+        }
+      },
+      "profile": {
+        "total": 60,
+        "stage": 2,
+        "ladder": 2,
+        "path": "dys",
+        "esc": 2
+      },
+      "rules": [
+        "R08",
+        "R11",
+        "R13",
+        "R14",
+        "R15",
+        "R18"
+      ]
+    },
+    {
+      "name": "demo1",
+      "scorerInput": {
+        "severity": {
+          "salience.q1": 5,
+          "salience.q2": 5,
+          "salience.q3": 5,
+          "mood.q1": 4,
+          "mood.q2": 4,
+          "mood.q3": 4,
+          "conflict.q1": 6,
+          "conflict.q2": 6,
+          "conflict.q3": 6,
+          "tolerance.q1": 5,
+          "tolerance.q2": 5,
+          "tolerance.q3": 5,
+          "relapse.q1": 6,
+          "relapse.q2": 6,
+          "relapse.q3": 6,
+          "withdrawal.q1": 4,
+          "withdrawal.q2": 4,
+          "withdrawal.q3": 4
+        },
+        "impact": {
+          "psych.q1": 3,
+          "psych.q2": 3,
+          "psych.q3": 3,
+          "rel.q1": 3,
+          "rel.q2": 3,
+          "rel.q3": 3,
+          "func.q1": 2,
+          "func.q2": 2,
+          "func.q3": 2,
+          "exec.q1": 3,
+          "exec.q2": 3,
+          "exec.q3": 3
+        },
+        "icd": {
+          "i1": 2,
+          "i2": 2,
+          "i3": 2,
+          "i4": 2
+        },
+        "moral": {
+          "q1": 2,
+          "q2": 2,
+          "q3": 2
+        },
+        "single": {
+          "sex": "m",
+          "mar": "married",
+          "pk": "no",
+          "spend": "hidden",
+          "longest": "l3",
+          "binge": "2",
+          "tabs": "1",
+          "edge": "2",
+          "esc0": "2",
+          "esc1": "2",
+          "esc2": "1",
+          "dur": "gt24",
+          "hrs": "h3",
+          "att": "a2",
+          "ready": "3",
+          "sup": "s0",
+          "goal": "abs"
+        },
+        "multi": {
+          "ch": [
+            "tube",
+            "live",
+            "subs"
+          ],
+          "tod": [
+            "work",
+            "night"
+          ],
+          "cat": [
+            "main",
+            "niche",
+            "violent"
+          ],
+          "sx": [
+            "a1",
+            "b1",
+            "b2",
+            "b3",
+            "c1",
+            "c2",
+            "d2"
+          ],
+          "trg": [
+            "habit",
+            "conflict",
+            "stress"
+          ],
+          "flag": [
+            "dep"
+          ]
+        }
+      },
+      "profile": {
+        "total": 90,
+        "stage": 3,
+        "ladder": 4,
+        "path": "dys",
+        "esc": 5
+      },
+      "rules": [
+        "R03",
+        "R05",
+        "R08",
+        "R09",
+        "R10",
+        "R12",
+        "R13",
+        "R16",
+        "R17",
+        "R18"
+      ]
+    },
+    {
+      "name": "demo2",
+      "scorerInput": {
+        "severity": {
+          "salience.q1": 2,
+          "salience.q2": 2,
+          "salience.q3": 2,
+          "mood.q1": 2,
+          "mood.q2": 2,
+          "mood.q3": 2,
+          "conflict.q1": 1,
+          "conflict.q2": 1,
+          "conflict.q3": 1,
+          "tolerance.q1": 1,
+          "tolerance.q2": 1,
+          "tolerance.q3": 1,
+          "relapse.q1": 3,
+          "relapse.q2": 3,
+          "relapse.q3": 3,
+          "withdrawal.q1": 1,
+          "withdrawal.q2": 1,
+          "withdrawal.q3": 1
+        },
+        "impact": {
+          "psych.q1": 3,
+          "psych.q2": 3,
+          "psych.q3": 3,
+          "rel.q1": 0,
+          "rel.q2": 0,
+          "rel.q3": 0,
+          "func.q1": 0,
+          "func.q2": 0,
+          "func.q3": 0,
+          "exec.q1": 1,
+          "exec.q2": 1,
+          "exec.q3": 1
+        },
+        "icd": {
+          "i1": 0,
+          "i2": 0,
+          "i3": 0,
+          "i4": 0
+        },
+        "moral": {
+          "q1": 4,
+          "q2": 4,
+          "q3": 4
+        },
+        "single": {
+          "sex": "m",
+          "mar": "engaged",
+          "pk": "na",
+          "spend": "free",
+          "longest": "l0",
+          "binge": "0",
+          "tabs": "0",
+          "edge": "0",
+          "esc0": "0",
+          "esc1": "0",
+          "esc2": "0",
+          "dur": "lt6",
+          "hrs": "h0",
+          "att": "a1",
+          "ready": "5",
+          "sup": "s1",
+          "goal": "abs"
+        },
+        "multi": {
+          "ch": [
+            "social"
+          ],
+          "tod": [
+            "eve"
+          ],
+          "cat": [
+            "main"
+          ],
+          "sx": [
+            "a1"
+          ],
+          "trg": [
+            "urge",
+            "bored"
+          ],
+          "flag": []
+        }
+      },
+      "profile": {
+        "total": 30,
+        "stage": 1,
+        "ladder": 1,
+        "path": "moral",
+        "esc": 0
+      },
+      "rules": [
+        "R06",
+        "R11",
+        "R14"
+      ]
+    },
+    {
+      "name": "demo3",
+      "scorerInput": {
+        "severity": {
+          "salience.q1": 4,
+          "salience.q2": 4,
+          "salience.q3": 4,
+          "mood.q1": 5,
+          "mood.q2": 5,
+          "mood.q3": 5,
+          "conflict.q1": 3,
+          "conflict.q2": 3,
+          "conflict.q3": 3,
+          "tolerance.q1": 3,
+          "tolerance.q2": 3,
+          "tolerance.q3": 3,
+          "relapse.q1": 4,
+          "relapse.q2": 4,
+          "relapse.q3": 4,
+          "withdrawal.q1": 3,
+          "withdrawal.q2": 3,
+          "withdrawal.q3": 3
+        },
+        "impact": {
+          "psych.q1": 3,
+          "psych.q2": 3,
+          "psych.q3": 3,
+          "rel.q1": 2,
+          "rel.q2": 2,
+          "rel.q3": 2,
+          "func.q1": 1,
+          "func.q2": 1,
+          "func.q3": 1,
+          "exec.q1": 2,
+          "exec.q2": 2,
+          "exec.q3": 2
+        },
+        "icd": {
+          "i1": 1,
+          "i2": 1,
+          "i3": 1,
+          "i4": 1
+        },
+        "moral": {
+          "q1": 2,
+          "q2": 2,
+          "q3": 2
+        },
+        "single": {
+          "sex": "f",
+          "mar": "married",
+          "pk": "no",
+          "spend": "free",
+          "longest": "l2",
+          "binge": "2",
+          "tabs": "0",
+          "edge": "0",
+          "esc0": "1",
+          "esc1": "0",
+          "esc2": "0",
+          "dur": "6to24",
+          "hrs": "h2",
+          "att": "a1",
+          "ready": "3",
+          "sup": "s0",
+          "goal": "abs"
+        },
+        "multi": {
+          "ch": [
+            "games",
+            "social"
+          ],
+          "tod": [
+            "night"
+          ],
+          "cat": [
+            "drawn"
+          ],
+          "sx": [
+            "a1",
+            "b1",
+            "b3",
+            "c2"
+          ],
+          "trg": [
+            "lonely",
+            "low"
+          ],
+          "flag": []
+        }
+      },
+      "profile": {
+        "total": 66,
+        "stage": 2,
+        "ladder": 3,
+        "path": "dys",
+        "esc": 1
+      },
+      "rules": [
+        "R08",
+        "R10",
+        "R13",
+        "R14",
+        "R15",
+        "R18",
+        "R21"
+      ]
+    },
+    {
+      "name": "demo0-escalation-R05",
+      "scorerInput": {
+        "severity": {
+          "salience.q1": 3,
+          "salience.q2": 3,
+          "salience.q3": 3,
+          "mood.q1": 5,
+          "mood.q2": 5,
+          "mood.q3": 5,
+          "conflict.q1": 2,
+          "conflict.q2": 2,
+          "conflict.q3": 2,
+          "tolerance.q1": 3,
+          "tolerance.q2": 3,
+          "tolerance.q3": 3,
+          "relapse.q1": 4,
+          "relapse.q2": 4,
+          "relapse.q3": 4,
+          "withdrawal.q1": 3,
+          "withdrawal.q2": 3,
+          "withdrawal.q3": 3
+        },
+        "impact": {
+          "psych.q1": 2,
+          "psych.q2": 2,
+          "psych.q3": 2,
+          "rel.q1": 1,
+          "rel.q2": 1,
+          "rel.q3": 1,
+          "func.q1": 2,
+          "func.q2": 2,
+          "func.q3": 2,
+          "exec.q1": 2,
+          "exec.q2": 2,
+          "exec.q3": 2
+        },
+        "icd": {
+          "i1": 1,
+          "i2": 1,
+          "i3": 1,
+          "i4": 1
+        },
+        "moral": {
+          "q1": 1,
+          "q2": 1,
+          "q3": 1
+        },
+        "single": {
+          "sex": "m",
+          "mar": "single",
+          "pk": "na",
+          "spend": "free",
+          "longest": "l2",
+          "binge": "1",
+          "tabs": "2",
+          "edge": "1",
+          "esc0": "2",
+          "esc1": "2",
+          "esc2": "0",
+          "dur": "6to24",
+          "hrs": "h2",
+          "att": "a1",
+          "ready": "4",
+          "sup": "s0",
+          "goal": "abs"
+        },
+        "multi": {
+          "ch": [
+            "tube",
+            "social"
+          ],
+          "tod": [
+            "night"
+          ],
+          "cat": [
+            "main",
+            "drawn"
+          ],
+          "sx": [
+            "a1",
+            "b1",
+            "b3"
+          ],
+          "trg": [
+            "stress",
+            "lonely",
+            "bored"
+          ],
+          "flag": []
+        }
+      },
+      "profile": {
+        "total": 60,
+        "stage": 2,
+        "ladder": 2,
+        "path": "dys",
+        "esc": 4
+      },
+      "rules": [
+        "R05",
+        "R08",
+        "R11",
+        "R13",
+        "R14",
+        "R15",
+        "R18"
+      ]
+    }
+  ]
+}

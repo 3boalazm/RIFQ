@@ -1,0 +1,91 @@
+{
+  "exercises": [
+    {
+      "key": "exercise.breathing",
+      "title": "تنفس واسترخاء",
+      "steps": [
+        {
+          "text": null,
+          "illustration": false
+        }
+      ],
+      "timerSeconds": null
+    },
+    {
+      "key": "exercise.approach-avoidance",
+      "title": "تمرين الدفع والاقتراب (إعادة التدريب التخيلي)",
+      "steps": [
+        {
+          "text": null,
+          "illustration": false
+        }
+      ],
+      "timerSeconds": null
+    }
+  ],
+  "emergency": {
+    "faithOptions": [
+      {
+        "key": "islam",
+        "title": "الإسلام"
+      }
+    ],
+    "tools": [
+      {
+        "key": "emergency.breathing",
+        "kind": "breathing",
+        "title": "تنفس واسترخاء",
+        "steps": [
+          {
+            "text": null,
+            "illustration": false
+          }
+        ],
+        "breathing": null
+      },
+      {
+        "key": "emergency.reminder",
+        "kind": "reminder",
+        "title": "تذكير شخصي",
+        "steps": []
+      },
+      {
+        "key": "emergency.faith",
+        "kind": "faith",
+        "title": "محتوى ديني حسب التفضيل",
+        "faithVariants": {
+          "islam": {
+            "steps": [
+              {
+                "text": null,
+                "illustration": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "key": "emergency.focus-game",
+        "kind": "focusGame",
+        "title": "لعبة تشغل الذاكرة العاملة",
+        "steps": [
+          {
+            "text": null,
+            "illustration": false
+          }
+        ]
+      },
+      {
+        "key": "emergency.approach-avoidance",
+        "kind": "approachAvoidance",
+        "title": "تمرين الدفع والاقتراب (إعادة التدريب التخيلي)",
+        "steps": [
+          {
+            "text": null,
+            "illustration": false
+          }
+        ]
+      }
+    ]
+  }
+}

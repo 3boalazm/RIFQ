@@ -1,0 +1,994 @@
+{
+  "meta": {
+    "name": "assessment-v0",
+    "status": "draft, not clinically validated",
+    "language": "ar",
+    "source": "prototype v3 (2026-11-18)",
+    "note": "Items are original wording on the six PPCS dimensions and ICD-11 CSBD requirements; they are NOT the published PPCS items. All thresholds and rules are working hypotheses pending clinical review."
+  },
+  "audience": {
+    "sex": [
+      "m",
+      "f"
+    ],
+    "ageBands": [
+      "18-24",
+      "25-34",
+      "35-44",
+      "45-59",
+      "60+"
+    ],
+    "under18": "blocked"
+  },
+  "severity": {
+    "scale": "1-7 (never..always), past 6 months",
+    "dimensions": [
+      {
+        "key": "salience",
+        "title": "الانشغال الذهني",
+        "items": [
+          "أجد نفسي أفكر في مشاهدة المواد الإباحية وأنا منشغل بأمور أخرى.",
+          "أرتّب مسبقاً الوقت أو المكان الذي سأشاهد فيه.",
+          "تأخذ المشاهدة مساحة من يومي أكبر من اهتماماتي الأخرى."
+        ]
+      },
+      {
+        "key": "mood",
+        "title": "تعديل المزاج والهروب",
+        "items": [
+          "ألجأ إلى المشاهدة عندما أشعر بالتوتر أو الضغط.",
+          "أشاهد لأنسى الحزن أو الوحدة أو الملل.",
+          "المشاهدة هي أسرع وسيلة أعرفها لتهدئة نفسي."
+        ]
+      },
+      {
+        "key": "conflict",
+        "title": "الصراع مع الحياة اليومية",
+        "items": [
+          "أهملت واجبات في العمل أو الدراسة أو البيت بسبب المشاهدة.",
+          "أضرّت المشاهدة بعلاقتي بشريك حياتي أو بالمقربين مني.",
+          "أخفي حجم مشاهدتي عن الآخرين أو لا أصدُق بشأنه."
+        ]
+      },
+      {
+        "key": "tolerance",
+        "title": "التحمّل والتصعيد",
+        "items": [
+          "أحتاج وقتاً أطول في المشاهدة من السابق لأحصل على الأثر نفسه.",
+          "أبحث عن محتوى أشد أو أكثر جِدّة مما كان يكفيني.",
+          "ما كان يثيرني في السابق لم يعد كافياً."
+        ]
+      },
+      {
+        "key": "relapse",
+        "title": "فقدان السيطرة والانتكاس",
+        "items": [
+          "حاولت تقليل المشاهدة أو إيقافها ولم أنجح.",
+          "أعود إلى المشاهدة بعد وقت قصير من قراري بالتوقف.",
+          "أستمر في المشاهدة أطول بكثير مما نويت."
+        ]
+      },
+      {
+        "key": "withdrawal",
+        "title": "أعراض الانقطاع",
+        "items": [
+          "أتوتر أو أغضب بسرعة حين لا أستطيع المشاهدة.",
+          "تلحّ عليّ الرغبة ويصعب عليّ التركيز عندما أمتنع فترة.",
+          "يتعكر مزاجي بوضوح إذا مُنعت من المشاهدة."
+        ]
+      }
+    ]
+  },
+  "impact": {
+    "scale": "0-4",
+    "domains": [
+      {
+        "key": "psych",
+        "title": "الحالة النفسية",
+        "items": [
+          "أشعر بذنب أو خجل شديد بعد المشاهدة.",
+          "مزاجي منخفض أو أفقد المتعة بالأشياء في أغلب الأيام.",
+          "تراجع تقديري لنفسي بسبب هذا السلوك."
+        ]
+      },
+      {
+        "key": "rel",
+        "title": "العلاقة الزوجية والاجتماعية",
+        "items": [
+          "قلّ رضاي عن العلاقة الحميمة الواقعية.",
+          "أقارن شريك حياتي بما أشاهده أو أتوقع منه ما أراه.",
+          "أنسحب من اللقاءات العائلية والاجتماعية."
+        ]
+      },
+      {
+        "key": "func",
+        "title": "العمل والدراسة ونمط الحياة",
+        "items": [
+          "تراجع إنجازي في العمل أو الدراسة.",
+          "أسهر للمشاهدة على حساب نومي.",
+          "تركت هوايات أو أنشطة كنت أستمتع بها."
+        ]
+      },
+      {
+        "key": "exec",
+        "title": "التركيز واتخاذ القرار",
+        "items": [
+          "يتشتت تركيزي في مهامي إذا خطرت لي فكرة المشاهدة.",
+          "أختار المتعة الفورية وأنا أعلم أن ثمنها سيأتي لاحقاً.",
+          "أتخذ قرارات متسرعة أندم عليها."
+        ]
+      }
+    ]
+  },
+  "icdPattern": {
+    "scale": "0 no / 1 sometimes / 2 clearly",
+    "items": [
+      {
+        "key": "i1",
+        "text": "صارت المشاهدة محور يومي حتى أهملت صحتي أو نومي أو عنايتي بنفسي أو مسؤولياتي."
+      },
+      {
+        "key": "i2",
+        "text": "بذلت محاولات كثيرة لتقليلها ولم تنجح."
+      },
+      {
+        "key": "i3",
+        "text": "أستمر فيها رغم أنها سببت لي مشكلات واضحة."
+      },
+      {
+        "key": "i4",
+        "text": "أستمر فيها رغم أنني لم أعد أجد فيها متعة تُذكر."
+      }
+    ]
+  },
+  "moralIncongruence": {
+    "scale": "0-4",
+    "items": [
+      "أرى أن مشاهدة هذه المواد خطأ دينياً أو أخلاقياً.",
+      "أشعر أنني أخالف قيمي في كل مرة أشاهد، مهما كانت المدة قصيرة.",
+      "أكثر ما يؤلمني هو الشعور بالذنب، وليس ما تسببه المشاهدة في عملي أو علاقاتي."
+    ]
+  },
+  "channels": [
+    {
+      "key": "tube",
+      "title": "مواقع الفيديو المجانية",
+      "mechanism": "محتوى لا ينتهي، توصيات آلية، وجِدّة مستمرة تدفع إلى التنقل بين النوافذ.",
+      "counterAction": "حجب المواقع، حد زمني للجلسة، وإبعاد الجهاز عن غرفة النوم."
+    },
+    {
+      "key": "social",
+      "title": "تطبيقات التواصل والفيديو القصير",
+      "mechanism": "خلاصة خوارزمية تعرض محتوى موحياً دون بحث، وروابط تقود إلى محتوى مدفوع.",
+      "counterAction": "إعادة ضبط الخلاصة، إلغاء المتابعات المثيرة، وحذف التطبيق في أوقات الخطر."
+    },
+    {
+      "key": "live",
+      "title": "بث مباشر أو محادثة مدفوعة",
+      "mechanism": "تفاعل شخصي واستجابة فورية للدفع، ومكافأة غير متوقعة تشد إلى الاستمرار.",
+      "counterAction": "إزالة وسائل الدفع المحفوظة، وضع حد إنفاق، والعمل على الوحدة."
+    },
+    {
+      "key": "subs",
+      "title": "اشتراكات لحسابات بعينها",
+      "mechanism": "دفع تلقائي متكرر ورسائل خاصة توهم بعلاقة شخصية.",
+      "counterAction": "إلغاء الاشتراكات، ومشاركة كشف الإنفاق مع شخص موثوق."
+    },
+    {
+      "key": "ai",
+      "title": "محتوى مولّد بالذكاء الاصطناعي أو رفيق محادثة",
+      "mechanism": "تخصيص بلا حدود وتوفر دائم واستجابة لكل طلب.",
+      "counterAction": "لا توجد أدلة كافية بعد. يُسجَّل الاستخدام ويُعرض على المختص."
+    },
+    {
+      "key": "games",
+      "title": "ألعاب أو قصص مرسومة",
+      "mechanism": "انغماس في قصة وآليات جمع وتقدم تطيل الجلسة.",
+      "counterAction": "حد زمني وبدائل للانغماس مثل القراءة أو الألعاب العادية."
+    }
+  ],
+  "spending": {
+    "free": "لا أدفع شيئاً",
+    "sub": "اشتراك ثابت",
+    "tips": "إكراميات أو دفع مقابل المحتوى",
+    "hidden": "إنفاق أخفيه أو سبّب لي ديوناً"
+  },
+  "weeklyHours": {
+    "h0": "أقل من ساعة",
+    "h1": "1 إلى 3 ساعات",
+    "h2": "4 إلى 7 ساعات",
+    "h3": "8 إلى 14 ساعة",
+    "h4": "أكثر من 14 ساعة"
+  },
+  "sessionPattern": {
+    "longest": {
+      "l0": "<30m",
+      "l1": "30-60m",
+      "l2": "1-3h",
+      "l3": ">3h"
+    },
+    "frequencyItems": [
+      "binge",
+      "tabs",
+      "edge"
+    ],
+    "scale": "0 rarely / 1 sometimes / 2 often",
+    "index": "binge+tabs+edge+longest(l2=1,l3=2), max 8"
+  },
+  "timeOfDay": {
+    "question": "في أي وقت تحدث المشاهدة غالباً؟ (اختر كل ما ينطبق)",
+    "options": [
+      {
+        "key": "am",
+        "title": "الصباح"
+      },
+      {
+        "key": "work",
+        "title": "وقت العمل أو الدراسة"
+      },
+      {
+        "key": "eve",
+        "title": "المساء"
+      },
+      {
+        "key": "night",
+        "title": "آخر الليل في السرير"
+      }
+    ]
+  },
+  "contentCategories": [
+    {
+      "key": "main",
+      "title": "معتاد"
+    },
+    {
+      "key": "drawn",
+      "title": "مرسوم أو أنمي"
+    },
+    {
+      "key": "niche",
+      "title": "متخصص في نمط بعينه"
+    },
+    {
+      "key": "violent",
+      "title": "عنيف أو مهين"
+    },
+    {
+      "key": "animals",
+      "title": "يتضمن حيوانات"
+    },
+    {
+      "key": "minors",
+      "title": "محتوى غير قانوني يخص قاصرين"
+    }
+  ],
+  "escalation": {
+    "items": [
+      "اتسعت الفئات التي أشاهدها مقارنة بما بدأت به",
+      "أحتاج الآن محتوى أشد مما كان يكفيني",
+      "أشاهد أحياناً ما لا يوافق ميولي أو ينفّرني بعد انتهائي"
+    ],
+    "scale": "0-2 each, max 6"
+  },
+  "symptomLadder": {
+    "levels": [
+      {
+        "level": 0,
+        "title": "بلا أعراض"
+      },
+      {
+        "level": 1,
+        "title": "ضيق عابر"
+      },
+      {
+        "level": 2,
+        "title": "انشغال وتوتر"
+      },
+      {
+        "level": 3,
+        "title": "تأثر وظيفي"
+      },
+      {
+        "level": 4,
+        "title": "مزاج اكتئابي وانسحاب"
+      },
+      {
+        "level": 5,
+        "title": "هروب كامل من الواقع"
+      }
+    ],
+    "signs": [
+      {
+        "key": "a1",
+        "level": 1,
+        "text": "ضيق أو ذنب بعد المشاهدة يزول خلال ساعات"
+      },
+      {
+        "key": "b1",
+        "level": 2,
+        "text": "أفكار عن المشاهدة تقتحم يومي"
+      },
+      {
+        "key": "b2",
+        "level": 2,
+        "text": "عصبية أو توتر عند الامتناع"
+      },
+      {
+        "key": "b3",
+        "level": 2,
+        "text": "سهر متكرر بسببها"
+      },
+      {
+        "key": "c1",
+        "level": 3,
+        "text": "تراجع واضح في عملي أو دراستي"
+      },
+      {
+        "key": "c2",
+        "level": 3,
+        "text": "فتور في علاقتي الزوجية أو ابتعاد عن الناس"
+      },
+      {
+        "key": "c3",
+        "level": 3,
+        "text": "تركت أنشطة كنت أحبها"
+      },
+      {
+        "key": "d1",
+        "level": 4,
+        "text": "مزاج منخفض أغلب الأيام لأسبوعين أو أكثر"
+      },
+      {
+        "key": "d2",
+        "level": 4,
+        "text": "أستمر في المشاهدة دون أن أجد فيها متعة"
+      },
+      {
+        "key": "e1",
+        "level": 5,
+        "text": "أقضي معظم يومي فيها وأهملت نومي أو عنايتي بنفسي"
+      },
+      {
+        "key": "e2",
+        "level": 5,
+        "text": "انقطعت عن العمل أو الدراسة أو أسرتي"
+      },
+      {
+        "key": "e3",
+        "level": 5,
+        "text": "يأس شديد أو أفكار بإيذاء نفسي"
+      }
+    ],
+    "rule": "highest level with a persistent sign in the last month"
+  },
+  "triggers": [
+    {
+      "key": "stress",
+      "title": "ضغط العمل أو الدراسة"
+    },
+    {
+      "key": "lonely",
+      "title": "الوحدة أو العزلة"
+    },
+    {
+      "key": "bored",
+      "title": "الملل ووقت الفراغ"
+    },
+    {
+      "key": "low",
+      "title": "الحزن أو المزاج المنخفض"
+    },
+    {
+      "key": "urge",
+      "title": "حاجة جنسية"
+    },
+    {
+      "key": "habit",
+      "title": "عادة تلقائية بلا سبب واضح"
+    },
+    {
+      "key": "conflict",
+      "title": "خلاف مع شريك الحياة أو الأهل"
+    }
+  ],
+  "flags": [
+    {
+      "key": "dep",
+      "title": "شخّصني مختص باكتئاب أو أشعر بمزاج مكتئب مستمر"
+    },
+    {
+      "key": "anx",
+      "title": "قلق شديد أو خوف واضح من المواقف الاجتماعية"
+    },
+    {
+      "key": "subst",
+      "title": "ألجأ إلى الكحول أو مواد أخرى للهروب من مشاعري"
+    },
+    {
+      "key": "harmother",
+      "title": "أخاف أن أتصرف بما يؤذي غيري"
+    }
+  ],
+  "thresholds": {
+    "stage3": "total>=76 OR icd",
+    "stage2": "total>=50 OR impactTotal>=18 OR relapse>=13",
+    "stage1": "otherwise",
+    "impaired": "(impact.rel+impact.func+impact.exec)>=14 OR conflict>=13 OR ladder>=3",
+    "icd": "duration>=6 months AND icdClear>=1 AND relapse>=12 AND impaired",
+    "moralOnly": "moral>=8 AND total<50 AND NOT impaired",
+    "path": "moral if moralOnly; mixed if total>=50 AND moral>=8; dys if total>=50; else none",
+    "paid": "spend!=free OR channel live OR channel subs",
+    "dysregulationIndex": "relapse+withdrawal+mood (max 63)"
+  },
+  "stages": {
+    "1": [
+      "ok",
+      "استخدام ضمن السيطرة"
+    ],
+    "2": [
+      "warn",
+      "استخدام خطِر"
+    ],
+    "3": [
+      "crit",
+      "استخدام قهري محتمل"
+    ]
+  },
+  "distressSource": {
+    "moral": "التعارض مع القيم هو الغالب، وليس فقدان السيطرة",
+    "mixed": "ضعف في السيطرة مع تعارض قوي مع القيم",
+    "dys": "ضعف تنظيم الانفعال والسيطرة",
+    "none": "لا يظهر مصدر مسيطر"
+  },
+  "planPhases": [
+    "إجراءات تسبق الخطة",
+    "المرحلة الأولى: التقييم والوعي (الأسابيع 1 إلى 4)",
+    "المرحلة الثانية: التدخل وإعادة التدريب (الأسابيع 5 إلى 16)",
+    "المرحلة الثالثة: الوقاية والاستدامة (مستمر)"
+  ],
+  "basePlan": {
+    "1": [
+      "سجّل مرتين يومياً شدة الرغبة والمزاج والسياق.",
+      "حدّد محفزاتك الثلاثة الأكثر تكراراً من السجل."
+    ],
+    "2": [
+      "تمرين إعادة التدريب التخيلي مرتين يومياً، من 5 إلى 10 دقائق.",
+      "استخدم زر الطوارئ عند الرغبة الشديدة."
+    ],
+    "3": [
+      "أعد التقييم الكامل شهرياً وقارن الاتجاه.",
+      "بعد أي زلّة: سجّل المحفز، عدّل إجراءً بيئياً واحداً، وعد إلى الخطة في اليوم نفسه."
+    ]
+  },
+  "rules": [
+    {
+      "id": "R01",
+      "phase": 0,
+      "title": "إحالة عاجلة: خطر على النفس",
+      "condition": "اختيار «يأس شديد أو أفكار بإيذاء نفسي»",
+      "logic": "r.harm",
+      "advice": "تواصل اليوم مع طبيب نفسي أو شخص تثق به. إن شعرت بخطر قريب فتوجه إلى أقرب طوارئ. هذا يسبق أي خطة أخرى."
+    },
+    {
+      "id": "R02",
+      "phase": 0,
+      "title": "إحالة عاجلة: محتوى غير قانوني أو خوف من إيذاء الغير",
+      "condition": "اختيار فئة المحتوى غير القانوني، أو الخوف من إيذاء الغير",
+      "logic": "r.minors||r.harmOther",
+      "advice": "اطلب موعداً عاجلاً مع طبيب أو معالج نفسي متخصص. الأداة لا تعرض مساراً ذاتياً لهذه الحالة."
+    },
+    {
+      "id": "R03",
+      "phase": 0,
+      "title": "العلاج يقوده مختص",
+      "condition": "درجة سلّم الأعراض 4 أو 5",
+      "logic": "r.ladder>=4",
+      "advice": "راجع طبيباً نفسياً لتقييم المزاج والحاجة إلى دواء. استخدم الأداة داعماً للعلاج فقط."
+    },
+    {
+      "id": "R04",
+      "phase": 0,
+      "title": "تقييم طبي لاستخدام المواد",
+      "condition": "اختيار اللجوء إلى الكحول أو مواد أخرى",
+      "logic": "has(r.flag,\"subst\")",
+      "advice": "أخبر المختص بذلك، فخطة العلاج تتغير عند وجود استخدام مواد."
+    },
+    {
+      "id": "R05",
+      "phase": 0,
+      "title": "تقييم متخصص قبل المسار الذاتي",
+      "condition": "تصعيد المحتوى 4 من 6 فأكثر، أو فئة عنيفة أو تتضمن حيوانات",
+      "logic": "r.esc>=4||has(r.cat,\"violent\")||has(r.cat,\"animals\")",
+      "advice": "يظهر تصعيد في نوع المحتوى. اعرض ذلك على مختص ليحدد ما وراءه قبل الاعتماد على المساعدة الذاتية."
+    },
+    {
+      "id": "R06",
+      "phase": 1,
+      "title": "لا تأطير إدماني: العمل على الذنب والقيم",
+      "condition": "التعارض مع القيم 8 من 12 فأكثر، مع شدة أقل من 50 وبلا تدهور وظيفي",
+      "logic": "r.moralOnly",
+      "advice": "معاناتك مصدرها التعارض مع قيمك. المناسب علاج بالقبول والالتزام يركز على التعامل مع الذنب وبناء سلوك منسجم مع قيمك."
+    },
+    {
+      "id": "R07",
+      "phase": 2,
+      "title": "إضافة العلاج بالقبول والالتزام",
+      "condition": "التعارض مع القيم 8 فأكثر مع شدة 50 فأكثر",
+      "logic": "r.path===\"mixed\"",
+      "advice": "يُضاف تدريب على ملاحظة الرغبة دون الانسياق لها، بجانب برنامج السيطرة السلوكية."
+    },
+    {
+      "id": "R08",
+      "phase": 2,
+      "title": "تنظيم الانفعال أولاً",
+      "condition": "«تعديل المزاج» أعلى الأبعاد، أو المحفز حزن أو ضغط",
+      "logic": "r.top.k===\"mood\"||has(r.trg,\"low\")||has(r.trg,\"stress\")",
+      "advice": "تستخدم المشاهدة لتهدئة مشاعرك. تعلّم بديلاً لكل شعور: حركة عند الضغط، تواصل عند الوحدة، نشاط محدد عند الملل."
+    },
+    {
+      "id": "R09",
+      "phase": 2,
+      "title": "علاج المزاج بالتوازي",
+      "condition": "اختيار اكتئاب أو قلق شديد",
+      "logic": "has(r.flag,\"dep\")||has(r.flag,\"anx\")",
+      "advice": "الاكتئاب أو القلق قد يكون سبباً للمشاهدة وليس نتيجة لها. يحتاج تقييماً وعلاجاً مستقلاً."
+    },
+    {
+      "id": "R10",
+      "phase": 3,
+      "title": "وحدة العلاقة الزوجية",
+      "condition": "متزوج، مع أثر على العلاقة 6 من 12 فأكثر أو صراع 13 فأكثر",
+      "logic": "r.mar===\"married\"&&(r.imp.rel>=6||r.by.conflict>=13)",
+      "advice": "يُنصح بإرشاد زوجي. قرار مصارحة شريك الحياة وطريقته يُتخذان مع المعالج وليس منفرداً."
+    },
+    {
+      "id": "R11",
+      "phase": 2,
+      "title": "تفعيل اجتماعي",
+      "condition": "غير متزوج، والمحفز وحدة أو ملل",
+      "logic": "r.mar!==\"married\"&&(has(r.trg,\"lonely\")||has(r.trg,\"bored\"))",
+      "advice": "ثبّت موعدين اجتماعيين أسبوعياً ونشاطاً خارج البيت. ناقش مع مختص توقعاتك عن العلاقة الزوجية."
+    },
+    {
+      "id": "R12",
+      "phase": 1,
+      "title": "ضوابط مالية",
+      "condition": "أي إنفاق، أو قناة بث مباشر أو اشتراكات",
+      "logic": "r.paid",
+      "advice": "احذف وسائل الدفع المحفوظة، ألغِ الاشتراكات، وضع حداً للإنفاق. إن وُجد إنفاق مخفي فشاركه مع شخص موثوق."
+    },
+    {
+      "id": "R13",
+      "phase": 1,
+      "title": "نقاط قطع للجلسة",
+      "condition": "مؤشر نمط الجلسة 4 من 8 فأكثر، أو المشاهدة آخر الليل",
+      "logic": "r.session>=4||has(r.tod,\"night\")",
+      "advice": "الهاتف خارج غرفة النوم، مؤقت يقطع الجلسة، ونافذة واحدة فقط. هذه تستهدف الجلسات المطوّلة والتنقل بين المقاطع."
+    },
+    {
+      "id": "R14",
+      "phase": 1,
+      "title": "ضبط تطبيقات التواصل",
+      "condition": "اختيار قناة تطبيقات التواصل",
+      "logic": "has(r.ch,\"social\")",
+      "advice": "أعد ضبط الخلاصة، ألغِ المتابعات المثيرة، واحذف التطبيق في أوقات الخطر."
+    },
+    {
+      "id": "R15",
+      "phase": 2,
+      "title": "مسار ذاتي منظم",
+      "condition": "المرحلة 2 مع سلّم أعراض 3 أو أقل",
+      "logic": "r.stage===2&&r.ladder<=3&&!r.moralOnly",
+      "advice": "رصد يومي، إعادة تدريب تخيلي مرتين يومياً، وتعديل بيئي. إن لم تتحسن الدرجة بعد 6 أسابيع فانتقل إلى معالج."
+    },
+    {
+      "id": "R16",
+      "phase": 2,
+      "title": "برنامج علاج معرفي سلوكي مع معالج",
+      "condition": "المرحلة 3، أو اجتماع عناصر ICD-11",
+      "logic": "r.stage===3",
+      "advice": "اطلب برنامجاً منظماً مع معالج نفسي: إعادة هيكلة معرفية، تحكم في الاندفاع، وتعرض للمحفزات دون استجابة."
+    },
+    {
+      "id": "R17",
+      "phase": 2,
+      "title": "دعم خارجي منظم",
+      "condition": "ثلاث محاولات توقف أو أكثر",
+      "logic": "r.att===\"a2\"",
+      "advice": "تكرار المحاولات يرجّح أنك تحتاج دعماً منظماً من معالج أو مجموعة، وليس مزيداً من قوة الإرادة."
+    },
+    {
+      "id": "R18",
+      "phase": 3,
+      "title": "كسر السرية",
+      "condition": "لا أحد يعلم، والمرحلة 2 أو 3",
+      "logic": "r.sup===\"s0\"&&r.stage>1",
+      "advice": "إخبار شخص واحد موثوق أو مختص خطوة علاجية بحد ذاتها."
+    },
+    {
+      "id": "R19",
+      "phase": 1,
+      "title": "رصد فقط في البداية",
+      "condition": "الاستعداد 1 أو 2، والمرحلة 2 أو 3",
+      "logic": "r.ready<=2&&r.stage>1",
+      "advice": "ابدأ بالتسجيل اليومي أسبوعين دون محاولة التوقف، ثم أعد تقييم استعدادك."
+    },
+    {
+      "id": "R21",
+      "phase": 1,
+      "title": "الأدلة على النساء محدودة",
+      "condition": "الجنس أنثى",
+      "logic": "r.sex===\"f\"",
+      "advice": "أغلب الدراسات والمقاييس طُبّقت على عينات معظمها رجال، فالحدود الرقمية هنا أقل يقيناً في حالتك. إن طلبتِ مساعدة متخصصة فمن حقك اختيار معالِجة."
+    },
+    {
+      "id": "R20",
+      "phase": 1,
+      "title": "قناة بلا أدلة كافية",
+      "condition": "اختيار المحتوى المولّد بالذكاء الاصطناعي",
+      "logic": "has(r.ch,\"ai\")",
+      "advice": "سجّل استخدامك لهذه القناة واعرضه على المختص. الأبحاث عنها ما زالت قليلة."
+    }
+  ],
+  "programDurations": {
+    "stage1": "1 month follow-up",
+    "stage2": "3 months, monthly reassessment, propose referral if no improvement at 6 weeks",
+    "stage3": "4 months with a clinician + 6-month follow-up"
+  },
+  "demoCases": [
+    {
+      "n": "عازب، 24 سنة، مواقع مجانية وتطبيقات تواصل، يشاهد هروباً من الضغط",
+      "a": {
+        "salience": 3,
+        "mood": 5,
+        "conflict": 2,
+        "tolerance": 3,
+        "relapse": 4,
+        "withdrawal": 3
+      },
+      "b": {
+        "psych": 2,
+        "rel": 1,
+        "func": 2,
+        "exec": 2
+      },
+      "c": 1,
+      "m": 1,
+      "sel": {
+        "sex": "m",
+        "age": "a1",
+        "mar": "single",
+        "pk": "na",
+        "spend": "free",
+        "longest": "l2",
+        "binge": "1",
+        "tabs": "2",
+        "edge": "1",
+        "esc0": "1",
+        "esc1": "1",
+        "esc2": "0",
+        "dur": "6to24",
+        "hrs": "h2",
+        "att": "a1",
+        "ready": "4",
+        "sup": "s0",
+        "goal": "abs"
+      },
+      "multi": {
+        "ch": [
+          "tube",
+          "social"
+        ],
+        "tod": [
+          "night"
+        ],
+        "cat": [
+          "main",
+          "drawn"
+        ],
+        "sx": [
+          "a1",
+          "b1",
+          "b3"
+        ],
+        "trg": [
+          "stress",
+          "lonely",
+          "bored"
+        ],
+        "flag": []
+      }
+    },
+    {
+      "n": "متزوج، 36 سنة، اشتراكات وبث مباشر، إنفاق مخفي وأثر على الزواج",
+      "a": {
+        "salience": 5,
+        "mood": 4,
+        "conflict": 6,
+        "tolerance": 5,
+        "relapse": 6,
+        "withdrawal": 4
+      },
+      "b": {
+        "psych": 3,
+        "rel": 3,
+        "func": 2,
+        "exec": 3
+      },
+      "c": 2,
+      "m": 2,
+      "sel": {
+        "sex": "m",
+        "age": "a3",
+        "mar": "married",
+        "pk": "no",
+        "spend": "hidden",
+        "longest": "l3",
+        "binge": "2",
+        "tabs": "1",
+        "edge": "2",
+        "esc0": "2",
+        "esc1": "2",
+        "esc2": "1",
+        "dur": "gt24",
+        "hrs": "h3",
+        "att": "a2",
+        "ready": "3",
+        "sup": "s0",
+        "goal": "abs"
+      },
+      "multi": {
+        "ch": [
+          "tube",
+          "live",
+          "subs"
+        ],
+        "tod": [
+          "work",
+          "night"
+        ],
+        "cat": [
+          "main",
+          "niche",
+          "violent"
+        ],
+        "sx": [
+          "a1",
+          "b1",
+          "b2",
+          "b3",
+          "c1",
+          "c2",
+          "d2"
+        ],
+        "trg": [
+          "habit",
+          "conflict",
+          "stress"
+        ],
+        "flag": [
+          "dep"
+        ]
+      }
+    },
+    {
+      "n": "خاطب، 28 سنة، مشاهدة قليلة وذنب شديد",
+      "a": {
+        "salience": 2,
+        "mood": 2,
+        "conflict": 1,
+        "tolerance": 1,
+        "relapse": 3,
+        "withdrawal": 1
+      },
+      "b": {
+        "psych": 3,
+        "rel": 0,
+        "func": 0,
+        "exec": 1
+      },
+      "c": 0,
+      "m": 4,
+      "sel": {
+        "sex": "m",
+        "age": "a2",
+        "mar": "engaged",
+        "pk": "na",
+        "spend": "free",
+        "longest": "l0",
+        "binge": "0",
+        "tabs": "0",
+        "edge": "0",
+        "esc0": "0",
+        "esc1": "0",
+        "esc2": "0",
+        "dur": "lt6",
+        "hrs": "h0",
+        "att": "a1",
+        "ready": "5",
+        "sup": "s1",
+        "goal": "abs"
+      },
+      "multi": {
+        "ch": [
+          "social"
+        ],
+        "tod": [
+          "eve"
+        ],
+        "cat": [
+          "main"
+        ],
+        "sx": [
+          "a1"
+        ],
+        "trg": [
+          "urge",
+          "bored"
+        ],
+        "flag": []
+      }
+    },
+    {
+      "n": "متزوجة، 31 سنة، قصص مرسومة وتطبيقات تواصل، تشاهد عند الوحدة",
+      "a": {
+        "salience": 4,
+        "mood": 5,
+        "conflict": 3,
+        "tolerance": 3,
+        "relapse": 4,
+        "withdrawal": 3
+      },
+      "b": {
+        "psych": 3,
+        "rel": 2,
+        "func": 1,
+        "exec": 2
+      },
+      "c": 1,
+      "m": 2,
+      "sel": {
+        "sex": "f",
+        "age": "a2",
+        "mar": "married",
+        "pk": "no",
+        "spend": "free",
+        "longest": "l2",
+        "binge": "2",
+        "tabs": "0",
+        "edge": "0",
+        "esc0": "1",
+        "esc1": "0",
+        "esc2": "0",
+        "dur": "6to24",
+        "hrs": "h2",
+        "att": "a1",
+        "ready": "3",
+        "sup": "s0",
+        "goal": "abs"
+      },
+      "multi": {
+        "ch": [
+          "games",
+          "social"
+        ],
+        "tod": [
+          "night"
+        ],
+        "cat": [
+          "drawn"
+        ],
+        "sx": [
+          "a1",
+          "b1",
+          "b3",
+          "c2"
+        ],
+        "trg": [
+          "lonely",
+          "low"
+        ],
+        "flag": []
+      }
+    }
+  ],
+  "engine": {
+    "note": "Engine-readable derivations, evaluated in this order with the same safe grammar as rules[].logic plus '+'. Variable names are the engine's (r.*). Text in `thresholds` is the human description of the same logic. Provisional engineering transcription of prototype v3; clinical values unchanged.",
+    "derivations": [
+      {
+        "name": "long",
+        "logic": "r.dur===\"6to24\"||r.dur===\"gt24\""
+      },
+      {
+        "name": "paid",
+        "logic": "r.spend!==\"free\"||has(r.ch,\"live\")||has(r.ch,\"subs\")"
+      },
+      {
+        "name": "impaired",
+        "logic": "(r.imp.rel+r.imp.func+r.imp.exec)>=14||r.by.conflict>=13||r.ladder>=3"
+      },
+      {
+        "name": "moralOnly",
+        "logic": "r.mi>=8&&r.total<50&&!r.impaired"
+      },
+      {
+        "name": "icd",
+        "logic": "r.long&&r.icdN>=1&&r.by.relapse>=12&&r.impaired"
+      },
+      {
+        "name": "dys",
+        "logic": "r.by.relapse+r.by.withdrawal+r.by.mood"
+      }
+    ],
+    "cases": {
+      "path": [
+        {
+          "when": "r.moralOnly",
+          "value": "moral"
+        },
+        {
+          "when": "r.total>=50&&r.mi>=8",
+          "value": "mixed"
+        },
+        {
+          "when": "r.total>=50",
+          "value": "dys"
+        },
+        {
+          "else": "none"
+        }
+      ],
+      "stage": [
+        {
+          "when": "r.total>=76||r.icd",
+          "value": 3
+        },
+        {
+          "when": "r.total>=50||r.impTotal>=18||r.by.relapse>=13",
+          "value": 2
+        },
+        {
+          "else": 1
+        }
+      ]
+    },
+    "aggregation": "Computed in code (not data): dimension sums (by, total), impact sums (imp, impTotal), icdN = count of ICD items answered 2, mi = sum of moral items, esc = esc0+esc1+esc2, ladder = max level among selected sx signs, harm = has(sx,'e3'), minors = has(cat,'minors'), harmOther = has(flag,'harmother'), hIdx = {h0..h4}->0..4, session = binge+tabs+edge+{l0:0,l1:0,l2:1,l3:2}[longest], top = first dimension with the max score in seed order (stable sort; ties keep seed order)."
+  },
+  "pathway": {
+    "referralRules": [
+      "R01",
+      "R02",
+      "R03",
+      "R05"
+    ],
+    "urgentRules": [
+      "R01",
+      "R02"
+    ],
+    "provisional": true,
+    "owner": "consultant (docs/clinical/consultant-approval-register.md §2)",
+    "scope": "subjectId — once active it applies across all attempts and plans of the subject",
+    "exit": null
+  },
+  "planAssembly": {
+    "note": "Transcription of prototype v3 renderProfile(). Raw matchedRules are always kept for reviewers; the participant-facing plan is built from them only when pathwayState is SELF_GUIDED.",
+    "phases": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rules": [
+      "phase 0 is shown only if a phase-0 rule fired",
+      "for phase>0 and stage>1: prepend basePlan[phase] items",
+      "for stage==1 and phase==1: prepend stage1Note",
+      "then append every fired rule whose phase equals this phase, in rules[] order"
+    ],
+    "stage1Note": "حافظ على النمط الحالي وأعد التقييم إذا لاحظت زيادة أو صعوبة في التوقف.",
+    "openForConsultant": [
+      "basePlan is added for any stage>1 including path=moral",
+      "R15 and R19 can fire together",
+      "priority of moralOnly vs stage-2 self-guided path"
+    ]
+  }
+}

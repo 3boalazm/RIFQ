@@ -1,0 +1,13 @@
+# Ruleset for contracts/openapi/*.yaml (CI: pnpm dlx @stoplight/spectral-cli lint contracts/openapi/*.yaml)
+# Kept at the repository root so the CI command discovers it without workflow changes.
+extends: ["spectral:oas"]
+rules:
+  # Arabic-first descriptive text and RFC 9457 errors are deliberate design choices.
+  info-contact: off
+  info-description: off
+  operation-description: off
+  operation-tag-defined: error
+  oas3-api-servers: off
+  license-url: off
+  # v0 is a first slice; several documented permissions/limits live in docs/data-model.md.
+  oas2-api-host: off

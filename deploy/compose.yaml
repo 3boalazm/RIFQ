@@ -1,0 +1,138 @@
+# masaha — Compose project (draft, Phase 3/D21). No secrets in this file.
+# Target layout on the Code & Canvas shared server (not yet verified, needs owner approval per action):
+#   /opt/codeandcanvas/apps/masaha     -> this file + .env (chmod 600, owned by deploy user)
+#   /opt/codeandcanvas/data/masaha     -> MASAHA_DATA_DIR
+#   /opt/codeandcanvas/backups/masaha  -> MASAHA_BACKUP_DIR
+# Rules enforced here:
+#   - no service publishes a host port; HTTPS ingress is only via the shared Nginx Proxy Manager
+#   - NPM joins the project-specific edge network (masaha-edge) only
+#   - db lives on masaha-internal only (internal: true, no egress, no proxy)
+#   - images are pinned by MASAHA_VERSION (immutable tag = git SHA or release tag), never :latest
+
+name: masaha
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    <<: *common
+    image: ${MASAHA_DB_IMAGE:-postgres:16-alpine}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes:
+      - ${MASAHA_DATA_DIR:?set in .env}/postgres:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # One-shot: applies Prisma migrations for the exact image version being deployed.
+  # Run explicitly by scripts/ops/deploy.sh after a backup; never on container start.
+  migrate:
+    image: ${MASAHA_REGISTRY:?set in .env}/masaha-api:${MASAHA_VERSION:?set in .env}
+    # The CLI ships inside the image (apps/api/Dockerfile); `npx` would try to reach the registry.
+    # Must stay identical to MIGRATE_CMD in scripts/ops/test_migration_image.sh (checked by that script).
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    environment:
+      # migrator role owns DDL; runtime role (api) has DML only (GPT review #6)
+      DATABASE_URL_FILE: /run/secrets/migrator_database_url
+    secrets: [migrator_database_url]
+    networks: [internal]
+    depends_on:
+      db: { condition: service_healthy }
+    profiles: ["migrate"]
+    restart: "no"
+
+  api:
+    <<: *common
+    image: ${MASAHA_REGISTRY}/masaha-api:${MASAHA_VERSION}
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      APP_VERSION: ${MASAHA_VERSION}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set in .env}
+      DATABASE_URL_FILE: /run/secrets/database_url
+      SESSION_SECRET_FILE: /run/secrets/session_secret
+      FIELD_ENCRYPTION_KEY_FILE: /run/secrets/field_encryption_key
+      # D37: HMAC key for participant verification codes (required in production).
+      EMAIL_CODE_KEY_FILE: /run/secrets/email_code_key
+      # D37/D38: none (default; registration answers 503 and stores nothing) until SMTP on the
+      # Code & Canvas domain is configured with the owner's approval. `log` is refused in production.
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-none}
+      # D38/D39 SMTP relay (non-secrets; empty unless MAIL_TRANSPORT=smtp). The password is the
+      # smtp_password secret added by compose.smtp.yaml; the API refuses to start with smtp and
+      # any of these missing.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      REVIEW_BUILD: ${REVIEW_BUILD:-true}
+      # ARENA-012b: absolute and idle session limits (the API refuses invalid values at start).
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-12}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-30}
+    secrets: [database_url, session_secret, field_encryption_key, email_code_key]
+    networks: [edge, internal]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  web:
+    <<: *common
+    # masaha-web (API mode) or masaha-web-review (mock review build, D22): chosen per environment.
+    image: ${MASAHA_REGISTRY}/${MASAHA_WEB_IMAGE:-masaha-web}:${MASAHA_VERSION}
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_VERSION: ${MASAHA_VERSION}
+      # Only the API-mode image uses this origin; the mock review image ignores it.
+      API_INTERNAL_URL: http://api:3001
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+    networks: [edge, internal]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  # Created once on the server (owner-approved step): docker network create masaha-edge
+  # NPM is attached to it once: docker network connect masaha-edge <npm-container>
+  edge:
+    name: ${MASAHA_EDGE_NETWORK:-masaha-edge}
+    external: true
+  internal:
+    name: masaha-internal
+    internal: true
+
+secrets:
+  postgres_password:
+    file: ${MASAHA_SECRETS_DIR:?set in .env}/postgres_password
+  database_url:
+    file: ${MASAHA_SECRETS_DIR}/database_url
+  migrator_database_url:
+    file: ${MASAHA_SECRETS_DIR}/migrator_database_url
+  session_secret:
+    file: ${MASAHA_SECRETS_DIR}/session_secret
+  field_encryption_key:
+    file: ${MASAHA_SECRETS_DIR}/field_encryption_key
+  email_code_key:
+    file: ${MASAHA_SECRETS_DIR}/email_code_key

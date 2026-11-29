@@ -1,0 +1,449 @@
+{
+  "source": "artifacts/prototype-v3/index.html",
+  "assessmentVersion": "assessment-v0",
+  "generatedBy": "tests/golden/gen-from-prototype.mjs (jsdom run of prototype v3 score(); self-instrumenting)",
+  "note": "Reference outputs from the prototype. Clinical content experimental. The engine must reproduce these exactly for assessment-v0.",
+  "cases": [
+    {
+      "index": 0,
+      "label": "عازب، 24 سنة، مواقع مجانية وتطبيقات تواصل، يشاهد هروباً من الضغط",
+      "input": {
+        "n": "عازب، 24 سنة، مواقع مجانية وتطبيقات تواصل، يشاهد هروباً من الضغط",
+        "a": {
+          "salience": 3,
+          "mood": 5,
+          "conflict": 2,
+          "tolerance": 3,
+          "relapse": 4,
+          "withdrawal": 3
+        },
+        "b": {
+          "psych": 2,
+          "rel": 1,
+          "func": 2,
+          "exec": 2
+        },
+        "c": 1,
+        "m": 1,
+        "sel": {
+          "sex": "m",
+          "age": "a1",
+          "mar": "single",
+          "pk": "na",
+          "spend": "free",
+          "longest": "l2",
+          "binge": "1",
+          "tabs": "2",
+          "edge": "1",
+          "esc0": "1",
+          "esc1": "1",
+          "esc2": "0",
+          "dur": "6to24",
+          "hrs": "h2",
+          "att": "a1",
+          "ready": "4",
+          "sup": "s0",
+          "goal": "abs"
+        },
+        "multi": {
+          "ch": [
+            "tube",
+            "social"
+          ],
+          "tod": [
+            "night"
+          ],
+          "cat": [
+            "main",
+            "drawn"
+          ],
+          "sx": [
+            "a1",
+            "b1",
+            "b3"
+          ],
+          "trg": [
+            "stress",
+            "lonely",
+            "bored"
+          ],
+          "flag": []
+        }
+      },
+      "expected": {
+        "total": 60,
+        "impTotal": 21,
+        "by": {
+          "salience": 9,
+          "mood": 15,
+          "conflict": 6,
+          "tolerance": 9,
+          "relapse": 12,
+          "withdrawal": 9
+        },
+        "imp": {
+          "psych": 6,
+          "rel": 3,
+          "func": 6,
+          "exec": 6
+        },
+        "icdN": 0,
+        "mi": 3,
+        "esc": 2,
+        "ladder": 2,
+        "session": 5,
+        "paid": false,
+        "impaired": true,
+        "moralOnly": false,
+        "icd": false,
+        "dys": 36,
+        "path": "dys",
+        "stage": 2,
+        "top": "mood",
+        "harm": false,
+        "minors": false,
+        "harmOther": false,
+        "rules": [
+          "R08",
+          "R11",
+          "R13",
+          "R14",
+          "R15",
+          "R18"
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "label": "متزوج، 36 سنة، اشتراكات وبث مباشر، إنفاق مخفي وأثر على الزواج",
+      "input": {
+        "n": "متزوج، 36 سنة، اشتراكات وبث مباشر، إنفاق مخفي وأثر على الزواج",
+        "a": {
+          "salience": 5,
+          "mood": 4,
+          "conflict": 6,
+          "tolerance": 5,
+          "relapse": 6,
+          "withdrawal": 4
+        },
+        "b": {
+          "psych": 3,
+          "rel": 3,
+          "func": 2,
+          "exec": 3
+        },
+        "c": 2,
+        "m": 2,
+        "sel": {
+          "sex": "m",
+          "age": "a3",
+          "mar": "married",
+          "pk": "no",
+          "spend": "hidden",
+          "longest": "l3",
+          "binge": "2",
+          "tabs": "1",
+          "edge": "2",
+          "esc0": "2",
+          "esc1": "2",
+          "esc2": "1",
+          "dur": "gt24",
+          "hrs": "h3",
+          "att": "a2",
+          "ready": "3",
+          "sup": "s0",
+          "goal": "abs"
+        },
+        "multi": {
+          "ch": [
+            "tube",
+            "live",
+            "subs"
+          ],
+          "tod": [
+            "work",
+            "night"
+          ],
+          "cat": [
+            "main",
+            "niche",
+            "violent"
+          ],
+          "sx": [
+            "a1",
+            "b1",
+            "b2",
+            "b3",
+            "c1",
+            "c2",
+            "d2"
+          ],
+          "trg": [
+            "habit",
+            "conflict",
+            "stress"
+          ],
+          "flag": [
+            "dep"
+          ]
+        }
+      },
+      "expected": {
+        "total": 90,
+        "impTotal": 33,
+        "by": {
+          "salience": 15,
+          "mood": 12,
+          "conflict": 18,
+          "tolerance": 15,
+          "relapse": 18,
+          "withdrawal": 12
+        },
+        "imp": {
+          "psych": 9,
+          "rel": 9,
+          "func": 6,
+          "exec": 9
+        },
+        "icdN": 4,
+        "mi": 6,
+        "esc": 5,
+        "ladder": 4,
+        "session": 7,
+        "paid": true,
+        "impaired": true,
+        "moralOnly": false,
+        "icd": true,
+        "dys": 42,
+        "path": "dys",
+        "stage": 3,
+        "top": "conflict",
+        "harm": false,
+        "minors": false,
+        "harmOther": false,
+        "rules": [
+          "R03",
+          "R05",
+          "R08",
+          "R09",
+          "R10",
+          "R12",
+          "R13",
+          "R16",
+          "R17",
+          "R18"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "label": "خاطب، 28 سنة، مشاهدة قليلة وذنب شديد",
+      "input": {
+        "n": "خاطب، 28 سنة، مشاهدة قليلة وذنب شديد",
+        "a": {
+          "salience": 2,
+          "mood": 2,
+          "conflict": 1,
+          "tolerance": 1,
+          "relapse": 3,
+          "withdrawal": 1
+        },
+        "b": {
+          "psych": 3,
+          "rel": 0,
+          "func": 0,
+          "exec": 1
+        },
+        "c": 0,
+        "m": 4,
+        "sel": {
+          "sex": "m",
+          "age": "a2",
+          "mar": "engaged",
+          "pk": "na",
+          "spend": "free",
+          "longest": "l0",
+          "binge": "0",
+          "tabs": "0",
+          "edge": "0",
+          "esc0": "0",
+          "esc1": "0",
+          "esc2": "0",
+          "dur": "lt6",
+          "hrs": "h0",
+          "att": "a1",
+          "ready": "5",
+          "sup": "s1",
+          "goal": "abs"
+        },
+        "multi": {
+          "ch": [
+            "social"
+          ],
+          "tod": [
+            "eve"
+          ],
+          "cat": [
+            "main"
+          ],
+          "sx": [
+            "a1"
+          ],
+          "trg": [
+            "urge",
+            "bored"
+          ],
+          "flag": []
+        }
+      },
+      "expected": {
+        "total": 30,
+        "impTotal": 12,
+        "by": {
+          "salience": 6,
+          "mood": 6,
+          "conflict": 3,
+          "tolerance": 3,
+          "relapse": 9,
+          "withdrawal": 3
+        },
+        "imp": {
+          "psych": 9,
+          "rel": 0,
+          "func": 0,
+          "exec": 3
+        },
+        "icdN": 0,
+        "mi": 12,
+        "esc": 0,
+        "ladder": 1,
+        "session": 0,
+        "paid": false,
+        "impaired": false,
+        "moralOnly": true,
+        "icd": false,
+        "dys": 18,
+        "path": "moral",
+        "stage": 1,
+        "top": "relapse",
+        "harm": false,
+        "minors": false,
+        "harmOther": false,
+        "rules": [
+          "R06",
+          "R11",
+          "R14"
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "label": "متزوجة، 31 سنة، قصص مرسومة وتطبيقات تواصل، تشاهد عند الوحدة",
+      "input": {
+        "n": "متزوجة، 31 سنة، قصص مرسومة وتطبيقات تواصل، تشاهد عند الوحدة",
+        "a": {
+          "salience": 4,
+          "mood": 5,
+          "conflict": 3,
+          "tolerance": 3,
+          "relapse": 4,
+          "withdrawal": 3
+        },
+        "b": {
+          "psych": 3,
+          "rel": 2,
+          "func": 1,
+          "exec": 2
+        },
+        "c": 1,
+        "m": 2,
+        "sel": {
+          "sex": "f",
+          "age": "a2",
+          "mar": "married",
+          "pk": "no",
+          "spend": "free",
+          "longest": "l2",
+          "binge": "2",
+          "tabs": "0",
+          "edge": "0",
+          "esc0": "1",
+          "esc1": "0",
+          "esc2": "0",
+          "dur": "6to24",
+          "hrs": "h2",
+          "att": "a1",
+          "ready": "3",
+          "sup": "s0",
+          "goal": "abs"
+        },
+        "multi": {
+          "ch": [
+            "games",
+            "social"
+          ],
+          "tod": [
+            "night"
+          ],
+          "cat": [
+            "drawn"
+          ],
+          "sx": [
+            "a1",
+            "b1",
+            "b3",
+            "c2"
+          ],
+          "trg": [
+            "lonely",
+            "low"
+          ],
+          "flag": []
+        }
+      },
+      "expected": {
+        "total": 66,
+        "impTotal": 24,
+        "by": {
+          "salience": 12,
+          "mood": 15,
+          "conflict": 9,
+          "tolerance": 9,
+          "relapse": 12,
+          "withdrawal": 9
+        },
+        "imp": {
+          "psych": 9,
+          "rel": 6,
+          "func": 3,
+          "exec": 6
+        },
+        "icdN": 0,
+        "mi": 6,
+        "esc": 1,
+        "ladder": 3,
+        "session": 3,
+        "paid": false,
+        "impaired": true,
+        "moralOnly": false,
+        "icd": false,
+        "dys": 36,
+        "path": "dys",
+        "stage": 2,
+        "top": "mood",
+        "harm": false,
+        "minors": false,
+        "harmOther": false,
+        "rules": [
+          "R08",
+          "R10",
+          "R13",
+          "R14",
+          "R15",
+          "R18",
+          "R21"
+        ]
+      }
+    }
+  ]
+}

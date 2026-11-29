@@ -1,0 +1,37 @@
+{
+  "name": "masaha",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "e2e": "pnpm --filter web test:e2e",
+    "contracts:generate": "pnpm --filter @masaha/contracts generate",
+    "contracts:check": "pnpm --filter @masaha/contracts check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "22.20.5",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "9.1.0",
+    "prettier": "3.4.2",
+    "turbo": "2.3.4",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.73.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/react": "19.0.7",
+      "@types/react-dom": "19.0.3"
+    }
+  }
+}

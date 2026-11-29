@@ -1,0 +1,5 @@
+# Migrations an app-only rollback must never cross (scripts/ops/rollback.sh): once applied AND acted
+# on by the new API, an older API cannot work with the data. One migration name per line.
+# 0014: the API encrypts identity data and staff free text before it listens (ARENA-012b); an older
+# API would search the encrypted email column for a plain address.
+0014_field_encryption

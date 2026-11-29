@@ -1,0 +1,76 @@
+import tokens from "@masaha/ui-tokens/tokens.json";
+
+import { createContext, useContext } from "react";
+
+export type ThemeMode = keyof typeof tokens.color;
+export const SOURCE_PALETTE = tokens.color.light;
+export function paletteFor(mode: ThemeMode) {
+  const palette =
+    mode === "oled" ? { ...tokens.color.dark, ...tokens.color.oled } : tokens.color[mode];
+  return {
+    bg: palette["bg"],
+    surface: palette["surface"],
+    surface2: palette["surface-2"],
+    line: palette["line"],
+    ink: palette["ink"],
+    ink2: palette["ink-2"],
+    ink3: palette["ink-3"],
+    primary: palette["primary"],
+    onPrimary: palette["on-primary"],
+    primarySoft: palette["primary-soft"],
+    warning: palette["warning"],
+    danger: palette["danger"],
+    success: palette["success"],
+  } as const;
+}
+export const colors = paletteFor("light");
+export const ThemeContext = createContext({
+  mode: "light" as ThemeMode,
+  setMode: (_mode: ThemeMode): void => undefined,
+});
+export function useColors() {
+  return paletteFor(useContext(ThemeContext).mode);
+}
+
+export const spacing = {
+  1: parseFloat(tokens.space[1]),
+  2: parseFloat(tokens.space[2]),
+  3: parseFloat(tokens.space[3]),
+  4: parseFloat(tokens.space[4]),
+  6: parseFloat(tokens.space[6]),
+  8: parseFloat(tokens.space[8]),
+};
+
+export const radius = {
+  md: parseFloat(tokens.radius.md),
+  lg: parseFloat(tokens.radius.lg),
+  pill: parseFloat(tokens.radius.pill),
+};
+
+function textStyle(key: keyof typeof tokens.type) {
+  const spec = tokens.type[key];
+  const fontSize = 16 * parseFloat(spec.size);
+  return {
+    fontSize,
+    lineHeight: Math.round(fontSize * spec.lineHeight),
+    fontFamily:
+      spec.family === "display"
+        ? spec.weight === 700
+          ? "ReadexPro_700Bold"
+          : "ReadexPro_600SemiBold"
+        : spec.weight === 500
+          ? "IBMPlexSansArabic_500Medium"
+          : "IBMPlexSansArabic_400Regular",
+  };
+}
+
+export const type = {
+  h1: textStyle("h1"),
+  h2: textStyle("h2"),
+  h3: textStyle("h3"),
+  body: textStyle("body"),
+  small: textStyle("small"),
+  caption: textStyle("caption"),
+};
+
+export const TOUCH_TARGET = parseFloat(tokens.layout.buttonHeight);

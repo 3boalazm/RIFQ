@@ -1,0 +1,16 @@
+# D38: SMTP on the Code & Canvas domain. Layer it on compose.yaml ONLY once the owner has approved
+# the relay, the mailbox and the DNS records (SPF/DKIM/DMARC):
+#   docker compose --env-file .env -f compose.yaml -f compose.smtp.yaml up -d api
+# (scripts/ops takes a single MASAHA_COMPOSE_FILE today; wiring the overlay into deploy.sh is part
+# of that approved change.)
+# and set MAIL_TRANSPORT=smtp plus SMTP_HOST/SMTP_PORT/SMTP_SECURE/SMTP_USER/MAIL_FROM in .env.
+# The password lives in ${MASAHA_SECRETS_DIR}/smtp_password (0400, never in .env or git).
+services:
+  api:
+    environment:
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+    secrets: [database_url, session_secret, field_encryption_key, email_code_key, smtp_password]
+
+secrets:
+  smtp_password:
+    file: ${MASAHA_SECRETS_DIR:?set in .env}/smtp_password
