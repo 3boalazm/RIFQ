@@ -121,6 +121,45 @@ describe("the populated demo — participant", () => {
   });
 });
 
+describe("the populated demo — a new account of your own", () => {
+  it("registers, reads the code from the demo route, verifies, signs out and back in", async () => {
+    start({ demo: true, participant: true });
+    expect((await send("POST", "/auth/participant/guest")).status).toBe(201);
+    const email = "new.person@example.invalid";
+    const password = "a demo password only";
+    expect((await send("POST", "/auth/participant/register", { email, password })).status).toBe(
+      202,
+    );
+    const demoCode = await send("GET", "/mock/demo-code");
+    expect(demoCode.status).toBe(200);
+    expect(demoCode.body.existing).toBe(false);
+    expect(demoCode.body.code).toMatch(/^\d{6}$/);
+    const verified = await send("POST", "/auth/participant/verify", { code: demoCode.body.code });
+    expect(verified.status).toBe(200);
+    expect(verified.body.emailVerified).toBe(true);
+    // A new user accepts the privacy notice like anyone else, then starts empty.
+    expect((await send("GET", "/tracking/streak")).status).toBe(409);
+    const current = await send("GET", "/consents/current");
+    for (const consent of current.body as { consentKey: string; textVersion: string }[]) {
+      expect((await send("POST", "/consents", { ...consent, accepted: true })).status).toBe(201);
+    }
+    const streak = await send("GET", "/tracking/streak");
+    expect(streak.body.timeZone).toBeNull();
+
+    expect((await send("POST", "/auth/logout")).status).toBe(204);
+    expect((await send("POST", "/auth/login", { email, password: "wrong one" })).status).toBe(401);
+    const again = await send("POST", "/auth/login", { email, password });
+    expect(again.status).toBe(200);
+    expect(again.body.accountId).toBe(verified.body.accountId);
+  });
+
+  it("serves no code route outside the demo", async () => {
+    start({ participant: true });
+    await send("POST", "/auth/participant/guest");
+    await expect(send("GET", "/mock/demo-code")).rejects.toThrow();
+  });
+});
+
 describe("the populated demo — staff", () => {
   it("gives the reviewer an attempt per case and comments on real targets", async () => {
     start({ demo: true });

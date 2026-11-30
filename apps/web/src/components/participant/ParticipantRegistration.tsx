@@ -7,6 +7,7 @@ import { Card, Field } from "@/components/ui/Fields";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/copy";
 import { readCsrfCookie } from "@/lib/api";
+import { MOCK_DEMO_ENABLED } from "@/lib/mock-demo-flag";
 
 interface PendingRegistration {
   emailMasked: string;
@@ -30,6 +31,22 @@ export function ParticipantRegistration() {
   const [resendLockUntil, setResendLockUntil] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Demo only (D57): no email is sent, so the code screen shows the pending code itself.
+  const [demoCode, setDemoCode] = useState<{ code: string | null; existing: boolean } | null>(null);
+  useEffect(() => {
+    if (!MOCK_DEMO_ENABLED || stage !== "verify" || !pending) return;
+    let live = true;
+    void fetch("/api/mock/demo-code", { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { code: string | null; existing: boolean } | null) => {
+        if (live) setDemoCode(data);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [stage, pending]);
 
   useEffect(() => {
     focusRef.current?.focus();
@@ -202,6 +219,11 @@ export function ParticipantRegistration() {
       ) : null}
       {stage === "register" ? (
         <form className="mt-6 flex flex-col gap-4" onSubmit={submitRegistration} noValidate>
+          {MOCK_DEMO_ENABLED ? (
+            <p className="rounded-md bg-surface2 p-3 text-small text-warning" role="note">
+              {t("participant.registration.demoNotice")}
+            </p>
+          ) : null}
           <Field
             id="participant-email"
             type="email"
@@ -237,6 +259,17 @@ export function ParticipantRegistration() {
           <p className="text-small text-ink2">
             {t("participant.registration.sentTo")} <bdi dir="ltr">{pending?.emailMasked}</bdi>
           </p>
+          {MOCK_DEMO_ENABLED && demoCode ? (
+            <p
+              className="rounded-md bg-surface2 p-3 text-small text-warning"
+              role="status"
+              data-testid="demo-code"
+            >
+              {demoCode.code
+                ? t("participant.registration.demoCode", { code: demoCode.code })
+                : t("participant.registration.demoExisting")}
+            </p>
+          ) : null}
           <Field
             id="participant-code"
             type="text"
