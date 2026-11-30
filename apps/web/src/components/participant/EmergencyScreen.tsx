@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SceneImage } from "@/components/participant/SceneImage";
 import { useCallback, useEffect, useState } from "react";
 import type { Me, components } from "@masaha/contracts";
 import { BreathingTimer } from "@/app/participant/emergency/BreathingTimer";
@@ -146,6 +147,7 @@ export function EmergencyScreen({ me }: { me: Me }) {
   return (
     <ParticipantShell me={me}>
       <Card>
+        <SceneImage src="/images/emergency-orb.webp" className="mx-auto mb-2 h-44 max-w-[176px]" orb />
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-h2 font-bold text-ink">{t("emergency.title")}</h1>
           <ExperimentalBadge label={t("common.experimental")} />

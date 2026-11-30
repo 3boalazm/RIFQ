@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SceneImage } from "@/components/participant/SceneImage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Insights, Problem } from "@masaha/contracts";
 import { ApiError, api } from "@/lib/api";
@@ -83,6 +84,7 @@ export function InsightsCard({ refresh }: { refresh?: unknown } = {}) {
 
   return (
     <Card data-testid="insights-card">
+      <SceneImage src="/images/insights-blur.webp" className="mb-4 h-20" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-h3 font-bold text-ink">{t("insights.title")}</h2>
         <ExperimentalBadge label={t("common.experimental")} />

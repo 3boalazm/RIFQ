@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SceneImage } from "@/components/participant/SceneImage";
 import { useEffect, useState } from "react";
 import type { Me, components } from "@masaha/contracts";
 import { Card, ExperimentalBadge } from "@/components/ui/Fields";
@@ -33,6 +34,7 @@ export function DailyArticleCard({ me }: { me: Me }) {
 
   return (
     <Card className="flex flex-col gap-3" data-testid="daily-article-card">
+      <SceneImage src="/images/library-peak.webp" className="h-36" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-h3 font-bold text-ink">{t("library.daily.title")}</h2>
         <ExperimentalBadge label={t("common.experimental")} />
