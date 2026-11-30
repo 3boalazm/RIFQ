@@ -151,12 +151,15 @@ importers:
       '@babel/runtime':
         specifier: 7.29.14
         version: 7.29.14
+      '@expo-google-fonts/doto':
+        specifier: 0.4.1
+        version: 0.4.1
       '@expo-google-fonts/ibm-plex-sans-arabic':
         specifier: 0.4.1
         version: 0.4.1
-      '@expo-google-fonts/readex-pro':
-        specifier: 0.4.1
-        version: 0.4.1
+      '@expo-google-fonts/noto-naskh-arabic':
+        specifier: 0.4.5
+        version: 0.4.5
       '@expo/metro-runtime':
         specifier: 4.0.1
         version: 4.0.1(react-native@0.76.9(@babel/core@7.29.13)(@babel/preset-env@7.29.14(@babel/core@7.29.13))(@types/react@19.0.7)(react@18.3.1))
@@ -1537,11 +1540,14 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
+  '@expo-google-fonts/doto@0.4.1':
+    resolution: {integrity: sha512-YARDTkBxQVryGh5sulBfEXcvmJRPXdvcT4z4YiEPuIjvZpC+GGhu5tH37fNYMctPqqptiCEsDGQ5iVr0xS3XVQ==}
+
   '@expo-google-fonts/ibm-plex-sans-arabic@0.4.1':
     resolution: {integrity: sha512-Bsawky85jUzDNDuhAmXDdj3UI/yrBDMYIuMAAuhX454MfS6Kqm9Lu5uGFYI7VIr1eqGDNG7FfbeTm9itz/36sQ==}
 
-  '@expo-google-fonts/readex-pro@0.4.1':
-    resolution: {integrity: sha512-BADsKySd3E/KIHvm5rHNvaRGTM2WmJ6EgnLAaj3ksgV+wyBbRaOSvqik2gYh00vb74AUSZGmvei/YeAv3Korsw==}
+  '@expo-google-fonts/noto-naskh-arabic@0.4.5':
+    resolution: {integrity: sha512-KN73tROdoKQubTZ/ZsERCdAlZ1cBLRbRIe196tISAcPLgIqMvIgFCUs1xsrS/pe3fIYxT9l+c95sQF8wv48ijA==}
 
   '@expo/bunyan@4.0.1':
     resolution: {integrity: sha512-+Lla7nYSiHZirgK+U/uYzsLv/X+HaJienbD5AKX1UQZHYfWaP+9uuQluRB4GrEVWF0GZ7vEVp/jzaOT9k/SQlg==}
@@ -8881,9 +8887,11 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
+  '@expo-google-fonts/doto@0.4.1': {}
+
   '@expo-google-fonts/ibm-plex-sans-arabic@0.4.1': {}
 
-  '@expo-google-fonts/readex-pro@0.4.1': {}
+  '@expo-google-fonts/noto-naskh-arabic@0.4.5': {}
 
   '@expo/bunyan@4.0.1':
     dependencies:

@@ -1,5 +1,5 @@
 import tokens from "@masaha/ui-tokens/tokens.json";
-import { SOURCE_PALETTE, colors, paletteFor, radius, type, TOUCH_TARGET } from "../theme";
+import { SOURCE_PALETTE, colors, paletteFor, radius, type, TOUCH_TARGET, NUMERAL_FONT } from "../theme";
 
 /**
  * The mobile palette is mirrored from the generated tokens because React Native cannot read CSS
@@ -39,6 +39,7 @@ it("converts the shared radius, type and touch metrics to native units", () => {
 });
 
 it("uses the bundled Arabic families for headings and body", () => {
-  expect(type.h1.fontFamily).toBe("ReadexPro_700Bold");
+  expect(type.h1.fontFamily).toBe("NotoNaskhArabic_700Bold");
+  expect(NUMERAL_FONT).toBe("Doto_900Black");
   expect(type.body.fontFamily).toBe("IBMPlexSansArabic_400Regular");
 });
