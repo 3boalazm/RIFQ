@@ -1,7 +1,7 @@
 import type { HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 
 const FIELD =
-  "min-h-[48px] w-full rounded-md border border-line bg-surface2 px-4 text-body text-ink placeholder:text-ink3";
+  "min-h-[52px] w-full rounded-lg border border-transparent bg-surface2 px-5 text-body text-ink placeholder:text-ink3 focus:border-primary";
 
 export function Field({
   label,
@@ -51,7 +51,7 @@ export function Card({
   return (
     <section
       {...props}
-      className={`rounded-lg border border-line bg-surface p-6 shadow-1 ${className}`}
+      className={`rounded-xl border border-line bg-surface p-6 shadow-1 [[data-theme=light]_&]:border-transparent ${className}`}
     >
       {children}
     </section>

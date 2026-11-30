@@ -18,18 +18,21 @@ const outDir = path.join(pkgRoot, "dist");
 const fontOut = path.join(outDir, "fonts");
 const require = createRequire(path.join(pkgRoot, "package.json"));
 
-/** Approved faces (design-guidelines §3): display = Readex Pro, UI = IBM Plex Sans Arabic. */
+/**
+ * Approved faces (D58): display = Noto Naskh Arabic, UI = IBM Plex Sans Arabic, and Doto for large
+ * Latin numerals only (it has no Arabic subset, so only its Latin file ships).
+ */
 const FACES = [
-  ["@fontsource/readex-pro", "Readex Pro", [500, 600, 700]],
-  ["@fontsource/ibm-plex-sans-arabic", "IBM Plex Sans Arabic", [400, 500, 600]],
+  ["@fontsource/noto-naskh-arabic", "Noto Naskh Arabic", [500, 600, 700], ["arabic", "latin"]],
+  ["@fontsource/ibm-plex-sans-arabic", "IBM Plex Sans Arabic", [400, 500, 600], ["arabic", "latin"]],
+  ["@fontsource/doto", "Doto", [900], ["latin"]],
 ];
-const SUBSETS = ["arabic", "latin"];
 
 mkdirSync(fontOut, { recursive: true });
 const blocks = [];
 const problems = [];
 
-for (const [pkg, family, weights] of FACES) {
+for (const [pkg, family, weights, SUBSETS] of FACES) {
   let pkgDir;
   try {
     pkgDir = path.dirname(require.resolve(`${pkg}/package.json`));

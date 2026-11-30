@@ -30,8 +30,9 @@ export function AppShell({ me, children }: { me: Me | null; children: React.Reac
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-content flex-col gap-4 px-4 py-4 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-pill border border-line bg-surface px-4 py-2 shadow-1">
-        <Link href="/cases" className="font-display text-h3 font-bold text-ink">
+      <header className="glass flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2 shadow-1 sm:rounded-pill">
+        <Link href="/cases" className="flex items-center gap-2 font-display text-h3 font-bold text-ink">
+          <span aria-hidden="true" className="orb-primary inline-block h-7 w-7 rounded-pill" />
           {t("app.title")}
         </Link>
         <nav aria-label={t("nav.home")} className="flex flex-wrap items-center gap-1">

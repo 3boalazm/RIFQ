@@ -15,6 +15,8 @@ export const COLOR_ROLES = [
   "on-primary",
   "primary-soft",
   "accent",
+  "accent-fill",
+  "on-accent",
   "success",
   "warning",
   "danger",
@@ -38,4 +40,4 @@ export type TypeScale = (typeof TYPE_SCALE)[number];
 export const THEME_STORAGE_KEY = "masaha.theme";
 
 /** Design system version implemented by this package. */
-export const DESIGN_VERSION = "Quiet Clarity 1.0";
+export const DESIGN_VERSION = "RIFQ 2.0";

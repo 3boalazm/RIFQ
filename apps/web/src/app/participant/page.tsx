@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { AssessmentAttemptDetail, Me, Problem } from "@masaha/contracts";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { DailyArticleCard } from "@/components/participant/DailyArticleCard";
+import { Hero } from "@/components/participant/Hero";
 import { ReminderBanner } from "@/components/participant/ReminderBanner";
 import {
   ParticipantGate,
@@ -149,6 +150,7 @@ function StartScreen({ me }: { me: Me }) {
         <Loading label={t("common.loading")} />
       ) : (
         <>
+          <Hero />
           {unfinished ? (
             <Card className="mx-auto w-full max-w-reading" data-testid="participant-resume">
               <h1 className="text-h2 font-semibold">{t("participant.resume.title")}</h1>

@@ -78,7 +78,9 @@ test.describe("AT-01 — invited reviewer comments on a recommendation", () => {
         .filter((face) => face.status === "loaded")
         .map((face) => face.family.replace(/["']/g, ""));
     });
-    expect(loadedFamilies).toEqual(expect.arrayContaining(["Readex Pro", "IBM Plex Sans Arabic"]));
+    expect(loadedFamilies).toEqual(
+      expect.arrayContaining(["Noto Naskh Arabic", "IBM Plex Sans Arabic"]),
+    );
     const fontRequests = await page.evaluate(() =>
       performance
         .getEntriesByType("resource")

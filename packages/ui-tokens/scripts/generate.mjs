@@ -20,12 +20,18 @@ function theme(name) {
   return base;
 }
 
+/** Glass, glow and orb effects (D58): rgba values, kept out of `color` so the mobile mirror stays hex. */
+function effects(name) {
+  const fx = tokens.effect ?? {};
+  return name === "oled" ? { ...fx.dark, ...fx.oled } : { ...fx[name] };
+}
+
 function varName(group, key) {
   return `--${group}-${key}`;
 }
 
 const lines = [
-  "/* AUTO-GENERATED from docs/design/tokens.json — Quiet Clarity 1.0. Do not edit by hand. */",
+  "/* AUTO-GENERATED from docs/design/tokens.json — RIFQ 2.0 (D58). Do not edit by hand. */",
 ];
 
 // Typography is theme independent.
@@ -64,12 +70,17 @@ const shadowVars = [
 lines.push(":root {");
 lines.push(`  --font-display: "${tokens.font.display.family}", system-ui, sans-serif;`);
 lines.push(`  --font-ui: "${tokens.font.ui.family}", system-ui, sans-serif;`);
+if (tokens.font.dots) lines.push(`  --font-dots: "${tokens.font.dots.family}", ui-monospace, monospace;`);
 lines.push("  --font-numeric-variant: tabular-nums;");
 lines.push(...Object.entries(theme("light")).map(([k, v]) => `  ${varName("color", k)}: ${v};`));
+lines.push(...Object.entries(effects("light")).map(([k, v]) => `  ${varName("effect", k)}: ${v};`));
 lines.push(...typeVars, ...spaceVars, ...radiusVars, ...motionVars, ...layoutVars, ...shadowVars);
 lines.push("}");
 for (const name of ["dark", "oled"]) {
-  const block = Object.entries(theme(name)).map(([k, v]) => `  ${varName("color", k)}: ${v};`);
+  const block = [
+    ...Object.entries(theme(name)).map(([k, v]) => `  ${varName("color", k)}: ${v};`),
+    ...Object.entries(effects(name)).map(([k, v]) => `  ${varName("effect", k)}: ${v};`),
+  ];
   lines.push(
     "",
     `/* ${name} theme (explicit attribute; OLED overrides only the surfaces) */`,
@@ -118,7 +129,7 @@ export type TypeScale = (typeof TYPE_SCALE)[number];
 export const THEME_STORAGE_KEY = "masaha.theme";
 
 /** Design system version implemented by this package. */
-export const DESIGN_VERSION = "Quiet Clarity 1.0";
+export const DESIGN_VERSION = "RIFQ 2.0";
 `;
 
 // Tracked outputs live under src/ so `--check` compares against a committed file

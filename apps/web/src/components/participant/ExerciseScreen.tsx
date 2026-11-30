@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { SceneImage } from "@/components/participant/SceneImage";
 import type { Me, components } from "@masaha/contracts";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { Button } from "@/components/ui/Button";
@@ -108,6 +109,7 @@ export function ExerciseScreen({ me }: { me: Me }) {
   return (
     <ParticipantShell me={me}>
       <Card>
+        <SceneImage src="/images/breathing-still.webp" className="mb-4 h-48" />
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-h2 font-bold text-ink">{t("exercises.title")}</h1>
           <ExperimentalBadge label={t("common.experimental")} />

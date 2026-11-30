@@ -196,11 +196,15 @@ function StreakView({ streak }: { streak: StreakSummary }) {
   return (
     <Card>
       <h2 className="font-display text-h3 font-bold text-ink">{t("tracking.streak.title")}</h2>
+      {/* D58 (Aero reference): the three counts keep equal standing — no flame, no trophy — and are
+          set in the dotted numeral face (Latin digits only, design-guidelines §3). */}
       <dl className="mt-4 grid grid-cols-3 gap-4" data-testid="streak">
         {items.map(([label, value]) => (
           <div key={label} className="text-center">
             <dt className="text-small text-ink2">{label}</dt>
-            <dd className="numeric font-display text-h1 font-bold text-primary">{n(value)}</dd>
+            <dd className="numeric font-dots text-display font-black leading-none text-primary">
+              {n(value)}
+            </dd>
           </div>
         ))}
       </dl>
