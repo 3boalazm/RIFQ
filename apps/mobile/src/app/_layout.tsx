@@ -12,8 +12,10 @@ I18nManager.forceRTL(true);
 // Metro needs static requires for packaged font assets (not JS modules).
 /* eslint-disable @typescript-eslint/no-require-imports */
 const fonts = {
-  ReadexPro_600SemiBold: require("@expo-google-fonts/readex-pro/600SemiBold/ReadexPro_600SemiBold.ttf"),
-  ReadexPro_700Bold: require("@expo-google-fonts/readex-pro/700Bold/ReadexPro_700Bold.ttf"),
+  // D58: display = Noto Naskh Arabic, large Latin numerals = Doto (same faces as the web).
+  NotoNaskhArabic_600SemiBold: require("@expo-google-fonts/noto-naskh-arabic/600SemiBold/NotoNaskhArabic_600SemiBold.ttf"),
+  NotoNaskhArabic_700Bold: require("@expo-google-fonts/noto-naskh-arabic/700Bold/NotoNaskhArabic_700Bold.ttf"),
+  Doto_900Black: require("@expo-google-fonts/doto/900Black/Doto_900Black.ttf"),
   IBMPlexSansArabic_400Regular: require("@expo-google-fonts/ibm-plex-sans-arabic/400Regular/IBMPlexSansArabic_400Regular.ttf"),
   IBMPlexSansArabic_500Medium: require("@expo-google-fonts/ibm-plex-sans-arabic/500Medium/IBMPlexSansArabic_500Medium.ttf"),
   IBMPlexSansArabic_600SemiBold: require("@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold/IBMPlexSansArabic_600SemiBold.ttf"),

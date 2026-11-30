@@ -56,8 +56,8 @@ function textStyle(key: keyof typeof tokens.type) {
     fontFamily:
       spec.family === "display"
         ? spec.weight === 700
-          ? "ReadexPro_700Bold"
-          : "ReadexPro_600SemiBold"
+          ? "NotoNaskhArabic_700Bold"
+          : "NotoNaskhArabic_600SemiBold"
         : spec.weight === 500
           ? "IBMPlexSansArabic_500Medium"
           : "IBMPlexSansArabic_400Regular",
@@ -72,5 +72,8 @@ export const type = {
   small: textStyle("small"),
   caption: textStyle("caption"),
 };
+
+/** D58: large Latin numerals (streaks, timers) in the dotted Doto face, as on the web. */
+export const NUMERAL_FONT = "Doto_900Black";
 
 export const TOUCH_TARGET = parseFloat(tokens.layout.buttonHeight);

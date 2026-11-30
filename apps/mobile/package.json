@@ -14,7 +14,8 @@
   "dependencies": {
     "@babel/runtime": "7.29.14",
     "@expo-google-fonts/ibm-plex-sans-arabic": "0.4.1",
-    "@expo-google-fonts/readex-pro": "0.4.1",
+    "@expo-google-fonts/doto": "0.4.1",
+    "@expo-google-fonts/noto-naskh-arabic": "0.4.5",
     "@expo/metro-runtime": "4.0.1",
     "@masaha/contracts": "workspace:*",
     "@masaha/i18n": "workspace:*",
