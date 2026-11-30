@@ -21,14 +21,22 @@ const config: Config = {
         onPrimary: "var(--color-on-primary)",
         primarySoft: "var(--color-primary-soft)",
         accent: "var(--color-accent)",
+        accentFill: "var(--color-accent-fill)",
+        onAccent: "var(--color-on-accent)",
         success: "var(--color-success)",
         warning: "var(--color-warning)",
         danger: "var(--color-danger)",
         focus: "var(--color-focus)",
+        // D58 effects: frosted glass surfaces, their hairline, the warm glow and the orb highlight.
+        glass: "var(--effect-glass)",
+        glassLine: "var(--effect-glass-line)",
+        glow: "var(--effect-glow)",
+        orbHi: "var(--effect-orb-hi)",
       },
       fontFamily: {
         display: "var(--font-display)",
         ui: "var(--font-ui)",
+        dots: "var(--font-dots)",
       },
       borderRadius: {
         sm: "var(--radius-sm)",

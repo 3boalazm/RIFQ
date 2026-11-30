@@ -245,6 +245,8 @@ export const ar: Record<string, string> = {
   "participant.registration.unavailable": "تعذّر إرسال رسالة التأكيد الآن. حاول مجدداً لاحقاً.",
   "participant.registration.invalidForm": "تحقّق من البريد الإلكتروني وكلمة المرور وحاول مجدداً.",
   "participant.registration.noPending": "لا يوجد تسجيل بانتظار التأكيد. ابدأ التسجيل من جديد.",
+  "participant.nav.bar": "التنقل",
+  "participant.hero.title": "خطوات صغيرة، أثر كبير.",
   "participant.registration.demoNotice":
     "نسخة عرض: الحساب يُحفظ في هذا المتصفح فقط ولا يُرسل أي بريد. لا تستخدم كلمة مرور حقيقية.",
   "participant.registration.demoCode": "نسخة عرض: لا يُرسل بريد فعلاً. رمز التأكيد: {code}",
