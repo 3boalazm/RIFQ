@@ -148,7 +148,7 @@ function ResultScreen({ me }: { me: Me }) {
         <div className="flex flex-col gap-4">
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h1 className="text-h1 font-bold">{t("participant.result.title")}</h1>
+              <h1 className="font-display text-h1 font-bold">{t("participant.result.title")}</h1>
               <p className="mt-1 text-small text-ink3">
                 {t("result.pinnedVersion")}: <span dir="ltr">{result.assessmentVersionId}</span>
               </p>
@@ -207,36 +207,53 @@ function ProfileCard({ result }: { result: ParticipantResult }) {
   const named = Object.entries(labels.scores ?? {})
     .map(([key, title]) => ({ key, title, value: scores[key] ?? 0 }))
     .sort((left, right) => left.key.localeCompare(right.key));
+  // Bars are relative to the largest named score: a visual cue only, the number is the value.
+  const maxScore = Math.max(1, ...named.map((row) => row.value));
 
   return (
     <Card data-testid="participant-profile">
-      <h2 className="text-h2 font-semibold">{t("result.stage")}</h2>
-      <p className="mt-1 text-body text-ink2" data-testid="participant-stage">
-        {labels.stage}
-      </p>
+      <div className="-m-2 rounded-lg bg-primary p-5 text-onPrimary">
+        <h2 className="text-small font-medium">{t("result.stage")}</h2>
+        <p className="mt-1 font-display text-h2 font-bold" data-testid="participant-stage">
+          {labels.stage}
+        </p>
+      </div>
 
       {labels.distressSource ? (
         <>
-          <h3 className="mt-5 text-h3 font-semibold">{t("result.distressSource")}</h3>
+          <h3 className="mt-6 font-display text-h3 font-semibold">{t("result.distressSource")}</h3>
           <p className="mt-1 text-body text-ink2" data-testid="participant-distress">
             {labels.distressSource}
           </p>
         </>
       ) : null}
 
-      <h3 className="mt-5 text-h3 font-semibold">{t("result.ladder")}</h3>
-      <p className="mt-1 text-body text-ink2 numeric" data-testid="participant-ladder">
+      <h3 className="mt-6 font-display text-h3 font-semibold">{t("result.ladder")}</h3>
+      <p
+        className="mt-2 font-dots text-display font-black leading-none text-primary numeric"
+        data-testid="participant-ladder"
+      >
         {result.ladder === undefined ? "—" : formatNumber(result.ladder, "ar")}
       </p>
 
       {named.length > 0 ? (
         <>
-          <h3 className="mt-5 text-h3 font-semibold">{t("result.scores")}</h3>
-          <ul className="mt-2 flex flex-col gap-1 text-small" data-testid="participant-scores">
+          <h3 className="mt-6 font-display text-h3 font-semibold">{t("result.scores")}</h3>
+          <ul className="mt-3 flex flex-col gap-3 text-small" data-testid="participant-scores">
             {named.map((row) => (
-              <li key={row.key} className="flex items-center justify-between gap-3">
-                <span className="text-ink2">{row.title}</span>
-                <span className="numeric text-ink">{formatNumber(row.value, "ar")}</span>
+              <li key={row.key} className="flex flex-col gap-1">
+                <span className="flex items-center justify-between gap-3">
+                  <span className="text-ink2">{row.title}</span>
+                  <span className="numeric font-semibold text-ink">
+                    {formatNumber(row.value, "ar")}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-pill bg-surface2">
+                  <span
+                    className="block h-full rounded-pill bg-primary"
+                    style={{ width: `${Math.round((row.value / maxScore) * 100)}%` }}
+                  />
+                </span>
               </li>
             ))}
           </ul>
@@ -252,21 +269,29 @@ function PlanCard({ result }: { result: ParticipantResult }) {
   const plan: PlanPhase[] = result.plan ?? [];
   return (
     <Card data-testid="participant-plan">
-      <h2 className="text-h2 font-semibold">{t("result.plan.title")}</h2>
+      <h2 className="font-display text-h2 font-semibold">{t("result.plan.title")}</h2>
       {plan.length === 0 ? (
         <p className="mt-2 text-body text-ink2">{t("result.plan.empty")}</p>
       ) : (
-        <ol className="mt-3 flex flex-col gap-4">
+        <ol className="mt-4 flex flex-col gap-5">
           {plan.map((phase) => (
             <li key={phase.phase}>
-              <h3 className="text-h3 font-semibold text-ink">{phase.title}</h3>
-              <ul className="mt-2 flex flex-col gap-2">
+              <h3 className="inline-flex rounded-pill bg-primarySoft px-4 py-1 text-small font-semibold text-primary">
+                {phase.title}
+              </h3>
+              {/* Aisha reference: a timeline, one hollow marker per item on a thin rule. */}
+              <ul className="mt-3 flex flex-col border-s-2 border-line ps-5">
                 {phase.items.map((item, index) => (
                   <li
                     key={`${phase.phase}-${index}`}
                     data-testid="plan-item"
-                    className="rounded-md bg-surface2 p-3 text-body text-ink2"
+                    className="relative pb-4 text-body text-ink2 last:pb-0"
                   >
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 h-4 w-4 rounded-pill border-2 border-primary bg-surface"
+                      style={{ insetInlineStart: "-1.85rem" }}
+                    />
                     {item.text} <ExperimentalBadge label={t("common.experimental")} />
                   </li>
                 ))}
@@ -329,7 +354,7 @@ function WhySection({ rules }: { rules: MatchedRule[] }) {
       {rules.map((rule) => (
         <article
           key={rule.ruleId}
-          className="rounded-lg border border-line bg-surface p-5 shadow-1"
+          className="glass rounded-xl p-5 shadow-1"
           data-testid={`participant-rule-${rule.ruleId}`}
         >
           <header className="flex flex-wrap items-start justify-between gap-2">

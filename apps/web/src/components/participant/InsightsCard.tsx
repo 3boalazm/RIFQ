@@ -108,13 +108,17 @@ export function InsightsCard({ refresh }: { refresh?: unknown } = {}) {
           <h3 id="insights-peak" className="text-small font-semibold text-ink">
             {t("insights.peak.title")}
           </h3>
-          <ul className="mt-2 flex flex-wrap gap-2" data-testid="insights-peak-hours">
+          {/* Activity / Bookings references: frosted tiles, the hour in the dotted numeral face. */}
+          <ul
+            className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3"
+            data-testid="insights-peak-hours"
+          >
             {insights.peakHours.map((peak) => (
               <li
                 key={peak.hour}
-                className="inline-flex items-center gap-2 rounded-pill border border-line bg-surface2 px-3 py-1 text-small text-ink"
+                className="glass flex flex-col gap-1 rounded-lg p-3 text-small text-ink"
               >
-                <span className="numeric" dir="ltr">
+                <span className="numeric font-dots text-h2 font-black leading-none" dir="ltr">
                   {wallTime(peak.hour)}
                 </span>
                 <span className="text-ink2">
@@ -127,7 +131,10 @@ export function InsightsCard({ refresh }: { refresh?: unknown } = {}) {
       )}
 
       {insights.topTrigger ? (
-        <p data-testid="insights-trigger" className="mt-4 text-small text-ink">
+        <p
+          data-testid="insights-trigger"
+          className="bubble-warm mt-4 rounded-lg p-3 text-small text-ink"
+        >
           <span className="text-ink2">{t("insights.top.label")} </span>
           <span className="font-semibold">{insights.topTrigger.title}</span>
           <span className="text-ink3">

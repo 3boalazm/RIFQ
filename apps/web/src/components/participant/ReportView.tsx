@@ -22,8 +22,38 @@ export function ReportView({ report }: { report: TherapistReport }) {
     </div>
   );
   const latestScores = report.scoreHistory[report.scoreHistory.length - 1]?.scores ?? {};
+  const tiles: [string, number][] = [
+    [t("report.checkIns"), report.tracking.checkIns],
+    [t("report.lapses"), report.tracking.lapses],
+    [t("report.completedSessions"), report.adherence.completedSessions],
+    [t("report.currentStreak"), report.tracking.currentStreakDays],
+  ];
   return (
     <div className="flex flex-col gap-4" data-testid="report-view">
+      {/* D58 (Oura / Credit references): the window at a glance — the same numbers the lists below
+          carry, never a new score. Hidden from assistive tech, which reads the full lists. */}
+      {report.today ? (
+        <div aria-hidden="true" className="flex flex-col gap-2">
+          <div className="rounded-xl bg-accentFill p-5 text-onAccent">
+            <p className="text-small">{t("report.meanCraving")}</p>
+            <p className="mt-1 font-display text-display font-bold leading-none">
+              {value(report.tracking.meanCraving)}
+              <span className="text-h3"> / 10</span>
+            </p>
+            <p className="mt-2 text-caption">
+              {t("report.window").replace("{days}", n(report.windowDays || 28))}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {tiles.map(([label, v]) => (
+              <div key={label} className="rounded-lg bg-surface2 p-4">
+                <p className="text-caption text-ink2">{label}</p>
+                <p className="mt-2 font-dots text-h1 font-black leading-none text-ink">{n(v)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <Card>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-display text-h3 font-bold text-ink">{t("report.profile")}</h2>

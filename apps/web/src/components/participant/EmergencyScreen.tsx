@@ -147,7 +147,11 @@ export function EmergencyScreen({ me }: { me: Me }) {
   return (
     <ParticipantShell me={me}>
       <Card>
-        <SceneImage src="/images/emergency-orb.webp" className="mx-auto mb-2 h-44 max-w-[176px]" orb />
+        <SceneImage
+          src="/images/emergency-orb.webp"
+          className="mx-auto mb-2 h-44 max-w-[176px]"
+          orb
+        />
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-h2 font-bold text-ink">{t("emergency.title")}</h1>
           <ExperimentalBadge label={t("common.experimental")} />
@@ -202,7 +206,14 @@ export function EmergencyScreen({ me }: { me: Me }) {
           (tool.kind !== "reminder" && tool.steps.every((step) => step.text === null));
         return (
           <Card key={tool.key}>
-            <h2 className="font-display text-h3 font-bold text-ink">{tool.title}</h2>
+            {/* Wadood reference: each tool is a lit round button beside its name. */}
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className={`${tool.kind === "breathing" ? "orb-accent" : "orb-primary"} inline-block h-11 w-11 shrink-0 rounded-pill`}
+              />
+              <h2 className="font-display text-h3 font-bold text-ink">{tool.title}</h2>
+            </div>
             {tool.kind === "reminder" ? (
               <div className="mt-3">
                 <label htmlFor="device-reminder" className="text-small font-medium text-ink">

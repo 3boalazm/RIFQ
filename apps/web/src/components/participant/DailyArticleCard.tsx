@@ -49,7 +49,9 @@ export function DailyArticleCard({ me }: { me: Me }) {
             {daily.article.title}
           </p>
           <div className="flex flex-wrap items-center gap-3 text-small text-ink2">
-            <span>{t("library.article.minutes", { minutes: String(daily.article.readingMinutes) })}</span>
+            <span>
+              {t("library.article.minutes", { minutes: String(daily.article.readingMinutes) })}
+            </span>
             <span>
               {daily.article.stage !== null
                 ? t("library.article.stage", { stage: String(daily.article.stage) })

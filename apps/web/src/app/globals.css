@@ -26,6 +26,13 @@
     background-attachment: fixed;
   }
 
+  /* D58: every heading is set in the editorial display face (Noto Naskh Arabic). */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
   /* Focus is never removed (design-guidelines §12). */
   :focus-visible {
     outline: 3px solid var(--color-focus);
@@ -64,6 +71,19 @@
   /* A soft lit sphere (Pulsetto / Wadood references) in the primary or accent colour. */
   .orb-primary {
     background: radial-gradient(circle at 35% 30%, var(--effect-orb-hi), var(--color-primary) 72%);
+  }
+  /* Soft tinted bubbles for choices (Pulsetto reference); ink text stays above 4.5:1 on all three. */
+  .bubble-warm {
+    background: radial-gradient(circle at 40% 30%, var(--effect-glow), var(--color-surface-2) 78%);
+    border: 1px solid var(--color-line);
+  }
+  .bubble-cool {
+    background: radial-gradient(circle at 40% 30%, var(--color-surface), var(--color-surface-2) 80%);
+    border: 1px solid var(--color-line);
+  }
+  .bubble-sage {
+    background: radial-gradient(circle at 40% 30%, var(--color-surface), var(--color-primary-soft) 80%);
+    border: 1px solid var(--color-line);
   }
   .orb-accent {
     background: radial-gradient(circle at 35% 30%, var(--effect-accent-hi), var(--color-accent-fill) 72%);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Me, components } from "@masaha/contracts";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
+import { SceneImage } from "@/components/participant/SceneImage";
 import { Card, ExperimentalBadge, Loading } from "@/components/ui/Fields";
 import { api } from "@/lib/api";
 import { libraryHalt, type LibraryHalt } from "@/lib/library-access";
@@ -37,6 +38,8 @@ export function LibraryScreen({ me }: { me: Me }) {
   return (
     <ParticipantShell me={me}>
       <Card className="flex flex-col gap-3">
+        {/* Travel reference: an editorial landscape over the library title. */}
+        <SceneImage src="/images/library-peak.webp" className="h-44" />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-display text-h2 font-bold text-ink">{t("library.title")}</h1>
           <ExperimentalBadge label={t("common.experimental")} />
