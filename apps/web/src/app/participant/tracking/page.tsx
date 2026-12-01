@@ -74,13 +74,19 @@ function TrackingScreen({ me }: { me: Me }) {
   if (!me.emailVerified) {
     return (
       <ParticipantShell me={me}>
-        <Card>
-          <h1 className="font-display text-h2 font-bold text-ink">{t("tracking.title")}</h1>
-          <p className="mt-2 text-body text-ink2">{t("tracking.verify.body")}</p>
-          <Link className="mt-4 inline-block text-body font-semibold text-primary underline" href="/participant/register">
+        <PageHeader
+          title={t("tracking.title")}
+          intro={t("tracking.verify.body")}
+          image="/images/insights-blur.webp"
+          experimental={false}
+        >
+          <Link
+            className="mt-2 inline-flex min-h-[48px] items-center self-start rounded-pill bg-primary px-6 text-body font-semibold text-onPrimary"
+            href="/participant/register"
+          >
             {t("tracking.verify.link")}
           </Link>
-        </Card>
+        </PageHeader>
       </ParticipantShell>
     );
   }
@@ -111,7 +117,7 @@ function TrackingScreen({ me }: { me: Me }) {
       <div className="flex min-w-0 flex-col gap-4">
       {settings?.timeZone && options && streak && (
         <>
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("tracking.title")}>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="tablist" aria-label={t("tracking.title")}>
             {(["streak", "checkin", "lapse", "history"] as const).map((key) => (
               <button
                 key={key}
@@ -219,11 +225,15 @@ function StreakView({ streak }: { streak: StreakSummary }) {
   );
 }
 
+/** How many days of check-ins the history shows before «اعرض الأيام الأقدم». */
+const RECENT_DAYS = 7;
+
 function HistoryView({ settings, onStreak }: { settings: TrackingSettings; onStreak: (s: StreakSummary) => void }) {
   const [lapses, setLapses] = useState<Lapse[] | null>(null);
   const [checkIns, setCheckIns] = useState<CheckIn[] | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   const load = useCallback(async () => {
     const zone = settings.timeZone ?? "UTC";
@@ -254,6 +264,7 @@ function HistoryView({ settings, onStreak }: { settings: TrackingSettings; onStr
     }
   };
 
+  const days = [...new Set((checkIns ?? []).map((c) => c.localDate))];
   if (!lapses || !checkIns) return error ? <p role="alert" className="text-danger">{error}</p> : <Loading label={t("common.loading")} />;
 
   return (
@@ -299,15 +310,45 @@ function HistoryView({ settings, onStreak }: { settings: TrackingSettings; onStr
       {checkIns.length > 0 && (
         <section className="mt-4" aria-labelledby="history-checkins">
           <h3 id="history-checkins" className="text-small font-semibold text-ink">{t("tracking.history.checkins")}</h3>
-          <ul className="mt-2 space-y-2">
-            {checkIns.map((c) => (
-              <li key={c.checkInId} className="text-small text-ink2" data-testid="history-checkin">
-                <span className="numeric">{c.localDate}</span> ·{" "}
-                {t("tracking.history.checkin.line", { craving: n(c.craving), mood: n(c.mood) })}
-                {c.triggers.length > 0 && ` · ${c.triggers.map((x) => x.title).join("، ")}`}
+          {/* One block per day, newest first; a week at a time so a month is not one long list. */}
+          <ul className="mt-2 flex flex-col gap-2">
+            {(showAll ? days : days.slice(0, RECENT_DAYS)).map((day) => (
+              <li key={day} className="rounded-lg bg-surface2 p-3">
+                <p className="numeric text-caption font-semibold text-ink2">{day}</p>
+                <ul className="mt-2 flex flex-col gap-2">
+                  {checkIns
+                    .filter((c) => c.localDate === day)
+                    .map((c) => (
+                      <li
+                        key={c.checkInId}
+                        className="flex flex-wrap items-center gap-2 text-small text-ink2"
+                        data-testid="history-checkin"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex h-9 min-w-9 items-center justify-center rounded-pill bg-surface px-2 font-dots text-body font-black text-primary"
+                        >
+                          {n(c.craving)}
+                        </span>
+                        <span>
+                          {t("tracking.history.checkin.line", { craving: n(c.craving), mood: n(c.mood) })}
+                        </span>
+                        {c.triggers.map((x) => (
+                          <span key={x.key} className="rounded-pill bg-surface px-3 py-1 text-caption">
+                            {x.title}
+                          </span>
+                        ))}
+                      </li>
+                    ))}
+                </ul>
               </li>
             ))}
           </ul>
+          {!showAll && days.length > RECENT_DAYS ? (
+            <Button variant="secondary" className="mt-3" onClick={() => setShowAll(true)}>
+              {t("tracking.history.more")}
+            </Button>
+          ) : null}
         </section>
       )}
     </Card>

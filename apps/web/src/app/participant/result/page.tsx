@@ -262,7 +262,8 @@ function ProfileCard({ result }: { result: ParticipantResult }) {
 /** «خطة التعافي»: phases and items from the pinned version, grouped as `planPhases` says. */
 function PlanCard({ result }: { result: ParticipantResult }) {
   if (result.pathwayState !== "SELF_GUIDED") return null;
-  const plan: PlanPhase[] = result.plan ?? [];
+  // A phase the version leaves without items for this profile is not drawn as a bare heading.
+  const plan: PlanPhase[] = (result.plan ?? []).filter((phase) => phase.items.length > 0);
   return (
     <Card data-testid="participant-plan">
       <h2 className="font-display text-h2 font-semibold">{t("result.plan.title")}</h2>

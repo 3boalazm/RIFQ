@@ -65,19 +65,19 @@ export default function Landing() {
         <nav aria-label={t("participant.nav.bar")} className="flex items-center gap-1">
           <a
             href="#how"
-            className="hidden rounded-pill px-3 py-2 text-small font-medium text-ink2 hover:bg-surface2 sm:inline-block"
+            className="hidden min-h-[44px] items-center rounded-pill px-3 text-small font-medium text-ink2 hover:bg-surface2 sm:inline-flex"
           >
             {t("landing.nav.how")}
           </a>
           <a
             href="#privacy"
-            className="hidden rounded-pill px-3 py-2 text-small font-medium text-ink2 hover:bg-surface2 sm:inline-block"
+            className="hidden min-h-[44px] items-center rounded-pill px-3 text-small font-medium text-ink2 hover:bg-surface2 sm:inline-flex"
           >
             {t("landing.nav.privacy")}
           </a>
           <Link
             href="/login"
-            className="rounded-pill bg-ink px-4 py-2 text-small font-semibold text-bg hover:opacity-90"
+            className="inline-flex min-h-[44px] items-center rounded-pill bg-ink px-5 text-small font-semibold text-bg hover:opacity-90"
           >
             {t("landing.nav.signIn")}
           </Link>

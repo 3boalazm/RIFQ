@@ -23,6 +23,13 @@ export function ParticipantShell({ me, children }: { me: Me | null; children: Re
   // Closed only once the account is known to be unconfirmed: while it loads (`me` is null) the
   // links stay real, so a click during loading never lands on the registration by mistake.
   const open = !me || verified;
+  // The invitation to register stays out of the registration itself and out of the questionnaire,
+  // where the only next step is the next question.
+  const guestInvite =
+    Boolean(me) &&
+    !verified &&
+    pathname !== "/participant/register" &&
+    !pathname.startsWith("/participant/attempt/");
   // One navigation for every participant (D58): a signed-in participant who has not confirmed the
   // email yet sees the same destinations, the closed ones marked and leading to the registration,
   // so the product looks the same before and after it.
@@ -66,7 +73,7 @@ export function ParticipantShell({ me, children }: { me: Me | null; children: Re
       <header className="glass flex flex-wrap items-center justify-between gap-2 rounded-xl py-2 pe-2 ps-3 shadow-1 sm:rounded-pill sm:ps-4">
         <Link
           href="/participant"
-          className="flex items-center gap-2 font-display text-h3 font-bold text-ink"
+          className="flex min-h-[44px] min-w-[44px] items-center gap-2 font-display text-h3 font-bold text-ink"
         >
           <span aria-hidden="true" className="orb-primary inline-block h-7 w-7 rounded-pill" />
           {/* Phones show the orb alone so the bar stays on one line; the name is still read out. */}
@@ -78,7 +85,7 @@ export function ParticipantShell({ me, children }: { me: Me | null; children: Re
             <Link
               href="/participant/privacy"
               aria-current={pathname === "/participant/privacy" ? "page" : undefined}
-              className={`rounded-pill px-2 py-2 text-small font-medium sm:px-3 ${
+              className={`inline-flex min-h-[44px] items-center rounded-pill px-2 text-small font-medium sm:px-3 ${
                 pathname === "/participant/privacy"
                   ? "bg-primarySoft text-primary"
                   : "text-ink2 hover:bg-surface2"
@@ -151,16 +158,12 @@ export function ParticipantShell({ me, children }: { me: Me | null; children: Re
               );
             })}
           </nav>
-          {me && !verified && pathname !== "/participant/register" ? (
-            <GuestCard className="mt-3" />
-          ) : null}
+          {guestInvite ? <GuestCard className="mt-3" /> : null}
         </aside>
         <main className="flex min-w-0 flex-1 flex-col gap-4 pb-28 md:pb-10">
           {children}
           {/* Phones have no rail: the same invitation closes the page instead. */}
-          {me && !verified && pathname !== "/participant/register" ? (
-            <GuestCard className="md:hidden" />
-          ) : null}
+          {guestInvite ? <GuestCard className="md:hidden" /> : null}
         </main>
       </div>
       <BottomBar verified={open} pathname={pathname} />

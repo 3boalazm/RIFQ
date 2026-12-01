@@ -274,7 +274,7 @@ export function EmergencyScreen({ me }: { me: Me }) {
         <Card>
           <p className="text-body text-ink2">{t("emergency.guest")}</p>
           <Link
-            className="mt-3 inline-block font-semibold text-primary underline"
+            className="mt-4 inline-flex min-h-[48px] items-center rounded-pill bg-primary px-6 font-semibold text-onPrimary"
             href="/participant/register"
           >
             {t("emergency.register")}

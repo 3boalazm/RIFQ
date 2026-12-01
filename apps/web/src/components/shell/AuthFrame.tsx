@@ -17,7 +17,7 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col gap-8 py-2 lg:py-6">
           <Link
             href="/"
-            className="flex items-center gap-2 self-start font-display text-h3 font-bold text-ink"
+            className="flex min-h-[44px] items-center gap-2 self-start font-display text-h3 font-bold text-ink"
           >
             <span aria-hidden="true" className="orb-primary inline-block h-8 w-8 rounded-pill" />
             {t("app.title")}
