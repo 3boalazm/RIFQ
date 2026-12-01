@@ -12,10 +12,11 @@ import type {
 } from "@masaha/contracts";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { InsightsCard } from "@/components/participant/InsightsCard";
+import { PageHeader } from "@/components/participant/PageHeader";
 import { ReminderSettingsCard } from "@/components/participant/ReminderSettingsCard";
 import { ParticipantGate, ParticipantSurface } from "@/components/participant/ParticipantStates";
 import { Button } from "@/components/ui/Button";
-import { Card, ExperimentalBadge, Loading } from "@/components/ui/Fields";
+import { Card, Loading } from "@/components/ui/Fields";
 import { api } from "@/lib/api";
 import { t } from "@/lib/copy";
 import { useParticipantSession } from "@/lib/participant-session";
@@ -86,13 +87,11 @@ function TrackingScreen({ me }: { me: Me }) {
 
   return (
     <ParticipantShell me={me}>
-      <Card>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-h2 font-bold text-ink">{t("tracking.title")}</h1>
-          <ExperimentalBadge label={t("common.experimental")} />
-        </div>
-        <p className="mt-2 text-body text-ink2">{t("tracking.intro")}</p>
-      </Card>
+      <PageHeader
+        title={t("tracking.title")}
+        intro={t("tracking.intro")}
+        image="/images/insights-blur.webp"
+      />
 
       {failed && (
         <Card>

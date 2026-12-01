@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { SceneImage } from "@/components/participant/SceneImage";
+import { PageHeader } from "@/components/participant/PageHeader";
 import type { Me, components } from "@masaha/contracts";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { Button } from "@/components/ui/Button";
-import { Card, ExperimentalBadge, Loading } from "@/components/ui/Fields";
+import { Card, Loading } from "@/components/ui/Fields";
 import { api, ApiError } from "@/lib/api";
 import { t } from "@/lib/copy";
 
@@ -108,14 +108,11 @@ export function ExerciseScreen({ me }: { me: Me }) {
 
   return (
     <ParticipantShell me={me}>
-      <Card>
-        <SceneImage src="/images/breathing-still.webp" className="mb-4 h-48" />
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-h2 font-bold text-ink">{t("exercises.title")}</h1>
-          <ExperimentalBadge label={t("common.experimental")} />
-        </div>
-        <p className="mt-2 text-body text-ink2">{t("exercises.intro")}</p>
-      </Card>
+      <PageHeader
+        title={t("exercises.title")}
+        intro={t("exercises.intro")}
+        image="/images/breathing-still.webp"
+      />
       {loading ? (
         <Loading label={t("common.loading")} />
       ) : error ? (
@@ -131,23 +128,24 @@ export function ExerciseScreen({ me }: { me: Me }) {
       {adherence && (
         <Card>
           <h2 className="font-display text-h3 font-bold text-ink">{t("exercises.adherence")}</h2>
-          <dl className="mt-3 grid grid-cols-2 gap-3 text-small text-ink2">
-            <div>
-              <dt>{t("exercises.sessions7")}</dt>
-              <dd className="numeric font-bold">{adherence.completedSessionsLast7Days}</dd>
-            </div>
-            <div>
-              <dt>{t("exercises.sessions28")}</dt>
-              <dd className="numeric font-bold">{adherence.completedSessionsLast28Days}</dd>
-            </div>
-            <div>
-              <dt>{t("exercises.days7")}</dt>
-              <dd className="numeric font-bold">{adherence.activeDaysLast7Days}</dd>
-            </div>
-            <div>
-              <dt>{t("exercises.days28")}</dt>
-              <dd className="numeric font-bold">{adherence.activeDaysLast28Days}</dd>
-            </div>
+          {/* Activity reference: one quiet tile per count, the number in the dotted face. */}
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: t("exercises.sessions7"), value: adherence.completedSessionsLast7Days },
+              { label: t("exercises.sessions28"), value: adherence.completedSessionsLast28Days },
+              { label: t("exercises.days7"), value: adherence.activeDaysLast7Days },
+              { label: t("exercises.days28"), value: adherence.activeDaysLast28Days },
+            ].map((tile) => (
+              <div
+                key={tile.label}
+                className="flex flex-col-reverse justify-end gap-2 rounded-lg bg-surface2 p-4"
+              >
+                <dt className="text-caption text-ink2">{tile.label}</dt>
+                <dd className="font-dots text-h1 font-black leading-none text-primary">
+                  {tile.value}
+                </dd>
+              </div>
+            ))}
           </dl>
         </Card>
       )}

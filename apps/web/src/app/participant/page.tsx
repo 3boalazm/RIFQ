@@ -7,6 +7,7 @@ import type { AssessmentAttemptDetail, Me, Problem } from "@masaha/contracts";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { DailyArticleCard } from "@/components/participant/DailyArticleCard";
 import { Hero } from "@/components/participant/Hero";
+import { HomeDashboard } from "@/components/participant/HomeDashboard";
 import { ReminderBanner } from "@/components/participant/ReminderBanner";
 import {
   ParticipantGate,
@@ -144,6 +145,44 @@ function StartScreen({ me }: { me: Me }) {
   const under18 = audience?.under18.value ?? null;
   const ready = ageBand !== null && (sex !== null || ageBand === under18);
 
+  const resume = unfinished ? (
+    <Card className="mx-auto w-full max-w-reading" data-testid="participant-resume">
+      <h1 className="text-h2 font-semibold">{t("participant.resume.title")}</h1>
+      <p className="mt-2 text-body text-ink2">{t("participant.resume.body")}</p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button
+          onClick={() =>
+            router.push(`/participant/attempt/${encodeURIComponent(unfinished.attemptId)}`)
+          }
+        >
+          {t("participant.resume.action")}
+        </Button>
+        <Link
+          href="/participant/result"
+          className="inline-flex min-h-[48px] items-center rounded-pill border border-line px-6 font-semibold text-ink"
+        >
+          {t("participant.nav.result")}
+        </Link>
+      </div>
+    </Card>
+  ) : null;
+
+  // A registered participant with a result lands on the home dashboard; the reassessment
+  // starts from the result screen. Everyone else gets the gate.
+  if (
+    attempts &&
+    audience &&
+    me.emailVerified &&
+    !stale &&
+    attempts.some((a) => a.status === "submitted")
+  ) {
+    return (
+      <ParticipantShell me={me}>
+        <HomeDashboard me={me}>{resume}</HomeDashboard>
+      </ParticipantShell>
+    );
+  }
+
   return (
     <ParticipantShell me={me}>
       {attempts === null || audience === null ? (
@@ -151,27 +190,7 @@ function StartScreen({ me }: { me: Me }) {
       ) : (
         <>
           <Hero />
-          {unfinished ? (
-            <Card className="mx-auto w-full max-w-reading" data-testid="participant-resume">
-              <h1 className="text-h2 font-semibold">{t("participant.resume.title")}</h1>
-              <p className="mt-2 text-body text-ink2">{t("participant.resume.body")}</p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Button
-                  onClick={() =>
-                    router.push(`/participant/attempt/${encodeURIComponent(unfinished.attemptId)}`)
-                  }
-                >
-                  {t("participant.resume.action")}
-                </Button>
-                <Link
-                  href="/participant/result"
-                  className="inline-flex min-h-[48px] items-center rounded-pill border border-line px-6 font-semibold text-ink"
-                >
-                  {t("participant.nav.result")}
-                </Link>
-              </div>
-            </Card>
-          ) : null}
+          {resume}
 
           <Card className="mx-auto w-full max-w-reading">
             <h1 className="text-h1 font-bold">{t("participant.gate.title")}</h1>
