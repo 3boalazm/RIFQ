@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import type { ConsentText } from "@masaha/contracts";
 import { RequestFailure } from "@/components/shell/ScreenState";
 import { AppShell } from "@/components/shell/AppShell";
+import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { t } from "@/lib/copy";
 import { Button } from "@/components/ui/Button";
 import { Card, EmptyState, Loading } from "@/components/ui/Fields";
@@ -85,9 +86,18 @@ function ConsentsScreen() {
     (consent) => consent.required && !accepted[consent.consentKey],
   );
 
+  // A participant reads the notices inside the participant shell, a staff account inside the staff
+  // one: the two surfaces never share navigation (addendum 2), and a participant keeps one identity
+  // from the first screen on (D58).
+  // Before the account is known, the path it came from decides, so the staff bar never flashes.
+  const participantSide = me
+    ? isParticipantAccount(me)
+    : Boolean(requested?.startsWith("/participant"));
+  const Shell = participantSide ? ParticipantShell : AppShell;
+
   return (
-    <AppShell me={me}>
-      <h1 className="text-h1 font-bold">{t("consents.title")}</h1>
+    <Shell me={me}>
+      <h1 className="font-display text-h1 font-bold">{t("consents.title")}</h1>
       <p className="max-w-reading text-body text-ink2">{t("consents.intro")}</p>
 
       {error ? (
@@ -174,6 +184,6 @@ function ConsentsScreen() {
           ) : null}
         </>
       ) : null}
-    </AppShell>
+    </Shell>
   );
 }

@@ -137,10 +137,7 @@ export default function Landing() {
               sizes="(max-width: 1024px) 100vw, 600px"
               className="object-cover [[data-theme=dark]_&]:brightness-75"
             />
-            <span
-              className="glass absolute bottom-5 flex h-12 items-center gap-2 rounded-pill pe-4 ps-2"
-              style={{ insetInlineStart: "1.25rem" }}
-            >
+            <span className="glass absolute bottom-5 start-5 flex h-12 items-center gap-2 rounded-pill pe-4 ps-2">
               <span aria-hidden="true" className="orb-primary inline-block h-8 w-8 rounded-pill" />
               <span className="font-display text-h3 font-bold text-ink">{t("app.title")}</span>
             </span>
@@ -185,15 +182,7 @@ export default function Landing() {
               >
                 <div
                   aria-hidden="true"
-                  className={`relative h-40 overflow-hidden ${scene.orb ? "" : "rounded-lg"}`}
-                  style={
-                    scene.orb
-                      ? {
-                          maskImage: "radial-gradient(circle, #000 50%, transparent 68%)",
-                          WebkitMaskImage: "radial-gradient(circle, #000 50%, transparent 68%)",
-                        }
-                      : undefined
-                  }
+                  className={`relative h-40 overflow-hidden ${scene.orb ? "mask-orb" : "rounded-lg"}`}
                 >
                   <Image
                     src={scene.src}

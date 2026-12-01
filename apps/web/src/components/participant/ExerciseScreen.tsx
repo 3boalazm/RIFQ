@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/components/participant/PageHeader";
 import type { Me, components } from "@masaha/contracts";
@@ -15,7 +16,7 @@ type Adherence = components["schemas"]["ExerciseAdherence"];
 export function ExerciseScreen({ me }: { me: Me }) {
   const [library, setLibrary] = useState<Library | null>(null);
   const [adherence, setAdherence] = useState<Adherence | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(me.emailVerified);
   const [error, setError] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [done, setDone] = useState<number[]>([]);
@@ -149,62 +150,75 @@ export function ExerciseScreen({ me }: { me: Me }) {
           </dl>
         </Card>
       )}
-      {library?.exercises.map((item) => (
-        <Card key={item.key}>
-          <h2 className="font-display text-h3 font-bold text-ink">{item.title}</h2>
-          {!item.available ? (
-            <p className="mt-2 text-small text-ink3">{t("exercises.awaiting")}</p>
-          ) : (
-            <>
-              <ol className="mt-3 list-decimal space-y-2 ps-6 text-body text-ink2">
-                {item.steps.map((step, index) => (
-                  <li key={`${item.key}-${index}`}>{step.text ?? t("exercises.awaiting")}</li>
-                ))}
-              </ol>
-              {selected === item.key ? (
-                <div className="mt-4">
-                  {seconds !== null && (
-                    <p className="numeric text-h3 text-ink" aria-live="polite">
-                      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
-                    </p>
-                  )}
-                  <fieldset className="mt-3 space-y-2">
-                    <legend className="text-small font-medium text-ink">
-                      {t("exercises.complete")}
-                    </legend>
-                    {item.steps.map((step, index) => (
-                      <label
-                        key={index}
-                        className="flex min-h-11 items-center gap-3 text-body text-ink2"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={done.includes(index)}
-                          onChange={(event) =>
-                            setDone((current) =>
-                              event.target.checked
-                                ? [...current, index]
-                                : current.filter((value) => value !== index),
-                            )
-                          }
-                        />
-                        {step.text ?? t("exercises.awaiting")}
-                      </label>
-                    ))}
-                  </fieldset>
-                  <Button className="mt-4" disabled={saving} onClick={() => void save()}>
-                    {saving ? t("common.loading") : t("exercises.save")}
-                  </Button>
-                </div>
-              ) : (
-                <Button className="mt-4" onClick={() => begin(item.key, item.timerSeconds)}>
-                  {t("exercises.start")}
-                </Button>
-              )}
-            </>
-          )}
+      {!me.emailVerified ? (
+        <Card>
+          <p className="text-body text-ink2">{t("exercises.verify")}</p>
+          <Link
+            href="/participant/register"
+            className="mt-4 inline-flex min-h-[48px] items-center rounded-pill bg-primary px-6 font-semibold text-onPrimary"
+          >
+            {t("tracking.verify.link")}
+          </Link>
         </Card>
-      ))}
+      ) : null}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
+        {library?.exercises.map((item) => (
+          <Card key={item.key}>
+            <h2 className="font-display text-h3 font-bold text-ink">{item.title}</h2>
+            {!item.available ? (
+              <p className="mt-2 text-small text-ink3">{t("exercises.awaiting")}</p>
+            ) : (
+              <>
+                <ol className="mt-3 list-decimal space-y-2 ps-6 text-body text-ink2">
+                  {item.steps.map((step, index) => (
+                    <li key={`${item.key}-${index}`}>{step.text ?? t("exercises.awaiting")}</li>
+                  ))}
+                </ol>
+                {selected === item.key ? (
+                  <div className="mt-4">
+                    {seconds !== null && (
+                      <p className="numeric text-h3 text-ink" aria-live="polite">
+                        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+                      </p>
+                    )}
+                    <fieldset className="mt-3 space-y-2">
+                      <legend className="text-small font-medium text-ink">
+                        {t("exercises.complete")}
+                      </legend>
+                      {item.steps.map((step, index) => (
+                        <label
+                          key={index}
+                          className="flex min-h-11 items-center gap-3 text-body text-ink2"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={done.includes(index)}
+                            onChange={(event) =>
+                              setDone((current) =>
+                                event.target.checked
+                                  ? [...current, index]
+                                  : current.filter((value) => value !== index),
+                              )
+                            }
+                          />
+                          {step.text ?? t("exercises.awaiting")}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <Button className="mt-4" disabled={saving} onClick={() => void save()}>
+                      {saving ? t("common.loading") : t("exercises.save")}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button className="mt-4" onClick={() => begin(item.key, item.timerSeconds)}>
+                    {t("exercises.start")}
+                  </Button>
+                )}
+              </>
+            )}
+          </Card>
+        ))}
+      </div>
       {message && (
         <p role="status" className="text-small text-ink2">
           {message}

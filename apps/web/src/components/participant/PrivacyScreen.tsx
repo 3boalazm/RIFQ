@@ -16,10 +16,10 @@ import { Card, Field } from "@/components/ui/Fields";
  */
 export function PrivacyScreen({ me }: { me: Me }) {
   return (
-    <>
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-2">
       <ExportCard me={me} />
       <DeleteCard me={me} />
-    </>
+    </div>
   );
 }
 
@@ -37,6 +37,12 @@ function ExportCard({ me }: { me: Me }) {
   };
   return (
     <Card data-testid="privacy-export">
+      <span
+        aria-hidden="true"
+        className="mb-4 flex h-12 w-12 items-center justify-center rounded-pill bg-primarySoft text-primary"
+      >
+        {lineIcon("M12 4v11M7 10l5 5 5-5M5 20h14")}
+      </span>
       <h2 className="font-display text-h3 font-bold text-ink">{t("privacy.export.title")}</h2>
       <p className="mt-2 text-body text-ink2">{t("privacy.export.body")}</p>
       {me.emailVerified ? (
@@ -110,6 +116,12 @@ function DeleteCard({ me }: { me: Me }) {
 
   return (
     <Card data-testid="privacy-delete">
+      <span
+        aria-hidden="true"
+        className="mb-4 flex h-12 w-12 items-center justify-center rounded-pill bg-surface2 text-ink2"
+      >
+        {lineIcon("M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6")}
+      </span>
       <h2 className="font-display text-h3 font-bold text-ink">{t("privacy.delete.title")}</h2>
       <p className="mt-2 text-body text-ink2" data-testid="privacy-delete-warning">
         {t("privacy.delete.body")}
@@ -180,5 +192,21 @@ function DeleteCard({ me }: { me: Me }) {
         </form>
       )}
     </Card>
+  );
+}
+
+function lineIcon(d: string) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-6 w-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
   );
 }

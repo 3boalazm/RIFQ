@@ -106,6 +106,9 @@ function TrackingScreen({ me }: { me: Me }) {
 
       {settings && !settings.timeZone && <TimeZoneSetup onSaved={load} />}
 
+      {/* Desktop: the day's tabs in the main column, insights and reminders beside them. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
+      <div className="flex min-w-0 flex-col gap-4">
       {settings?.timeZone && options && streak && (
         <>
           <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("tracking.title")}>
@@ -139,13 +142,17 @@ function TrackingScreen({ me }: { me: Me }) {
             )}
             {tab === "history" && <HistoryView settings={settings} onStreak={setStreak} />}
           </div>
-          {/* ARENA-010: computed on read from the same records, re-read after every saved change. */}
-          <InsightsCard refresh={streak} />
         </>
       )}
+      </div>
+      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
+      {/* ARENA-010: computed on read from the same records, re-read after every saved change. */}
+      {settings?.timeZone && options && streak && <InsightsCard refresh={streak} />}
 
       {/* The two reminder switches are account settings: usable before the tracking zone is set. */}
       {settings && <ReminderSettingsCard />}
+      </div>
+      </div>
     </ParticipantShell>
   );
 }

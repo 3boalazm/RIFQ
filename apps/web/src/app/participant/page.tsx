@@ -188,99 +188,101 @@ function StartScreen({ me }: { me: Me }) {
       {attempts === null || audience === null ? (
         <Loading label={t("common.loading")} />
       ) : (
-        <>
+        // Desktop: the scene beside the gate, so the first screen is one composed view, not a
+        // narrow column; phones keep the stacked order.
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-6">
           <Hero />
-          {resume}
+          <div className="flex flex-col gap-4">
+            {resume}
 
-          <Card className="mx-auto w-full max-w-reading">
-            <h1 className="text-h1 font-bold">{t("participant.gate.title")}</h1>
+            <Card className="w-full">
+              <h1 className="font-display text-h1 font-bold">{t("participant.gate.title")}</h1>
 
-            {stale ? (
-              <p role="status" className="mt-3 rounded-md bg-surface2 p-3 text-small text-ink2">
-                {t("participant.gate.stale")}
-              </p>
-            ) : null}
-
-            {/* Both questions, every choice and every label are the server's (contract 0.8.0-draft). */}
-            <fieldset className="mt-6 flex flex-col gap-2">
-              <legend className="text-small font-medium text-ink">{audience.ageQuestion}</legend>
-              <div className="flex flex-wrap gap-2">
-                {[...audience.ageBands, audience.under18].map((choice) => (
-                  <label
-                    key={choice.value}
-                    className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-pill border px-4 text-small font-medium ${
-                      ageBand === choice.value
-                        ? "border-primary bg-primarySoft text-primary"
-                        : "border-line bg-surface2 text-ink2"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="ageBand"
-                      className="sr-only"
-                      value={choice.value}
-                      checked={ageBand === choice.value}
-                      onChange={() => setAgeBand(choice.value)}
-                      data-testid={`gate-age-${choice.value}`}
-                    />
-                    {choice.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset className="mt-5 flex flex-col gap-2">
-              <legend className="text-small font-medium text-ink">{audience.sexQuestion}</legend>
-              <div className="flex flex-wrap gap-2">
-                {audience.sex.map((choice) => (
-                  <label
-                    key={choice.value}
-                    className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-pill border px-4 text-small font-medium ${
-                      sex === choice.value
-                        ? "border-primary bg-primarySoft text-primary"
-                        : "border-line bg-surface2 text-ink2"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="sex"
-                      className="sr-only"
-                      value={choice.value}
-                      checked={sex === choice.value}
-                      onChange={() => setSex(choice.value)}
-                      data-testid={`gate-sex-${choice.value}`}
-                    />
-                    {choice.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button
-                onClick={() => void start()}
-                disabled={!ready || busy}
-                data-testid="gate-start"
-                aria-describedby={ready ? undefined : "gate-choose"}
-              >
-                {busy ? t("common.loading") : t("participant.gate.start")}
-              </Button>
-              {ready ? null : (
-                <p id="gate-choose" className="text-small text-ink3">
-                  {t("participant.gate.choose")}
+              {stale ? (
+                <p role="status" className="mt-3 rounded-md bg-surface2 p-3 text-small text-ink2">
+                  {t("participant.gate.stale")}
                 </p>
-              )}
-            </div>
-          </Card>
-          {/* ARENA-010: the reminders due now, under the main card. It is a line or two when
+              ) : null}
+
+              {/* Both questions, every choice and every label are the server's (contract 0.8.0-draft). */}
+              <fieldset className="mt-6 flex flex-col gap-2">
+                <legend className="text-small font-medium text-ink">{audience.ageQuestion}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {[...audience.ageBands, audience.under18].map((choice) => (
+                    <label
+                      key={choice.value}
+                      className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-pill border px-4 text-small font-medium ${
+                        ageBand === choice.value
+                          ? "border-primary bg-primarySoft text-primary"
+                          : "border-line bg-surface2 text-ink2"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="ageBand"
+                        className="sr-only"
+                        value={choice.value}
+                        checked={ageBand === choice.value}
+                        onChange={() => setAgeBand(choice.value)}
+                        data-testid={`gate-age-${choice.value}`}
+                      />
+                      {choice.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset className="mt-5 flex flex-col gap-2">
+                <legend className="text-small font-medium text-ink">{audience.sexQuestion}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {audience.sex.map((choice) => (
+                    <label
+                      key={choice.value}
+                      className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-pill border px-4 text-small font-medium ${
+                        sex === choice.value
+                          ? "border-primary bg-primarySoft text-primary"
+                          : "border-line bg-surface2 text-ink2"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="sex"
+                        className="sr-only"
+                        value={choice.value}
+                        checked={sex === choice.value}
+                        onChange={() => setSex(choice.value)}
+                        data-testid={`gate-sex-${choice.value}`}
+                      />
+                      {choice.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Button
+                  onClick={() => void start()}
+                  disabled={!ready || busy}
+                  data-testid="gate-start"
+                  aria-describedby={ready ? undefined : "gate-choose"}
+                >
+                  {busy ? t("common.loading") : t("participant.gate.start")}
+                </Button>
+                {ready ? null : (
+                  <p id="gate-choose" className="text-small text-ink3">
+                    {t("participant.gate.choose")}
+                  </p>
+                )}
+              </div>
+            </Card>
+            {/* ARENA-010: the reminders due now, under the main card. It is a line or two when
               something is due and nothing at all otherwise, so the gate above never moves. */}
-          <ReminderBanner me={me} />
-          {/* Below the main card: it loads on its own, so placing it first would shift the gate
+            <ReminderBanner me={me} />
+            {/* Below the main card: it loads on its own, so placing it first would shift the gate
               while the participant is choosing (seen as a flaky e2e on #39). */}
-          <div className="mx-auto w-full max-w-reading">
             <DailyArticleCard me={me} />
           </div>
-        </>
+        </div>
       )}
     </ParticipantShell>
   );

@@ -1,17 +1,16 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import type { MockCase } from "@masaha/contracts";
 import { t } from "@/lib/copy";
 import { reviewSource } from "@/lib/review-source";
 import { getState, setState } from "@/lib/store";
-import { useColors, type } from "@/lib/theme";
+import { NUMERAL_FONT, useColors, type } from "@/lib/theme";
 import {
   Body,
   Button,
   Caption,
   Card,
-  Heading,
   Loading,
   ProblemNotice,
   ReviewBanner,
@@ -66,18 +65,23 @@ export default function HomeScreen() {
   return (
     <Screen testID="home-screen">
       <ReviewBanner />
-      <Heading>{t("app.title")}</Heading>
       <Body>{t("review.home.intro")}</Body>
-      <Button
-        variant="secondary"
-        label={t("nav.comments")}
-        onPress={() => router.push("/comments")}
-      />
-      <Button
-        variant="secondary"
-        label={t("mobile.tab.settings")}
-        onPress={() => router.push("/settings")}
-      />
+      <View style={[styles.row, { flexWrap: "wrap" }]}>
+        <View style={{ flex: 1, minWidth: 140 }}>
+          <Button
+            variant="secondary"
+            label={t("nav.comments")}
+            onPress={() => router.push("/comments")}
+          />
+        </View>
+        <View style={{ flex: 1, minWidth: 140 }}>
+          <Button
+            variant="secondary"
+            label={t("mobile.tab.settings")}
+            onPress={() => router.push("/settings")}
+          />
+        </View>
+      </View>
 
       {error ? (
         <ProblemNotice title={t("state.error.title")} detail={error} onRetry={() => void load()} />
@@ -86,7 +90,12 @@ export default function HomeScreen() {
 
       {(cases ?? []).map((mockCase, index) => (
         <Card key={mockCase.caseId}>
-          <Text style={[type.caption, styles.rtl, { color: colors.ink3 }]}>{mockCase.caseId}</Text>
+          <View style={[styles.row, { justifyContent: "space-between" }]}>
+            <Text style={[type.caption, styles.rtl, { color: colors.ink3 }]}>{mockCase.caseId}</Text>
+            <Text style={{ fontFamily: NUMERAL_FONT, fontSize: 28, color: colors.primary }}>
+              {String(index + 1).padStart(2, "0")}
+            </Text>
+          </View>
           <Body>{mockCase.label}</Body>
           <Button
             label={t("review.home.open")}

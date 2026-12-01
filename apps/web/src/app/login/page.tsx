@@ -5,7 +5,7 @@ import { useState } from "react";
 import { api, isConsentGate, requestProblem } from "@/lib/api";
 import { isParticipantAccount } from "@/lib/participant";
 import { ForbiddenNotice } from "@/components/shell/ScreenState";
-import { ReviewBanner } from "@/components/shell/ReviewBanner";
+import { AuthFrame } from "@/components/shell/AuthFrame";
 import { t } from "@/lib/copy";
 import { Button } from "@/components/ui/Button";
 import { Card, Field } from "@/components/ui/Fields";
@@ -46,11 +46,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-reading flex-col gap-4 px-4 py-6">
-      <ReviewBanner />
+    <AuthFrame>
       {forbidden ? <ForbiddenNotice /> : null}
-      <Card>
-        <h1 className="text-h1 font-bold">{t("login.title")}</h1>
+      <Card className="sm:p-8">
+        <h1 className="font-display text-h1 font-bold">{t("login.title")}</h1>
+        <p className="mt-2 text-body text-ink2">{t("app.tagline")}</p>
         <form className="mt-6 flex flex-col gap-4" onSubmit={submit} noValidate>
           <Field
             id="email"
@@ -76,6 +76,6 @@ export default function LoginPage() {
           </Button>
         </form>
       </Card>
-    </div>
+    </AuthFrame>
   );
 }

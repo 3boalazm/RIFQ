@@ -4,7 +4,7 @@ import type { Me } from "@masaha/contracts";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { ParticipantGate, ParticipantSurface } from "@/components/participant/ParticipantStates";
 import { ShareList } from "@/components/participant/ShareManager";
-import { Card } from "@/components/ui/Fields";
+import { PageHeader } from "@/components/participant/PageHeader";
 import { t } from "@/lib/copy";
 import { useParticipantSession } from "@/lib/participant-session";
 
@@ -33,14 +33,18 @@ function SharesGate() {
 function SharesScreen({ me, pending }: { me: Me; pending: boolean }) {
   return (
     <ParticipantShell me={me}>
-      <Card>
-        <h1 className="font-display text-h2 font-bold text-ink">{t("report.shares.manage")}</h1>
+      <PageHeader
+        title={t("report.shares.manage")}
+        intro={t("shares.intro")}
+        image="/images/insights-blur.webp"
+        experimental={false}
+      >
         {pending && (
-          <p className="mt-2 text-body text-ink2" data-testid="shares-pending">
+          <p className="text-body text-ink2" data-testid="shares-pending">
             {t("report.shares.pendingNotice")}
           </p>
         )}
-      </Card>
+      </PageHeader>
       <ShareList />
     </ParticipantShell>
   );

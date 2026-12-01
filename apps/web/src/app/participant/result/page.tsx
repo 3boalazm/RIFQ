@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { formatNumber } from "@masaha/i18n";
 import type { Me, MatchedRule, ParticipantResult, PlanPhase, Problem } from "@masaha/contracts";
+import { PageHeader } from "@/components/participant/PageHeader";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import {
   ParticipantGate,
@@ -14,7 +15,7 @@ import {
   Under18Stop,
 } from "@/components/participant/ParticipantStates";
 import { Button } from "@/components/ui/Button";
-import { Card, EmptyState, ExperimentalBadge, Loading } from "@/components/ui/Fields";
+import { Card, EmptyState, ExperimentalBadge, FillBar, Loading } from "@/components/ui/Fields";
 import { t } from "@/lib/copy";
 import { requestProblem } from "@/lib/api";
 import { consentsPath, participantApi, participantHalt } from "@/lib/participant";
@@ -146,15 +147,15 @@ function ResultScreen({ me }: { me: Me }) {
         <Loading label={t("common.loading")} />
       ) : (
         <div className="flex flex-col gap-4">
-          <header className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="font-display text-h1 font-bold">{t("participant.result.title")}</h1>
-              <p className="mt-1 text-small text-ink3">
-                {t("result.pinnedVersion")}: <span dir="ltr">{result.assessmentVersionId}</span>
-              </p>
-            </div>
-            <ExperimentalBadge label={t("result.approval.experimental")} />
-          </header>
+          <PageHeader
+            title={t("participant.result.title")}
+            image="/images/hero-dawn.webp"
+            badge={t("result.approval.experimental")}
+          >
+            <p className="text-small text-ink3">
+              {t("result.pinnedVersion")}: <span dir="ltr">{result.assessmentVersionId}</span>
+            </p>
+          </PageHeader>
 
           {notice ? (
             <p role="status" className="text-small text-ink2">
@@ -176,7 +177,7 @@ function ResultScreen({ me }: { me: Me }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface2 p-4">
             <Button onClick={() => void reassess()} disabled={busy} data-testid="reassess">
               {busy ? t("common.loading") : t("participant.reassess.action")}
             </Button>
@@ -248,12 +249,7 @@ function ProfileCard({ result }: { result: ParticipantResult }) {
                     {formatNumber(row.value, "ar")}
                   </span>
                 </span>
-                <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-pill bg-surface2">
-                  <span
-                    className="block h-full rounded-pill bg-primary"
-                    style={{ width: `${Math.round((row.value / maxScore) * 100)}%` }}
-                  />
-                </span>
+                <FillBar percent={Math.round((row.value / maxScore) * 100)} />
               </li>
             ))}
           </ul>
@@ -289,8 +285,7 @@ function PlanCard({ result }: { result: ParticipantResult }) {
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute top-1.5 h-4 w-4 rounded-pill border-2 border-primary bg-surface"
-                      style={{ insetInlineStart: "-1.85rem" }}
+                      className="absolute -start-[1.85rem] top-1.5 h-4 w-4 rounded-pill border-2 border-primary bg-surface"
                     />
                     {item.text} <ExperimentalBadge label={t("common.experimental")} />
                   </li>

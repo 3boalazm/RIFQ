@@ -201,8 +201,20 @@ export function ParticipantRegistration() {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-reading" data-testid="participant-registration">
-      <h1 ref={focusRef} tabIndex={-1} className="text-h1 font-bold">
+    <Card className="mx-auto w-full max-w-[520px] sm:p-8" data-testid="participant-registration">
+      {/* The two steps as two dots, the current one wide (Pulsetto onboarding reference). */}
+      <div aria-hidden="true" className="mb-6 flex items-center gap-3">
+        <span className="orb-primary inline-block h-10 w-10 rounded-pill" />
+        <span className="flex items-center gap-1.5">
+          <span
+            className={`h-2 rounded-pill ${stage === "register" ? "w-6 bg-primary" : "w-2 bg-primary opacity-60"}`}
+          />
+          <span
+            className={`h-2 rounded-pill ${stage === "register" ? "w-2 bg-line" : "w-6 bg-primary"}`}
+          />
+        </span>
+      </div>
+      <h1 ref={focusRef} tabIndex={-1} className="font-display text-h1 font-bold">
         {stage === "register"
           ? t("participant.registration.title")
           : t("participant.registration.codeTitle")}

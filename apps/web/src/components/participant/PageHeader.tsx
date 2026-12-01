@@ -13,6 +13,7 @@ export function PageHeader({
   image,
   orb = false,
   experimental = true,
+  badge,
   children,
 }: {
   title: string;
@@ -20,6 +21,8 @@ export function PageHeader({
   image: string;
   orb?: boolean;
   experimental?: boolean;
+  /** The badge's own wording when the screen names its approval state more precisely. */
+  badge?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -27,7 +30,7 @@ export function PageHeader({
       <div className="flex flex-col gap-2">
         {experimental ? (
           <span className="self-start">
-            <ExperimentalBadge label={t("common.experimental")} />
+            <ExperimentalBadge label={badge ?? t("common.experimental")} />
           </span>
         ) : null}
         <h1 className="font-display text-h1 font-bold leading-tight text-ink">{title}</h1>

@@ -71,14 +71,16 @@ export function QuestionField({
 
   return (
     <fieldset
-      className={`flex flex-col gap-3 rounded-lg border bg-surface p-5 ${
-        invalid ? "border-danger" : "border-line"
+      className={`flex flex-col gap-4 rounded-xl border bg-surface p-5 shadow-1 sm:p-6 ${
+        invalid ? "border-danger" : "border-line [[data-theme=light]_&]:border-transparent"
       }`}
       data-testid={`item-${item.itemKey}`}
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
     >
-      <legend className="text-body-lg font-medium text-ink">{item.text}</legend>
+      <legend className="float-start w-full font-display text-h3 font-semibold leading-snug text-ink">
+        {item.text}
+      </legend>
       {item.required ? null : (
         <p id={`${id}-hint`} className="text-caption text-ink3">
           {item.kind === "multi" ? t("participant.answer.multi") : t("participant.answer.optional")}
@@ -102,8 +104,10 @@ export function QuestionField({
   );
 }
 
+// Scale points are round targets of at least 44px (WCAG 2.5.5); the chosen one is filled, not
+// just tinted, so the answer reads at a glance. Focus shows on the round target itself.
 const CHIP =
-  "inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-pill border px-4 text-small font-medium transition-colors duration-fast ease-quiet";
+  "inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-pill border text-body font-semibold transition-colors duration-150 ease-quiet has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus sm:h-12 sm:min-w-12";
 
 function ScaleField({
   item,
@@ -128,8 +132,8 @@ function ScaleField({
             key={n}
             className={`${CHIP} ${
               selected === n
-                ? "border-primary bg-primarySoft text-primary"
-                : "border-line bg-surface2 text-ink2"
+                ? "border-primary bg-primary text-onPrimary shadow-1"
+                : "border-line bg-surface2 text-ink2 hover:border-primary"
             }`}
           >
             <input
@@ -145,7 +149,7 @@ function ScaleField({
         ))}
       </div>
       {scale.minLabel || scale.maxLabel ? (
-        <div className="flex justify-between gap-3 text-caption text-ink3">
+        <div className="flex justify-between gap-3 text-small text-ink2">
           <span>{scale.minLabel}</span>
           <span>{scale.maxLabel}</span>
         </div>
@@ -188,15 +192,15 @@ function ChoiceField({
         return (
           <label
             key={option.value}
-            className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-md border px-4 text-body ${
+            className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-lg border-2 px-4 py-3 text-body transition-colors duration-150 ease-quiet ${
               checked
-                ? "border-primary bg-primarySoft text-ink"
-                : "border-line bg-surface2 text-ink2"
+                ? "border-primary bg-primarySoft font-medium text-ink"
+                : "border-transparent bg-surface2 text-ink2 hover:border-line"
             }`}
           >
             <input
               type={multiple ? "checkbox" : "radio"}
-              className="size-4 accent-[var(--color-primary)]"
+              className="size-5 shrink-0 accent-[var(--color-primary)]"
               name={`${item.itemKey}-option`}
               value={option.value}
               checked={checked}
@@ -233,7 +237,10 @@ export function StepProgress({
 }) {
   const percent = items === 0 ? 0 : Math.round((answered / items) * 100);
   return (
-    <div className="flex flex-col gap-2" data-testid="participant-progress">
+    <div
+      className="glass sticky top-2 z-10 flex flex-col gap-3 rounded-xl p-4 shadow-1"
+      data-testid="participant-progress"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-small font-medium text-ink" aria-live="polite">
           {t("participant.step", {
@@ -243,13 +250,28 @@ export function StepProgress({
         </p>
         <ExperimentalBadge label={t("common.experimental")} />
       </div>
+      {/* One dot per step: done, current (wide) and ahead. Decorative; the sentence above says it. */}
+      <ol aria-hidden="true" className="flex items-center gap-1.5">
+        {Array.from({ length: total }, (_, index) => (
+          <li
+            key={index}
+            className={`h-2 rounded-pill transition-all duration-300 ${
+              index + 1 === current
+                ? "w-6 bg-primary"
+                : index + 1 < current
+                  ? "w-2 bg-primary opacity-60"
+                  : "w-2 bg-line"
+            }`}
+          />
+        ))}
+      </ol>
       <div
         role="progressbar"
         aria-label={t("participant.step.progress")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className="h-1 w-full overflow-hidden rounded-pill bg-surface2"
+        className="h-1.5 w-full overflow-hidden rounded-pill bg-surface2"
       >
         <ProgressFill percent={percent} />
       </div>
@@ -267,9 +289,6 @@ function ProgressFill({ percent }: { percent: number }) {
     if (ref.current) ref.current.style.width = `${percent}%`;
   }, [percent]);
   return (
-    <div
-      ref={ref}
-      className="h-full w-0 rounded-pill bg-primary transition-[width] duration-base"
-    />
+    <div ref={ref} className="h-full w-0 rounded-pill bg-primary transition-[width] duration-500" />
   );
 }

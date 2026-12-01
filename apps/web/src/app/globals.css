@@ -88,4 +88,32 @@
   .orb-accent {
     background: radial-gradient(circle at 35% 30%, var(--effect-accent-hi), var(--color-accent-fill) 72%);
   }
+
+  /* An orb scene fades into its card. A class, not a style attribute: the CSP forbids inline style
+     attributes (`style-src-attr 'none'`, ARENA-012b). */
+  .mask-orb {
+    -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 70%);
+    mask-image: radial-gradient(circle, #000 52%, transparent 70%);
+  }
+
+  /* Loading placeholder: a quiet surface that breathes; still for reduced motion. */
+  .skeleton {
+    background: var(--color-surface-2);
+    animation: skeleton-breathe 1.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
+  }
+}
+
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
 }

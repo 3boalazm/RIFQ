@@ -25,7 +25,7 @@ export default function LockScreen() {
   }, [obscured]);
   if (!me) return <Redirect href="/login" />;
   return (
-    <Screen testID="lock-screen">
+    <Screen testID="lock-screen" brand={false}>
       <PrivacyReady />
       <Heading>{configured ? t("mobile.stealth.locked") : t("mobile.stealth.setup")}</Heading>
       <Field
