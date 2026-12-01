@@ -106,6 +106,6 @@ export function endAccount() {
   clearSession();
   deviceLock.reset();
   // The one thing kept on the device for a participant goes with the account (ADR-006).
-  clearDeviceReminder();
+  void clearDeviceReminder();
   transitionAccount(null);
 }

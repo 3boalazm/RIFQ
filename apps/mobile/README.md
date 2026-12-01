@@ -13,15 +13,15 @@ pnpm --filter mobile test     # strict contract typecheck, then Jest/RNTL
 
 For a native development session, set `EXPO_PUBLIC_API_URL` to the test API's device-reachable base URL (including `/api`) and run `pnpm --filter mobile dev`. The setting is public, not a credential; do not put tokens in it. Use only synthetic reviewer accounts and the API's mock cases. Open **Accept invite** and enter the token from the synthetic invitation URL, or open the app using its `masaha` scheme with the `/invite?token=…` route.
 
-The local app lock uses a session-only PIN. Signing out revokes the API session. Settings switches among the light, dark and OLED token palettes for the current run.
+The local app lock uses a session-only PIN: mandatory for a reviewer, optional for a participant (set it from Settings; the lock applies once it is set, D62). Signing out revokes the API session. Settings switches among the light, dark and OLED token palettes for the current run.
 
 ## Participant flow
 
-The login screen has a second way in, «ابدأ التجربة», which opens a guest participant session (`POST /auth/participant/guest`). Participant accounts (no staff role) live in the `(participant)` route group under `/participant/*`; staff accounts live in `(app)`. Each group's layout sends the other kind of account away before any screen mounts, so the two surfaces never cross. The PIN lock, the app-switcher cover and sign-out cover both groups.
+When the build sets `EXPO_PUBLIC_PARTICIPANT_SURFACE=on` (off by default, like the web's `NEXT_PUBLIC_PARTICIPANT_SURFACE`; D62), the login screen has a second way in, «ابدأ التجربة», which opens a guest participant session (`POST /auth/participant/guest`). Participant accounts (no staff role) live in the `(participant)` route group under `/participant/*`; staff accounts live in `(app)`. Each group's layout sends the other kind of account away before any screen mounts, so the two surfaces never cross. The PIN lock, the app-switcher cover and sign-out cover both groups.
 
 The screens port the web participant flow and read everything clinical from the API: the age/sex gate (`/assessment/audience`), the questionnaire (one step per section of the pinned version, saved per step), registration (email, password, six-digit code), the result (profile, plan and reasons, or the referral alone), the daily check-in and the emergency tools. Nothing clinical is written to the device; every screen reads from the API again.
 
-The personal reminder of the emergency tools is device-only and is never put in a request. `expo-secure-store` is not a dependency yet, so the text is held in memory for the running app only (gone when the app closes or the account signs out); moving it to secure storage needs that dependency added first.
+The personal reminder of the emergency tools is device-only and is never put in a request. It is kept with `expo-secure-store` (Keychain / Keystore, readable only while the device is unlocked, not in backups), bound to the account that wrote it, and deleted on sign-out (D62).
 
 Not ported from the web yet: lapse recording and the tracking history, the comparison of two attempts, exercises, library, reminders, the therapist report and shares, privacy export/delete, and the demo-code display of the mock build.
 

@@ -21,6 +21,10 @@ import Tracking from "@/app/(participant)/participant/tracking";
 import Emergency from "@/app/(participant)/participant/emergency";
 import { api, clearSession } from "@/lib/api";
 import { deviceLock } from "@/lib/lock";
+import * as participantFlag from "@/lib/participant-flag";
+// The Jest stand-in (apps/mobile/__mocks__/expo-secure-store.ts) exposes a reset for each test.
+import * as secureStoreModule from "expo-secure-store";
+const secureStore = secureStoreModule as typeof secureStoreModule & { __reset: () => void };
 import { readDeviceReminder } from "@/lib/device-reminder";
 import {
   participantApi,
@@ -247,6 +251,7 @@ beforeEach(() => {
   resetStore();
   clearSession();
   deviceLock.reset();
+  secureStore.__reset();
   jest.restoreAllMocks();
   jest.clearAllMocks();
 });
@@ -259,6 +264,14 @@ describe("entry and surface separation", () => {
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/participant"));
     expect(start).toHaveBeenCalledTimes(1);
     expect(getState().me).toEqual(guest);
+  });
+
+  it("offers no guest entry in a build without the participant switch (D62)", () => {
+    // The switch is inlined at build time (EXPO_PUBLIC_*), so the test stands in for that build.
+    jest.spyOn(participantFlag, "participantSurfaceEnabled").mockReturnValue(false);
+    render(<Login />);
+    expect(screen.queryByTestId("start-guest")).toBeNull();
+    expect(screen.getByTestId("login-submit")).toBeTruthy();
   });
 
   it("sends a new guest to the privacy notice first", async () => {
@@ -303,7 +316,15 @@ describe("entry and surface separation", () => {
     expect(screen.getByTestId("redirect").props.children).toBe("/login");
     view.unmount();
 
+    // D62: the PIN is optional for a participant. With none set, the screens open at once.
     setState({ me: guest });
+    const noPin = render(<ParticipantLayout />);
+    expect(screen.getByTestId("stack")).toBeTruthy();
+    noPin.unmount();
+
+    // Once a PIN is set, a locked app goes to the lock screen first.
+    unlock();
+    deviceLock.lock();
     const locked = render(<ParticipantLayout />);
     expect(screen.getByTestId("redirect").props.children).toBe("/lock");
     locked.unmount();
@@ -317,6 +338,12 @@ describe("entry and surface separation", () => {
     setState({ me: guest });
     render(<ParticipantLayout />);
     expect(screen.getByTestId("stack")).toBeTruthy();
+  });
+
+  it("keeps the PIN mandatory for a reviewer", () => {
+    setState({ me: reviewer });
+    render(<AppLayout />);
+    expect(screen.getByTestId("redirect").props.children).toBe("/lock");
   });
 
   it("returns a participant to the participant home after setting the PIN", () => {
@@ -760,10 +787,10 @@ describe("emergency tools", () => {
     render(<Emergency />);
     fireEvent.changeText(await screen.findByTestId("device-reminder"), reminderText);
     fireEvent.press(screen.getByTestId("device-reminder-save"));
-    expect(screen.getByTestId("device-reminder-saved")).toBeTruthy();
-    expect(readDeviceReminder(participant.accountId)).toBe(reminderText);
+    expect(await screen.findByTestId("device-reminder-saved")).toBeTruthy();
+    expect(await readDeviceReminder(participant.accountId)).toBe(reminderText);
     // Another identity on the same device never reads it.
-    expect(readDeviceReminder("someone-else")).toBe("");
+    expect(await readDeviceReminder("someone-else")).toBe("");
 
     fireEvent.press(await screen.findByTestId("use-reminder"));
     fireEvent.press(screen.getByTestId("use-before-7"));
@@ -793,12 +820,12 @@ describe("emergency tools", () => {
     fireEvent.changeText(await screen.findByTestId("device-reminder"), reminderText);
     fireEvent.press(screen.getByTestId("device-reminder-save"));
     await screen.findByTestId("use-reminder");
-    expect(readDeviceReminder(participant.accountId)).toBe(reminderText);
+    expect(await readDeviceReminder(participant.accountId)).toBe(reminderText);
     jest.spyOn(global, "fetch").mockResolvedValue(new Response("{}", { status: 401 }));
     await act(async () => {
       await expect(participantApi.streak()).rejects.toMatchObject({ status: 401 });
     });
     expect(getState().me).toBeNull();
-    expect(readDeviceReminder(participant.accountId)).toBe("");
+    await waitFor(async () => expect(await readDeviceReminder(participant.accountId)).toBe(""));
   });
 });

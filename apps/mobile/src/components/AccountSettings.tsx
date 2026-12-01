@@ -5,6 +5,7 @@ import { ThemeContext } from "@/lib/theme";
 import { deviceLock } from "@/lib/lock";
 import { api, endAccount } from "@/lib/api";
 import { useStore } from "@/lib/use-store";
+import { isParticipantAccount } from "@/lib/account";
 import {
   Body,
   Button,
@@ -59,6 +60,9 @@ export function AccountSettings({ homeHref }: { homeHref: string }) {
         <Heading level={2}>{t("mobile.stealth.title")}</Heading>
         <Body>{t("mobile.stealth.intro")}</Body>
         <Caption>{t("mobile.stealth.neutralName")}</Caption>
+        {isParticipantAccount(me) ? (
+          <Caption>{t("mobile.participant.lock.optional")}</Caption>
+        ) : null}
         <Button
           label={t("mobile.stealth.enable")}
           testID="lock-now"

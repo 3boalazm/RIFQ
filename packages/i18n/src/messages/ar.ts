@@ -36,7 +36,9 @@ export const ar: Record<string, string> = {
   "mobile.participant.start": "ابدأ التجربة",
   "mobile.participant.start.body": "تبدأ زائراً بلا حساب، وتسجّل بريدك لاحقاً لعرض النتيجة.",
   "mobile.participant.reminder.deviceOnly":
-    "يبقى هذا النص على جهازك فقط ولا يُرسل إلى الخادم. في هذه النسخة يُمحى عند إغلاق التطبيق أو عند الخروج.",
+    "يبقى هذا النص على جهازك فقط، في التخزين الآمن، ولا يُرسل إلى الخادم. يُمحى عند الخروج من الحساب.",
+  "mobile.participant.lock.optional":
+    "القفل برمز اختياري لحسابك: فعّله إن كان غيرك يستخدم هذا الجهاز.",
 
   "app.title": "رِفق",
   "app.tagline": "مساحة هادئة وخطة واضحة",

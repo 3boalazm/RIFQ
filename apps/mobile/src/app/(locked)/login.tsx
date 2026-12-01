@@ -1,3 +1,4 @@
+import { participantSurfaceEnabled } from "@/lib/participant-flag";
 import { PrivacyReady } from "@/components/PrivacyReady";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -132,15 +133,17 @@ export default function LoginScreen() {
           onPress={() => void submit()}
         />
       </Card>
-      <Card>
-        <Body>{t("mobile.participant.start.body")}</Body>
-        <Button
-          label={t("mobile.participant.start")}
-          testID="start-guest"
-          disabled={busy}
-          onPress={() => void startGuest()}
-        />
-      </Card>
+      {participantSurfaceEnabled() ? (
+        <Card>
+          <Body>{t("mobile.participant.start.body")}</Body>
+          <Button
+            label={t("mobile.participant.start")}
+            testID="start-guest"
+            disabled={busy}
+            onPress={() => void startGuest()}
+          />
+        </Card>
+      ) : null}
       <Button
         label={t("invite.accept.title")}
         variant="secondary"
