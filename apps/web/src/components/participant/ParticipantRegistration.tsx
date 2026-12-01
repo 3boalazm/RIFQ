@@ -214,7 +214,7 @@ export function ParticipantRegistration() {
           />
         </span>
       </div>
-      <h1 ref={focusRef} tabIndex={-1} className="font-display text-h1 font-bold">
+      <h1 ref={focusRef} tabIndex={-1} className="font-display text-h1 font-bold outline-none">
         {stage === "register"
           ? t("participant.registration.title")
           : t("participant.registration.codeTitle")}

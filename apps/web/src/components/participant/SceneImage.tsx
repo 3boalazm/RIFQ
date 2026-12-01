@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FillImage } from "@/components/ui/FillImage";
 
 /**
  * A decorative scene for a card (D58): nature, texture or abstract light, never people. Purely
@@ -20,12 +20,8 @@ export function SceneImage({
       aria-hidden="true"
       className={`relative w-full overflow-hidden ${orb ? "mask-orb" : "rounded-lg"} ${className}`}
     >
-      <Image
+      <FillImage
         src={src}
-        alt=""
-        fill
-        unoptimized
-        sizes="(max-width: 768px) 100vw, 640px"
         className={`${orb ? "object-contain" : "object-cover [[data-theme=dark]_&]:brightness-75 [[data-theme=oled]_&]:brightness-[.65]"}`}
       />
     </div>

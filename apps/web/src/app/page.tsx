@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FillImage } from "@/components/ui/FillImage";
 import Link from "next/link";
 import { ReviewBanner } from "@/components/shell/ReviewBanner";
 import { t } from "@/lib/copy";
@@ -65,19 +65,19 @@ export default function Landing() {
         <nav aria-label={t("participant.nav.bar")} className="flex items-center gap-1">
           <a
             href="#how"
-            className="hidden rounded-pill px-3 py-2 text-small font-medium text-ink2 hover:bg-surface2 sm:inline-block"
+            className="hidden min-h-[44px] items-center rounded-pill px-3 text-small font-medium text-ink2 hover:bg-surface2 sm:inline-flex"
           >
             {t("landing.nav.how")}
           </a>
           <a
             href="#privacy"
-            className="hidden rounded-pill px-3 py-2 text-small font-medium text-ink2 hover:bg-surface2 sm:inline-block"
+            className="hidden min-h-[44px] items-center rounded-pill px-3 text-small font-medium text-ink2 hover:bg-surface2 sm:inline-flex"
           >
             {t("landing.nav.privacy")}
           </a>
           <Link
             href="/login"
-            className="rounded-pill bg-ink px-4 py-2 text-small font-semibold text-bg hover:opacity-90"
+            className="inline-flex min-h-[44px] items-center rounded-pill bg-ink px-5 text-small font-semibold text-bg hover:opacity-90"
           >
             {t("landing.nav.signIn")}
           </Link>
@@ -128,13 +128,9 @@ export default function Landing() {
             </div>
           </div>
           <div className="relative h-[340px] overflow-hidden rounded-xl bg-surface2 sm:h-[420px]">
-            <Image
+            <FillImage
               src="/images/hero-dawn.webp"
-              alt=""
-              fill
               priority
-              unoptimized
-              sizes="(max-width: 1024px) 100vw, 600px"
               className="object-cover [[data-theme=dark]_&]:brightness-75"
             />
             <span className="glass absolute bottom-5 start-5 flex h-12 items-center gap-2 rounded-pill pe-4 ps-2">
@@ -184,12 +180,8 @@ export default function Landing() {
                   aria-hidden="true"
                   className={`relative h-40 overflow-hidden ${scene.orb ? "mask-orb" : "rounded-lg"}`}
                 >
-                  <Image
+                  <FillImage
                     src={scene.src}
-                    alt=""
-                    fill
-                    unoptimized
-                    sizes="(max-width: 640px) 100vw, 300px"
                     className={scene.orb ? "object-contain" : "object-cover"}
                   />
                 </div>

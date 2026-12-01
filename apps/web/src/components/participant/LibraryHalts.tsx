@@ -15,7 +15,7 @@ export function LibraryGuest() {
     <Card data-testid="library-guest">
       <p className="text-body text-ink2">{t("library.guest")}</p>
       <Link
-        className="mt-3 inline-flex min-h-[44px] items-center font-semibold text-primary underline"
+        className="mt-4 inline-flex min-h-[48px] items-center rounded-pill bg-primary px-6 font-semibold text-onPrimary"
         href="/participant/register"
       >
         {t("library.register")}

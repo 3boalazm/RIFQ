@@ -125,7 +125,7 @@ function ScaleField({
   const selected = typeof value === "number" ? value : undefined;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex w-fit max-w-full flex-col gap-2">
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={item.text}>
         {values.map((n) => (
           <label
@@ -238,9 +238,15 @@ export function StepProgress({
   const percent = items === 0 ? 0 : Math.round((answered / items) * 100);
   return (
     <div
-      className="glass sticky top-2 z-10 flex flex-col gap-3 rounded-xl p-4 shadow-1"
+      className="glass sticky top-12 z-10 flex flex-col gap-3 rounded-xl p-4 shadow-1"
       data-testid="participant-progress"
     >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-display text-h3 font-bold text-ink">
+          {t("participant.attempt.title")}
+        </h1>
+        <ExperimentalBadge label={t("common.experimental")} />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-small font-medium text-ink" aria-live="polite">
           {t("participant.step", {
@@ -248,7 +254,6 @@ export function StepProgress({
             total: formatNumber(total, "ar"),
           })}
         </p>
-        <ExperimentalBadge label={t("common.experimental")} />
       </div>
       {/* One dot per step: done, current (wide) and ahead. Decorative; the sentence above says it. */}
       <ol aria-hidden="true" className="flex items-center gap-1.5">

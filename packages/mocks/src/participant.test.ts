@@ -895,3 +895,169 @@ describe("participant mock API — absent unless the build asks for it", () => {
     }
   });
 });
+
+describe("participant mock API — recovery-plan progress (contract 0.16.0-draft, ARENA-013)", () => {
+  useMock();
+
+  type Plan = {
+    attemptId: string;
+    phases: {
+      phase: number;
+      items: {
+        phase: number;
+        itemIndex: number;
+        text: string;
+        status: string;
+        updatedAt: string;
+      }[];
+      progress: { total: number; done: number; skipped: number; pending: number };
+    }[];
+    progress: { total: number; done: number; skipped: number; pending: number };
+  };
+  const itemPath = (attemptId: string, phase: number | string, itemIndex: number | string) =>
+    `/assessment/attempts/${attemptId}/plan/items/${phase}/${itemIndex}`;
+
+  async function selfGuided() {
+    await signIn();
+    await acceptNotice();
+    const attempt = await startedAttempt();
+    const submitted = await submitCompleteAnswers(attempt.attemptId);
+    expect(submitted.body.pathwayState).toBe("SELF_GUIDED");
+    return {
+      attempt,
+      result: submitted.body as { plan: { phase: number; items: { text: string }[] }[] },
+    };
+  }
+
+  it("reads the current plan in the result's own order and wording, all pending, uncached", async () => {
+    const { attempt, result } = await selfGuided();
+    const response = await fetch(url("/assessment/plan"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const plan = (await response.json()) as Plan;
+    expect(conforms("ParticipantPlan", plan)).toBe(true);
+    expect(plan.attemptId).toBe(attempt.attemptId);
+    expect(plan.phases.map((phase) => phase.items.map((item) => item.text))).toEqual(
+      result.plan.map((phase) => phase.items.map((item) => item.text)),
+    );
+    // Never the item `source`: it can name a rule.
+    expect(JSON.stringify(plan)).not.toContain("source");
+    const total = plan.phases.reduce((sum, phase) => sum + phase.items.length, 0);
+    expect(total).toBeGreaterThan(0);
+    expect(plan.progress).toEqual({ total, done: 0, skipped: 0, pending: total });
+  });
+
+  it("sets one item, answers with the whole plan, is idempotent, and can be undone", async () => {
+    const { attempt } = await selfGuided();
+    const before = (await get("/assessment/plan")).body as Plan;
+    const item = before.phases.find((phase) => phase.items.length > 0)!.items[0]!;
+
+    const done = await send("PUT", itemPath(attempt.attemptId, item.phase, item.itemIndex), {
+      status: "done",
+    });
+    expect(done.status).toBe(200);
+    expect(done.headers.get("cache-control")).toBe("no-store");
+    expect(conforms("ParticipantPlan", done.body)).toBe(true);
+    const after = done.body as Plan;
+    expect(after.progress.done).toBe(1);
+    expect(after.progress.pending).toBe(before.progress.total - 1);
+    const saved = after.phases
+      .find((phase) => phase.phase === item.phase)!
+      .items.find((candidate) => candidate.itemIndex === item.itemIndex)!;
+    expect(saved.status).toBe("done");
+
+    // The same status again writes nothing: `updatedAt` does not move.
+    const again = await send("PUT", itemPath(attempt.attemptId, item.phase, item.itemIndex), {
+      status: "done",
+    });
+    expect(again.status).toBe(200);
+    expect(again.body).toEqual(done.body);
+
+    const skipped = await send("PUT", itemPath(attempt.attemptId, item.phase, item.itemIndex), {
+      status: "skipped",
+    });
+    expect((skipped.body as Plan).progress).toMatchObject({ done: 0, skipped: 1 });
+    const undone = await send("PUT", itemPath(attempt.attemptId, item.phase, item.itemIndex), {
+      status: "pending",
+    });
+    expect((undone.body as Plan).progress).toEqual(before.progress);
+    expect((await get("/assessment/plan")).body).toEqual(undone.body);
+  });
+
+  it("refuses a bad body with 400 naming the field, and unknown items or attempts with 404", async () => {
+    const { attempt } = await selfGuided();
+    for (const body of [{}, { status: "started" }, { status: "done", note: "x" }]) {
+      const refused = await send("PUT", itemPath(attempt.attemptId, 0, 0), body);
+      expect(refused.status).toBe(400);
+      expect(JSON.stringify(refused.body)).not.toContain("started");
+    }
+    for (const [phase, index] of [
+      [9, 0],
+      [0, 99],
+      ["x", 0],
+      [0, "1.5"],
+      [0, "-1"],
+    ] as const) {
+      expect(
+        (await send("PUT", itemPath(attempt.attemptId, phase, index), { status: "done" })).status,
+      ).toBe(404);
+    }
+    expect(
+      (await send("PUT", itemPath("participant-attempt-999", 0, 0), { status: "done" })).status,
+    ).toBe(404);
+    // Nothing above wrote anything.
+    expect(((await get("/assessment/plan")).body as Plan).progress.done).toBe(0);
+  });
+
+  it("answers 404 with no submitted attempt and gates like the rest of the block", async () => {
+    expect((await get("/assessment/plan")).status).toBe(401);
+    await signIn();
+    expect((await get("/assessment/plan")).body).toMatchObject({ code: "CONSENT_VERSION_STALE" });
+    await acceptNotice();
+    expect((await get("/assessment/plan")).status).toBe(404);
+  });
+
+  it("serves no plan during a referral: 409 PATHWAY_REFERRAL_ACTIVE on the read and the write", async () => {
+    await signIn();
+    await acceptNotice();
+    const attempt = await startedAttempt();
+    const items = await itemsOf(attempt.attemptId);
+    const answers = answersFor(items).map((answer) =>
+      answer.itemKey === "multi.sx" ? { ...answer, value: ["e3"] } : answer,
+    );
+    await send("PUT", `/assessment/attempts/${attempt.attemptId}/items`, { answers });
+    const submitted = await send("POST", `/assessment/attempts/${attempt.attemptId}/submit`, {});
+    expect(submitted.body.pathwayState).toBe("REFERRAL_ACTIVE");
+
+    const read = await get("/assessment/plan");
+    expect(read.status).toBe(409);
+    expect(read.body).toMatchObject({ code: "PATHWAY_REFERRAL_ACTIVE" });
+    const write = await send("PUT", itemPath(attempt.attemptId, 0, 0), { status: "done" });
+    expect(write.status).toBe(409);
+    expect(write.body).toMatchObject({ code: "PATHWAY_REFERRAL_ACTIVE" });
+  });
+
+  it("makes the earlier plan read-only after a reassessment submit: 409 PLAN_NOT_CURRENT", async () => {
+    const { attempt } = await selfGuided();
+    const first = (await get("/assessment/plan")).body as Plan;
+    const item = first.phases.find((phase) => phase.items.length > 0)!.items[0]!;
+    await send("PUT", itemPath(attempt.attemptId, item.phase, item.itemIndex), { status: "done" });
+
+    // An in-progress reassessment does not change the current plan; its submit does.
+    const reassessment = await send("POST", "/assessment/reassessments", {});
+    expect(reassessment.status).toBe(201);
+    expect(((await get("/assessment/plan")).body as Plan).attemptId).toBe(attempt.attemptId);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect((await submitCompleteAnswers(reassessment.body.attemptId)).status).toBe(200);
+
+    const current = (await get("/assessment/plan")).body as Plan;
+    expect(current.attemptId).toBe(reassessment.body.attemptId);
+    // No status carries over (D55-3): the new plan starts all pending.
+    expect(current.progress.done).toBe(0);
+    const stale = await send("PUT", itemPath(attempt.attemptId, item.phase, item.itemIndex), {
+      status: "skipped",
+    });
+    expect(stale.status).toBe(409);
+    expect(stale.body).toMatchObject({ code: "PLAN_NOT_CURRENT" });
+  });
+});

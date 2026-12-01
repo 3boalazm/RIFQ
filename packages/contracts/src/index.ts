@@ -116,7 +116,7 @@ export const PERMISSIONS: readonly Permission[] = [
 ];
 
 /** Contract version implemented by this package. Keep in sync with the OpenAPI `info.version`. */
-export const CONTRACT_VERSION = "0.16.0-draft";
+export const CONTRACT_VERSION = "0.17.0-draft";
 
 /** Error thrown for any non-2xx API response. Mirrors RFC 9457 problem details. */
 export class ApiError extends Error {
@@ -182,6 +182,12 @@ async function toProblem(status: number, res: { text(): Promise<string> }): Prom
       status: parsed.status ?? status,
       ...(parsed.detail ? { detail: parsed.detail } : {}),
       ...(parsed.code ? { code: parsed.code } : {}),
+      // The typed 409/422 bodies name the items they refuse (ATTEMPT_INCOMPLETE, ANSWER_REJECTED):
+      // item keys only, never a submitted value. Dropping them left the screen with nothing to mark.
+      ...(Array.isArray(parsed.items) &&
+      parsed.items.every((item): item is string => typeof item === "string")
+        ? { items: parsed.items }
+        : {}),
     } as Problem;
   } catch {
     return FALLBACK_PROBLEM(status);

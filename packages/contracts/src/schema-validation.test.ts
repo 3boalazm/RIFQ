@@ -1871,3 +1871,101 @@ describe("0.16.0-draft: recovery-plan progress (D55)", () => {
     expect(block).toContain("No free text, note, reason or time is accepted or stored");
   });
 });
+
+describe("0.17.0-draft: password reset and change (D61, ARENA-014)", () => {
+  type Op = { operationId: string; security?: unknown[]; responses: Record<string, unknown> };
+  const source = readFileSync(
+    path.join(__dirname, "..", "..", "..", "contracts", "openapi", "masaha-v0.yaml"),
+    "utf8",
+  );
+  const full = parse(source) as { paths: Record<string, Record<string, Op>> };
+  const json = (value: unknown) => JSON.stringify(value);
+  const forgot = full.paths["/auth/password/forgot"]!.post!;
+  const reset = full.paths["/auth/password/reset"]!.post!;
+  const change = full.paths["/auth/password"]!.put!;
+  const problem = { type: "about:blank", title: "t", status: 422 };
+  const password = "a sufficiently long password";
+
+  it("names the three operations; the two for a locked-out person need no session", () => {
+    expect(forgot.operationId).toBe("requestPasswordReset");
+    expect(reset.operationId).toBe("resetPassword");
+    expect(change.operationId).toBe("changePassword");
+    expect(forgot.security).toEqual([]);
+    expect(reset.security).toEqual([]);
+    expect(change.security).toBeUndefined();
+    expect(Object.keys(forgot.responses).sort()).toEqual(["202", "422", "429", "503"]);
+    expect(Object.keys(reset.responses).sort()).toEqual(["204", "410", "422", "429", "503"]);
+    expect(Object.keys(change.responses).sort()).toEqual([
+      "200",
+      "401",
+      "403",
+      "422",
+      "429",
+      "503",
+    ]);
+  });
+
+  it("answers the request the same way for every address and never returns the address", () => {
+    const pending = { expiresAt: "2026-12-01T10:15:00Z", resendAfter: "2026-12-01T10:01:00Z" };
+    expect(validator("PasswordResetPending")(pending)).toBe(true);
+    // No masked address, no "exists" flag: anything beyond the two times is refused.
+    expect(validator("PasswordResetPending")({ ...pending, emailMasked: "a***@e***.com" })).toBe(
+      false,
+    );
+    expect(validator("PasswordResetPending")({ ...pending, exists: true })).toBe(false);
+    expect(validator("PasswordResetRequest")({ email: "a@example.invalid" })).toBe(true);
+    expect(validator("PasswordResetRequest")({ email: "a@example.invalid", name: "x" })).toBe(
+      false,
+    );
+    expect(json(forgot.responses["429"])).toContain("VerificationLocked");
+  });
+
+  it("takes a six-digit code and a policy-length password, and nothing else", () => {
+    const input = { email: "a@example.invalid", code: "123456", newPassword: password };
+    expect(validator("PasswordResetInput")(input)).toBe(true);
+    expect(validator("PasswordResetInput")({ ...input, code: "12345" })).toBe(false);
+    expect(validator("PasswordResetInput")({ ...input, code: "12345a" })).toBe(false);
+    expect(validator("PasswordResetInput")({ ...input, newPassword: "short" })).toBe(false);
+    expect(validator("PasswordResetInput")({ ...input, signIn: true })).toBe(false);
+    expect(validator("PasswordChangeInput")({ currentPassword: "x", newPassword: password })).toBe(
+      true,
+    );
+    expect(validator("PasswordChangeInput")({ newPassword: password })).toBe(false);
+  });
+
+  it("types the wrong-code, expired and guest refusals", () => {
+    const invalid = { ...problem, code: "PASSWORD_RESET_CODE_INVALID", attemptsLeft: 4 };
+    expect(validator("PasswordResetCodeInvalidProblem")(invalid)).toBe(true);
+    expect(validator("PasswordResetCodeInvalidProblem")({ ...invalid, attemptsLeft: 0 })).toBe(
+      false,
+    );
+    expect(
+      validator("PasswordResetCodeInvalidProblem")({
+        ...problem,
+        code: "PASSWORD_RESET_CODE_INVALID",
+      }),
+    ).toBe(false);
+    expect(
+      validator("PasswordResetCodeExpiredProblem")({
+        ...problem,
+        code: "PASSWORD_RESET_CODE_EXPIRED",
+      }),
+    ).toBe(true);
+    expect(validator("NotRegisteredProblem")({ ...problem, code: "NOT_REGISTERED" })).toBe(true);
+    expect(json(change.responses["403"])).toContain("PasswordIncorrectProblem");
+    expect(json(reset.responses["422"])).toContain("PasswordResetCodeInvalidProblem");
+  });
+
+  it("states the block rules the implementation depends on", () => {
+    const block = source.slice(
+      source.indexOf("Password reset and change (ARENA-014"),
+      source.indexOf("  /auth/password/forgot:"),
+    );
+    expect(block).toContain("No email-existence signal");
+    expect(block).toContain("neither is ever accepted for the other");
+    expect(block).toContain("revokes every session of the account");
+    expect(block).toContain("resetPassword does not sign in");
+    expect(block).toContain("Never\n  #   the code, the address in clear, or either password");
+    expect(block).toContain("`Cache-Control: no-store`");
+  });
+});

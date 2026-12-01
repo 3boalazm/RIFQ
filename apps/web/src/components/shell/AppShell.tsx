@@ -31,7 +31,10 @@ export function AppShell({ me, children }: { me: Me | null; children: React.Reac
   return (
     <div className="mx-auto flex min-h-dvh max-w-content flex-col gap-4 px-4 py-4 sm:px-6">
       <header className="glass flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2 shadow-1 sm:rounded-pill">
-        <Link href="/cases" className="flex items-center gap-2 font-display text-h3 font-bold text-ink">
+        <Link
+          href="/cases"
+          className="flex min-h-[44px] items-center gap-2 font-display text-h3 font-bold text-ink"
+        >
           <span aria-hidden="true" className="orb-primary inline-block h-7 w-7 rounded-pill" />
           {t("app.title")}
         </Link>
@@ -43,7 +46,7 @@ export function AppShell({ me, children }: { me: Me | null; children: React.Reac
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-pill px-4 py-2 text-small font-medium ${
+                className={`inline-flex min-h-[44px] items-center rounded-pill px-4 text-small font-medium ${
                   active ? "bg-primarySoft text-primary" : "text-ink2 hover:bg-surface2"
                 }`}
               >

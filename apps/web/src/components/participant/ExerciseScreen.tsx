@@ -169,11 +169,13 @@ export function ExerciseScreen({ me }: { me: Me }) {
               <p className="mt-2 text-small text-ink3">{t("exercises.awaiting")}</p>
             ) : (
               <>
-                <ol className="mt-3 list-decimal space-y-2 ps-6 text-body text-ink2">
-                  {item.steps.map((step, index) => (
-                    <li key={`${item.key}-${index}`}>{step.text ?? t("exercises.awaiting")}</li>
-                  ))}
-                </ol>
+                {selected === item.key ? null : (
+                  <ol className="mt-3 list-decimal space-y-2 ps-6 text-body text-ink2">
+                    {item.steps.map((step, index) => (
+                      <li key={`${item.key}-${index}`}>{step.text ?? t("exercises.awaiting")}</li>
+                    ))}
+                  </ol>
+                )}
                 {selected === item.key ? (
                   <div className="mt-4">
                     {seconds !== null && (
@@ -205,9 +207,14 @@ export function ExerciseScreen({ me }: { me: Me }) {
                         </label>
                       ))}
                     </fieldset>
-                    <Button className="mt-4" disabled={saving} onClick={() => void save()}>
-                      {saving ? t("common.loading") : t("exercises.save")}
-                    </Button>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <Button disabled={saving} onClick={() => void save()}>
+                        {saving ? t("common.loading") : t("exercises.save")}
+                      </Button>
+                      <Button variant="secondary" disabled={saving} onClick={reset}>
+                        {t("common.cancel")}
+                      </Button>
+                    </div>
                   </div>
                 ) : (
                   <Button className="mt-4" onClick={() => begin(item.key, item.timerSeconds)}>

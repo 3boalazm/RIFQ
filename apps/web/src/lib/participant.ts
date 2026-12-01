@@ -87,6 +87,20 @@ export const participantApi = {
     api.request<ParticipantResult>(`/assessment/attempts/${encodeURIComponent(attemptId)}/result`),
   reassess: (): Promise<AssessmentAttemptDetail> =>
     api.request<AssessmentAttemptDetail>("/assessment/reassessments", { method: "POST" }),
+  /** The current plan with each item's status and the counts (0.16.0-draft). */
+  plan: (): Promise<Schemas["ParticipantPlan"]> =>
+    api.request<Schemas["ParticipantPlan"]>("/assessment/plan"),
+  /** Sets one item's status; the answer is the whole plan, which replaces the screen's copy. */
+  setPlanItem: (
+    attemptId: string,
+    phase: number,
+    itemIndex: number,
+    status: Schemas["PlanItemStatus"],
+  ): Promise<Schemas["ParticipantPlan"]> =>
+    api.request<Schemas["ParticipantPlan"]>(
+      `/assessment/attempts/${encodeURIComponent(attemptId)}/plan/items/${phase}/${itemIndex}`,
+      { method: PUT, body: { status } },
+    ),
 };
 
 /**

@@ -242,6 +242,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a password-reset code by email (block rules). Answers 202 with the same body for
+         *     every well-formed address, whether or not an account exists. Check order: 422 (email) → 429
+         *     VERIFICATION_LOCKED (abuse limits, before any lookup) → 503 EMAIL_UNAVAILABLE → 202.
+         */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a new password with the code sent by requestPasswordReset (block rules). On success the
+         *     password is replaced, the code is burned and every session of the account is revoked; no
+         *     session is opened. Check order: 422 (fields) → 429 VERIFICATION_LOCKED (budget exhausted) →
+         *     410 PASSWORD_RESET_CODE_EXPIRED → a wrong code, or any code for an address with no pending
+         *     reset: 422 PASSWORD_RESET_CODE_INVALID with `attemptsLeft` for wrong entries 1–4, 429
+         *     VERIFICATION_LOCKED on the 5th (code burned) → 204.
+         */
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change the caller's own password (block rules). Every OTHER session of the account is
+         *     revoked and this one is rotated (new cookie and CSRF token). Check order: 401 → 403
+         *     PERMISSION_DENIED (CSRF) → 403 NOT_REGISTERED (a guest has no password) → 422 (fields, or
+         *     the new password equals the current one) → 429 RATE_LIMITED (wrong current passwords, the
+         *     account-deletion budget) → 403 PASSWORD_INCORRECT (counted) → 200.
+         */
+        put: operations["changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -2245,6 +2313,44 @@ export interface components {
             /** @constant */
             code: "ATTEMPT_NOT_SUBMITTED";
         };
+        PasswordResetRequest: {
+            /** Format: email */
+            email: string;
+        };
+        /** @description The same answer for every well-formed address (no email-existence signal, ARENA-014). */
+        PasswordResetPending: {
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            resendAfter: string;
+        };
+        PasswordResetInput: {
+            /** Format: email */
+            email: string;
+            code: string;
+            /** @description same policy as invite acceptance */
+            newPassword: string;
+        };
+        PasswordChangeInput: {
+            currentPassword: string;
+            /** @description same policy as invite acceptance; must differ from the current one */
+            newPassword: string;
+        };
+        PasswordResetCodeExpiredProblem: components["schemas"]["Problem"] & {
+            /** @constant */
+            code: "PASSWORD_RESET_CODE_EXPIRED";
+        };
+        /** @description A wrong code, or any code for an address with no pending reset (the two are indistinguishable). */
+        PasswordResetCodeInvalidProblem: components["schemas"]["Problem"] & {
+            /** @constant */
+            code: "PASSWORD_RESET_CODE_INVALID";
+            attemptsLeft: number;
+        };
+        /** @description The caller is a guest (no email, no password), so there is no password to change. */
+        NotRegisteredProblem: components["schemas"]["Problem"] & {
+            /** @constant */
+            code: "NOT_REGISTERED";
+        };
         ParticipantRegistration: {
             /** Format: email */
             email: string;
@@ -3561,6 +3667,130 @@ export interface operations {
                     "application/problem+json": components["schemas"]["EmailUnavailableProblem"] | components["schemas"]["ServiceNotReadyProblem"];
                 };
             };
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description accepted; a code was sent if the address has an account with a password */
+            202: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordResetPending"];
+                };
+            };
+            422: components["responses"]["Problem"];
+            429: components["responses"]["VerificationLocked"];
+            /** @description EMAIL_UNAVAILABLE (no mail transport configured; nothing stored), or SERVICE_NOT_READY (the readiness gate, before every other gate; nothing stored) */
+            503: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["EmailUnavailableProblem"] | components["schemas"]["ServiceNotReadyProblem"];
+                };
+            };
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description carries the new password — never logged, traced or echoed */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetInput"];
+            };
+        };
+        responses: {
+            /** @description password replaced; every session of the account revoked */
+            204: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PASSWORD_RESET_CODE_EXPIRED */
+            410: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["PasswordResetCodeExpiredProblem"];
+                };
+            };
+            /** @description PASSWORD_RESET_CODE_INVALID, or a field that fails the schema or the password policy (fields named, values never echoed) */
+            422: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["PasswordResetCodeInvalidProblem"] | components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["VerificationLocked"];
+            503: components["responses"]["ServiceNotReady"];
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description carries both passwords — never logged, traced or echoed */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeInput"];
+            };
+        };
+        responses: {
+            /** @description changed; other sessions revoked, this session rotated */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            /** @description PERMISSION_DENIED (CSRF), NOT_REGISTERED (guest) or PASSWORD_INCORRECT — nothing changed, never cached */
+            403: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["PermissionDeniedProblem"] | components["schemas"]["NotRegisteredProblem"] | components["schemas"]["PasswordIncorrectProblem"];
+                };
+            };
+            422: components["responses"]["Problem"];
+            429: components["responses"]["PrivacyRateLimited"];
+            503: components["responses"]["ServiceNotReady"];
         };
     };
     getMe: {

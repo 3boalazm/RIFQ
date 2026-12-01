@@ -186,6 +186,7 @@ function CompareScreen({ me }: { me: Me }) {
               result={comparison.latest}
               label={t("participant.compare.latest")}
               slot="latest"
+              baseline={comparison.previous}
             />
           </div>
           <RulesDiff previous={comparison.previous} latest={comparison.latest} />
@@ -204,15 +205,20 @@ function AttemptColumn({
   result,
   label,
   slot,
+  baseline,
 }: {
   result: ParticipantResult;
   label: string;
   slot: "previous" | "latest";
+  /** The earlier attempt: the latest column shows each score's change from it. */
+  baseline?: ParticipantResult;
 }) {
   if (result.pathwayState !== "SELF_GUIDED") return null;
   const scores = result.scores ?? {};
   const latest = slot === "latest";
-  const figures = [
+  // The change is plain arithmetic on the two attempts' own numbers: no colour, no verdict.
+  const before = baseline?.pathwayState === "SELF_GUIDED" ? (baseline.scores ?? {}) : null;
+  const figures: { key: string; label: string; value: string; delta?: number }[] = [
     {
       key: "distressSource",
       label: t("result.distressSource"),
@@ -222,6 +228,7 @@ function AttemptColumn({
       key,
       label: title,
       value: formatNumber(scores[key] ?? 0, "ar"),
+      ...(before && key in before ? { delta: (scores[key] ?? 0) - (before[key] ?? 0) } : {}),
     })),
   ];
 
@@ -257,7 +264,21 @@ function AttemptColumn({
             className="flex items-center justify-between gap-3 border-b border-line py-2 last:border-b-0"
           >
             <dt className="text-ink2">{figure.label}</dt>
-            <dd className="numeric font-semibold text-ink">{figure.value}</dd>
+            <dd className="numeric flex items-center gap-2 font-semibold text-ink">
+              {figure.delta ? (
+                <span
+                  dir="ltr"
+                  className="rounded-pill bg-surface2 px-2 py-0.5 text-caption font-medium text-ink2"
+                  title={t("participant.compare.delta")}
+                  data-testid="compare-delta"
+                >
+                  <span className="sr-only">{t("participant.compare.delta")} </span>
+                  {figure.delta > 0 ? "+" : "−"}
+                  {formatNumber(Math.abs(figure.delta), "ar")}
+                </span>
+              ) : null}
+              {figure.value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -297,12 +318,13 @@ function RulesDiff({
             {added.map((rule) => (
               <li
                 key={rule.ruleId}
-                className="rounded-md border-s-4 border-primary bg-surface2 p-3 text-body text-ink2"
+                className="flex flex-wrap items-center gap-2 rounded-md border-s-4 border-primary bg-surface2 p-3 text-body text-ink2"
               >
-                <span dir="ltr" className="me-2 text-caption text-ink3">
+                <span dir="ltr" className="text-caption text-ink3">
                   {rule.ruleId}
                 </span>
-                {rule.title} <ExperimentalBadge label={t("common.experimental")} />
+                <span>{rule.title}</span>
+                <ExperimentalBadge label={t("common.experimental")} />
               </li>
             ))}
           </ul>
@@ -315,12 +337,13 @@ function RulesDiff({
             {removed.map((rule) => (
               <li
                 key={rule.ruleId}
-                className="rounded-md border-s-4 border-line bg-surface2 p-3 text-body text-ink2"
+                className="flex flex-wrap items-center gap-2 rounded-md border-s-4 border-line bg-surface2 p-3 text-body text-ink2"
               >
-                <span dir="ltr" className="me-2 text-caption text-ink3">
+                <span dir="ltr" className="text-caption text-ink3">
                   {rule.ruleId}
                 </span>
-                {rule.title} <ExperimentalBadge label={t("common.experimental")} />
+                <span>{rule.title}</span>
+                <ExperimentalBadge label={t("common.experimental")} />
               </li>
             ))}
           </ul>

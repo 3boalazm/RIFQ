@@ -37,7 +37,7 @@ export function ThemeSwitch() {
           type="button"
           aria-pressed={theme === option}
           onClick={() => choose(option)}
-          className={`rounded-pill px-2 py-1 text-caption font-medium sm:px-3 ${
+          className={`min-h-[36px] rounded-pill px-1.5 text-caption font-medium sm:min-h-[44px] sm:px-3 ${
             theme === option ? "bg-primary text-onPrimary" : "text-ink2"
           }`}
         >

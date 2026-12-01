@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { Me, components } from "@masaha/contracts";
 import { ParticipantShell, icon } from "@/components/participant/ParticipantShell";
 import { LibraryGuest, LibraryHaltView } from "@/components/participant/LibraryHalts";
+import { NextArticle } from "@/components/participant/NextArticle";
 import { Button } from "@/components/ui/Button";
 import { Card, ExperimentalBadge, Loading } from "@/components/ui/Fields";
 import { ApiError, api } from "@/lib/api";
@@ -223,6 +224,7 @@ export function ArticleReaderScreen({ me, articleKey }: { me: Me; articleKey: st
               ),
             )}
           </div>
+          {read === "recorded" ? <NextArticle currentKey={article.key} /> : null}
           <hr className="border-line" />
           <Link
             href="/participant/library"

@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
+import { FillImage } from "@/components/ui/FillImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CheckIn, Me, StreakSummary } from "@masaha/contracts";
 import { DailyArticleCard } from "@/components/participant/DailyArticleCard";
 import { ICONS, icon } from "@/components/participant/ParticipantShell";
 import { ReminderBanner } from "@/components/participant/ReminderBanner";
+import { WelcomeTour } from "@/components/participant/WelcomeTour";
 import { Card } from "@/components/ui/Fields";
 import { api } from "@/lib/api";
 import { t } from "@/lib/copy";
@@ -55,6 +56,8 @@ export function HomeDashboard({ me, children }: { me: Me; children?: React.React
         <h1 className="font-display text-h1 font-bold leading-tight text-ink">{t("home.title")}</h1>
       </header>
 
+      <WelcomeTour />
+
       {/* Desktop: the hero beside the two day cards; phones stack them. */}
       <div
         className={`grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 ${
@@ -66,13 +69,9 @@ export function HomeDashboard({ me, children }: { me: Me; children?: React.React
           aria-labelledby="home-hero-title"
           className="relative h-[180px] overflow-hidden rounded-xl bg-surface2 sm:h-[220px] lg:h-auto lg:min-h-[320px]"
         >
-          <Image
+          <FillImage
             src="/images/hero-dawn.webp"
-            alt=""
-            fill
             priority
-            unoptimized
-            sizes="(max-width: 768px) 100vw, 900px"
             className="object-cover [[data-theme=dark]_&]:brightness-[.45] [[data-theme=oled]_&]:brightness-[.4]"
           />
           <div className="absolute start-5 top-5 flex flex-col gap-3">
@@ -158,7 +157,7 @@ export function HomeDashboard({ me, children }: { me: Me; children?: React.React
           { href: "/participant/tracking", label: t("home.shortcut.tracking"), d: ICONS.tracking },
           { href: "/participant/exercises", label: t("home.shortcut.exercises"), d: ICONS.leaf },
           { href: "/participant/library", label: t("home.shortcut.library"), d: ICONS.book },
-          { href: "/participant/result", label: t("home.shortcut.plan"), d: ICONS.plan },
+          { href: "/participant/plan", label: t("home.shortcut.plan"), d: ICONS.checklist },
         ].map((item) => (
           <Link
             key={item.href}

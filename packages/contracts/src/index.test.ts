@@ -50,6 +50,28 @@ describe("contract client", () => {
     });
   });
 
+  it("keeps the item keys a typed problem names, and nothing that is not a key list", async () => {
+    const refused = createClient({
+      baseUrl: "",
+      fetch: fakeFetch(422, {
+        type: "about:blank",
+        title: "answers rejected",
+        status: 422,
+        code: "ANSWER_REJECTED",
+        items: ["severity.salience.q1", "multi.sx"],
+      }),
+    });
+    await expect(refused.request("/assessment/attempts/a1/items")).rejects.toMatchObject({
+      problem: { code: "ANSWER_REJECTED", items: ["severity.salience.q1", "multi.sx"] },
+    });
+    const malformed = createClient({
+      baseUrl: "",
+      fetch: fakeFetch(422, { title: "x", status: 422, items: [{ value: "typed text" }, 3] }),
+    });
+    const error = (await malformed.request("/x").catch((cause: unknown) => cause)) as ApiError;
+    expect(error.problem).not.toHaveProperty("items");
+  });
+
   it("treats an empty body as undefined", async () => {
     const client = createClient({ baseUrl: "", fetch: fakeFetch(204, "") });
     await expect(client.auth.logout()).resolves.toBeUndefined();
