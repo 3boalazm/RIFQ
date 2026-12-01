@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { FillImage } from "@/components/ui/FillImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CheckIn, Me, StreakSummary } from "@masaha/contracts";
@@ -69,13 +69,9 @@ export function HomeDashboard({ me, children }: { me: Me; children?: React.React
           aria-labelledby="home-hero-title"
           className="relative h-[180px] overflow-hidden rounded-xl bg-surface2 sm:h-[220px] lg:h-auto lg:min-h-[320px]"
         >
-          <Image
+          <FillImage
             src="/images/hero-dawn.webp"
-            alt=""
-            fill
             priority
-            unoptimized
-            sizes="(max-width: 768px) 100vw, 900px"
             className="object-cover [[data-theme=dark]_&]:brightness-[.45] [[data-theme=oled]_&]:brightness-[.4]"
           />
           <div className="absolute start-5 top-5 flex flex-col gap-3">

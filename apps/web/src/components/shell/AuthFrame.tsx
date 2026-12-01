@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FillImage } from "@/components/ui/FillImage";
 import Link from "next/link";
 import { ReviewBanner } from "@/components/shell/ReviewBanner";
 import { t } from "@/lib/copy";
@@ -30,13 +30,9 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
           aria-hidden="true"
           className="relative hidden min-h-[560px] overflow-hidden rounded-xl bg-surface2 lg:block"
         >
-          <Image
+          <FillImage
             src="/images/hero-dawn.webp"
-            alt=""
-            fill
             priority
-            unoptimized
-            sizes="50vw"
             className="object-cover [[data-theme=dark]_&]:brightness-[.45] [[data-theme=oled]_&]:brightness-[.4]"
           />
           <div className="glass absolute inset-x-6 bottom-6 flex items-center gap-4 rounded-xl p-6 shadow-1">
