@@ -366,3 +366,43 @@ describe("insights mock: the fallback title source on equal instants (GPT on #43
     expect(computeInsights(account, NOW, false).topTrigger?.versionId).toBe("assessment-v2");
   });
 });
+
+describe("push reminders mock (0.18.0-draft, D64)", () => {
+  const send = (method: string, body: unknown, csrf = CSRF) =>
+    fetch(`${ORIGIN}/api/participant/push/subscription`, {
+      method,
+      headers: { "content-type": "application/json", "x-masaha-csrf": csrf },
+      body: JSON.stringify(body),
+    });
+  const subscription = (n: number) => ({
+    endpoint: `https://push.example.invalid/device-${n}`,
+    keys: { p256dh: "B" + "A".repeat(86), auth: "A".repeat(22) },
+  });
+
+  it("serves a well-formed key and accepts, confirms and removes a subscription", async () => {
+    const key = await call("GET", "/participant/push/key");
+    expect(key.status).toBe(200);
+    expect(key.headers.get("cache-control")).toBe("no-store");
+    expect(key.body.publicKey).toMatch(/^[A-Za-z0-9_-]{80,100}$/);
+    expect((await send("PUT", subscription(1))).status).toBe(204);
+    expect((await send("PUT", subscription(1))).status).toBe(204);
+    expect((await send("DELETE", { endpoint: subscription(1).endpoint })).status).toBe(204);
+    // Idempotent: removing what is not there still answers 204.
+    expect((await send("DELETE", { endpoint: subscription(1).endpoint })).status).toBe(204);
+  });
+
+  it("refuses a malformed subscription by field, and a guest", async () => {
+    expect((await send("PUT", { ...subscription(1), endpoint: "http://push.example.invalid/x" })).status).toBe(400);
+    expect((await send("PUT", { ...subscription(1), expirationTime: null })).status).toBe(400);
+    expect((await send("PUT", { endpoint: subscription(1).endpoint, keys: { p256dh: "short", auth: "x" } })).status).toBe(400);
+    expect((await send("PUT", subscription(1), "wrong")).status).toBe(403);
+    actor = participant({ emailVerified: false, guest: true });
+    expect((await send("PUT", subscription(1))).status).toBe(403);
+  });
+
+  it("lets a device be removed with a notice pending, but not subscribed", async () => {
+    actor = participant({ pendingConsents: ["participant_privacy"] });
+    expect((await send("PUT", subscription(2))).status).toBe(409);
+    expect((await send("DELETE", { endpoint: subscription(2).endpoint })).status).toBe(204);
+  });
+});
