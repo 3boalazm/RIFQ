@@ -15,6 +15,16 @@ For a native development session, set `EXPO_PUBLIC_API_URL` to the test API's de
 
 The local app lock uses a session-only PIN. Signing out revokes the API session. Settings switches among the light, dark and OLED token palettes for the current run.
 
+## Participant flow
+
+The login screen has a second way in, «ابدأ التجربة», which opens a guest participant session (`POST /auth/participant/guest`). Participant accounts (no staff role) live in the `(participant)` route group under `/participant/*`; staff accounts live in `(app)`. Each group's layout sends the other kind of account away before any screen mounts, so the two surfaces never cross. The PIN lock, the app-switcher cover and sign-out cover both groups.
+
+The screens port the web participant flow and read everything clinical from the API: the age/sex gate (`/assessment/audience`), the questionnaire (one step per section of the pinned version, saved per step), registration (email, password, six-digit code), the result (profile, plan and reasons, or the referral alone), the daily check-in and the emergency tools. Nothing clinical is written to the device; every screen reads from the API again.
+
+The personal reminder of the emergency tools is device-only and is never put in a request. `expo-secure-store` is not a dependency yet, so the text is held in memory for the running app only (gone when the app closes or the account signs out); moving it to secure storage needs that dependency added first.
+
+Not ported from the web yet: lapse recording and the tracking history, the comparison of two attempts, exercises, library, reminders, the therapist report and shares, privacy export/delete, and the demo-code display of the mock build.
+
 ## Review targets
 
 The full target browser uses the attempt-scoped endpoint in contract `0.5.0-draft` (#13). The NestJS implementation is merged in #14; use a test API that includes it to exercise all four groups end to end. The browser shows a retryable error if the endpoint is unavailable; matched rule comments (including R12 in case 2) use the existing comment operations regardless. In active referral, the plan is never shown; the experimental raw matches are a separate reviewer-only section.
