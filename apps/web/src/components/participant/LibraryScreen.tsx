@@ -58,12 +58,15 @@ export function LibraryScreen({ me }: { me: Me }) {
           <p className="text-body text-ink2">{t("library.empty")}</p>
         </Card>
       ) : (
-        <ul className="flex flex-col gap-3" data-testid="library-list">
+        <ul
+          className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2"
+          data-testid="library-list"
+        >
           {library.articles.map((article, index) => (
-            <li key={article.key}>
+            <li key={article.key} className="flex">
               {/* Travel / meditation-list references: a dotted index, the editorial title, the
                   facts as quiet chips and a round action at the end. */}
-              <Card className="flex items-center gap-4 p-4 sm:p-5">
+              <Card className="flex flex-1 items-center gap-4 p-4 sm:p-5">
                 <span
                   aria-hidden="true"
                   className="hidden w-12 shrink-0 font-dots text-h1 font-black leading-none text-primary sm:block"

@@ -4,7 +4,7 @@ import type { Me } from "@masaha/contracts";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { ParticipantGate, ParticipantSurface } from "@/components/participant/ParticipantStates";
 import { PrivacyScreen } from "@/components/participant/PrivacyScreen";
-import { Card } from "@/components/ui/Fields";
+import { PageHeader } from "@/components/participant/PageHeader";
 import { t } from "@/lib/copy";
 import { useParticipantSession } from "@/lib/participant-session";
 
@@ -32,14 +32,18 @@ function PrivacyGate() {
 function Privacy({ me, pending }: { me: Me; pending: boolean }) {
   return (
     <ParticipantShell me={me}>
-      <Card>
-        <h1 className="font-display text-h2 font-bold text-ink">{t("privacy.title")}</h1>
+      <PageHeader
+        title={t("privacy.title")}
+        intro={t("privacy.intro")}
+        image="/images/breathing-still.webp"
+        experimental={false}
+      >
         {pending ? (
-          <p className="mt-2 text-body text-ink2" data-testid="privacy-pending">
+          <p className="text-body text-ink2" data-testid="privacy-pending">
             {t("privacy.pendingNotice")}
           </p>
         ) : null}
-      </Card>
+      </PageHeader>
       <PrivacyScreen me={me} />
     </ParticipantShell>
   );

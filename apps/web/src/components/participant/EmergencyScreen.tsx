@@ -194,78 +194,82 @@ export function EmergencyScreen({ me }: { me: Me }) {
           </select>
         </Card>
       )}
-      {data?.tools.map((tool) => {
-        const unavailable =
-          (tool.kind === "breathing" && tool.breathing === null) ||
-          (tool.kind !== "reminder" && tool.steps.every((step) => step.text === null));
-        return (
-          <Card key={tool.key}>
-            {/* Wadood reference: each tool is a lit round button beside its name. */}
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className={`${tool.kind === "breathing" ? "orb-accent" : "orb-primary"} inline-block h-11 w-11 shrink-0 rounded-pill`}
-              />
-              <h2 className="font-display text-h3 font-bold text-ink">{tool.title}</h2>
-            </div>
-            {tool.kind === "reminder" ? (
-              <div className="mt-3">
-                <label htmlFor="device-reminder" className="text-small font-medium text-ink">
-                  {t("emergency.reminder")}
-                </label>
-                <textarea
-                  id="device-reminder"
-                  className="mt-2 min-h-28 w-full rounded-lg border border-line bg-surface p-3 text-body text-ink"
-                  value={reminder}
-                  onChange={(event) => {
-                    setReminder(event.target.value);
-                    setReminderSaved(false);
-                  }}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
+        {data?.tools.map((tool) => {
+          const unavailable =
+            (tool.kind === "breathing" && tool.breathing === null) ||
+            (tool.kind !== "reminder" && tool.steps.every((step) => step.text === null));
+          return (
+            <Card key={tool.key}>
+              {/* Wadood reference: each tool is a lit round button beside its name. */}
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className={`${tool.kind === "breathing" ? "orb-accent" : "orb-primary"} inline-block h-11 w-11 shrink-0 rounded-pill`}
                 />
-                <Button
-                  className="mt-3"
-                  onClick={() => {
-                    void saveDeviceReminder(me.accountId, reminder).then(() =>
-                      setReminderSaved(true),
-                    );
-                  }}
-                >
-                  {t("emergency.reminder.save")}
-                </Button>
-                {reminderSaved && (
-                  <p role="status" className="mt-2 text-small text-success">
-                    {t("emergency.saved")}
-                  </p>
-                )}
-                {/* Logging records that the reminder was used (tool key, craving, times) — never its text. */}
-                {me.emailVerified && zoneReady ? (
-                  <Button className="mt-3 ms-2" variant="secondary" onClick={() => choose(tool)}>
-                    {t("emergency.use")}
-                  </Button>
-                ) : null}
+                <h2 className="font-display text-h3 font-bold text-ink">{tool.title}</h2>
               </div>
-            ) : (
-              <>
-                {tool.kind === "breathing" && tool.breathing ? (
-                  <BreathingTimer breathing={tool.breathing} />
-                ) : null}
-                <ol className="mt-3 list-decimal space-y-2 ps-6 text-body text-ink2">
-                  {tool.steps.map((step, index) => (
-                    <li key={`${tool.key}-${index}`}>{step.text ?? t("emergency.unavailable")}</li>
-                  ))}
-                </ol>
-                {unavailable ? (
-                  <p className="mt-2 text-small text-ink3">{t("emergency.unavailable")}</p>
-                ) : me.emailVerified && zoneReady ? (
-                  <Button className="mt-3" onClick={() => choose(tool)}>
-                    {t("emergency.use")}
+              {tool.kind === "reminder" ? (
+                <div className="mt-3">
+                  <label htmlFor="device-reminder" className="text-small font-medium text-ink">
+                    {t("emergency.reminder")}
+                  </label>
+                  <textarea
+                    id="device-reminder"
+                    className="mt-2 min-h-28 w-full rounded-lg border border-line bg-surface p-3 text-body text-ink"
+                    value={reminder}
+                    onChange={(event) => {
+                      setReminder(event.target.value);
+                      setReminderSaved(false);
+                    }}
+                  />
+                  <Button
+                    className="mt-3"
+                    onClick={() => {
+                      void saveDeviceReminder(me.accountId, reminder).then(() =>
+                        setReminderSaved(true),
+                      );
+                    }}
+                  >
+                    {t("emergency.reminder.save")}
                   </Button>
-                ) : null}
-              </>
-            )}
-          </Card>
-        );
-      })}
+                  {reminderSaved && (
+                    <p role="status" className="mt-2 text-small text-success">
+                      {t("emergency.saved")}
+                    </p>
+                  )}
+                  {/* Logging records that the reminder was used (tool key, craving, times) — never its text. */}
+                  {me.emailVerified && zoneReady ? (
+                    <Button className="mt-3 ms-2" variant="secondary" onClick={() => choose(tool)}>
+                      {t("emergency.use")}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : (
+                <>
+                  {tool.kind === "breathing" && tool.breathing ? (
+                    <BreathingTimer breathing={tool.breathing} />
+                  ) : null}
+                  <ol className="mt-3 list-decimal space-y-2 ps-6 text-body text-ink2">
+                    {tool.steps.map((step, index) => (
+                      <li key={`${tool.key}-${index}`}>
+                        {step.text ?? t("emergency.unavailable")}
+                      </li>
+                    ))}
+                  </ol>
+                  {unavailable ? (
+                    <p className="mt-2 text-small text-ink3">{t("emergency.unavailable")}</p>
+                  ) : me.emailVerified && zoneReady ? (
+                    <Button className="mt-3" onClick={() => choose(tool)}>
+                      {t("emergency.use")}
+                    </Button>
+                  ) : null}
+                </>
+              )}
+            </Card>
+          );
+        })}
+      </div>
       {!me.emailVerified && (
         <Card>
           <p className="text-body text-ink2">{t("emergency.guest")}</p>

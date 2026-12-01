@@ -11,18 +11,89 @@ import {
   View,
 } from "react-native";
 import { t } from "@/lib/copy";
-import { TOUCH_TARGET, useColors, radius, spacing, type } from "@/lib/theme";
+import { NUMERAL_FONT, TOUCH_TARGET, useColors, radius, spacing, type } from "@/lib/theme";
 
 /** Shared primitives. Every screen uses these so RTL, tokens and touch targets stay consistent. */
 
-export function Screen({ children, testID }: { children: ReactNode; testID?: string }) {
+/**
+ * A screen: the safe area, the scroll and, on every screen except the disguised lock, the RIFQ
+ * bar (orb and name), so signed-in and signed-out screens carry one identity (D58).
+ */
+export function Screen({
+  children,
+  testID,
+  brand = true,
+}: {
+  children: ReactNode;
+  testID?: string;
+  brand?: boolean;
+}) {
   const colors = useColors();
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} testID={testID}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {brand ? <BrandBar /> : null}
         {children}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/**
+ * The lit sphere of the logo (Pulsetto / Wadood references). React Native has no radial gradient
+ * without another dependency, so the highlight is a softer disc set toward the top start.
+ */
+export function Orb({ size = 32, accent = false }: { size?: number; accent?: boolean }) {
+  const colors = useColors();
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: accent ? colors.accentFill : colors.primary,
+        overflow: "hidden",
+      }}
+    >
+      <View
+        style={{
+          position: "absolute",
+          top: size * 0.12,
+          start: size * 0.14,
+          width: size * 0.5,
+          height: size * 0.5,
+          borderRadius: size * 0.25,
+          backgroundColor: colors.onPrimary,
+          opacity: 0.28,
+        }}
+      />
+    </View>
+  );
+}
+
+/** The app's bar: the orb and the name, the same on every screen that may show the identity. */
+export function BrandBar() {
+  const colors = useColors();
+  return (
+    <View style={[styles.row, styles.brand]} testID="brand-bar">
+      <Orb size={30} />
+      <Text style={[type.h3, styles.rtl, { color: colors.ink }]}>{t("app.title")}</Text>
+    </View>
+  );
+}
+
+/** A count in the dotted face over its label (Activity reference): only numbers the user owns. */
+export function Tile({ label, value }: { label: string; value: string | number }) {
+  const colors = useColors();
+  return (
+    <View style={[styles.tile, { backgroundColor: colors.surface2 }]}>
+      <Text style={{ fontFamily: NUMERAL_FONT, fontSize: 36, lineHeight: 40, color: colors.primary }}>
+        {value}
+      </Text>
+      <Text style={[type.caption, styles.rtl, { color: colors.ink2 }]}>{label}</Text>
+    </View>
   );
 }
 
@@ -88,6 +159,7 @@ export function Button({
       testID={testID}
       style={({ pressed }) => [
         styles.button,
+        primary && styles.lifted,
         {
           backgroundColor: primary ? colors.primary : colors.surface,
           borderColor: primary ? colors.primary : colors.line,
@@ -110,6 +182,7 @@ export function Card({ children, urgent }: { children: ReactNode; urgent?: boole
     <View
       style={[
         styles.card,
+        styles.lifted,
         { backgroundColor: colors.surface, borderColor: urgent ? colors.danger : colors.line },
         urgent && { borderStartWidth: 4 },
       ]}
@@ -186,8 +259,8 @@ export function Choice({
       style={[
         styles.choice,
         {
-          borderColor: selected ? colors.primary : colors.line,
-          backgroundColor: selected ? colors.primarySoft : colors.surface,
+          borderColor: selected ? colors.primary : "transparent",
+          backgroundColor: selected ? colors.primarySoft : colors.surface2,
         },
       ]}
     >
@@ -207,8 +280,24 @@ export const styles = StyleSheet.create({
   },
   bannerText: { ...type.caption, textAlign: "center" },
   card: {
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: StyleSheet.hairlineWidth,
+    padding: spacing[5],
+    gap: spacing[3],
+  },
+  // The soft shadow of the web's cards (tokens shadow-1), in the platforms' own terms.
+  lifted: {
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  brand: { paddingVertical: spacing[1] },
+  tile: {
+    flex: 1,
+    minWidth: 140,
+    borderRadius: radius.lg,
     padding: spacing[4],
     gap: spacing[2],
   },
@@ -223,8 +312,8 @@ export const styles = StyleSheet.create({
   buttonLabel: { fontFamily: "IBMPlexSansArabic_600SemiBold" },
   choice: {
     minHeight: TOUCH_TARGET,
-    borderRadius: radius.md,
-    borderWidth: 1,
+    borderRadius: radius.lg,
+    borderWidth: 2,
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[3],
     justifyContent: "center",
@@ -236,8 +325,8 @@ export const styles = StyleSheet.create({
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   const colors = useColors();
   return (
-    <View>
-      <Body>{label}</Body>
+    <View style={{ gap: spacing[2] }}>
+      <Text style={[type.small, styles.rtl, { color: colors.ink }]}>{label}</Text>
       <TextInput
         {...props}
         accessibilityLabel={label}
@@ -245,12 +334,13 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
           type.body,
           styles.rtl,
           {
-            minHeight: TOUCH_TARGET,
-            padding: spacing[3],
-            borderRadius: radius.md,
+            minHeight: 52,
+            paddingHorizontal: spacing[5],
+            paddingVertical: spacing[3],
+            borderRadius: radius.lg,
             backgroundColor: colors.surface2,
             color: colors.ink,
-            borderColor: colors.line,
+            borderColor: "transparent",
             borderWidth: 1,
           },
         ]}

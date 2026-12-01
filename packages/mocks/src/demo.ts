@@ -255,8 +255,13 @@ export function seedDemo(targets: DemoTargets): { nextAttempt: number; invites: 
         [`09:${String(random.int(0, 50)).padStart(2, "0")}`, Math.max(0, base - 2 + random.int(-1, 1))],
         [`21:${String(random.int(0, 50)).padStart(2, "0")}`, Math.min(10, base + random.int(0, 2))],
       ];
-      for (const [time, craving] of slots) {
-        const occurred = at(day, time);
+      for (const [slot, [time, craving]] of slots.entries()) {
+        let occurred = at(day, time);
+        // Today's morning check-in still shows before 09:00: it moves to a little before now, so
+        // the demo's home opens with the day started rather than two empty moments.
+        if (back === 0 && slot === 0 && occurred.getTime() > now) {
+          occurred = new Date(Math.max(at(day, "00:05").getTime(), now - 20 * 60_000));
+        }
         if (occurred.getTime() > now) continue;
         tracking.checkIns.push({
           checkInId: `demo-checkin-${day}-${time}`,

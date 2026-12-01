@@ -29,11 +29,17 @@ export function ReportView({ report }: { report: TherapistReport }) {
     [t("report.currentStreak"), report.tracking.currentStreakDays],
   ];
   return (
-    <div className="flex flex-col gap-4" data-testid="report-view">
+    <div
+      className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2"
+      data-testid="report-view"
+    >
       {/* D58 (Oura / Credit references): the window at a glance — the same numbers the lists below
           carry, never a new score. Hidden from assistive tech, which reads the full lists. */}
       {report.today ? (
-        <div aria-hidden="true" className="flex flex-col gap-2">
+        <div
+          aria-hidden="true"
+          className="flex flex-col gap-2 lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+        >
           <div className="rounded-xl bg-accentFill p-5 text-onAccent">
             <p className="text-small">{t("report.meanCraving")}</p>
             <p className="mt-1 font-display text-display font-bold leading-none">
@@ -44,7 +50,7 @@ export function ReportView({ report }: { report: TherapistReport }) {
               {t("report.window").replace("{days}", n(report.windowDays || 28))}
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             {tiles.map(([label, v]) => (
               <div key={label} className="rounded-lg bg-surface2 p-4">
                 <p className="text-caption text-ink2">{label}</p>

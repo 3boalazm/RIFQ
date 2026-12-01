@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Me, TherapistReport } from "@masaha/contracts";
+import { PageHeader } from "@/components/participant/PageHeader";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { ParticipantGate, ParticipantSurface } from "@/components/participant/ParticipantStates";
 import { ReportView } from "@/components/participant/ReportView";
 import { ShareCreator, ShareList } from "@/components/participant/ShareManager";
 import { Button } from "@/components/ui/Button";
-import { Card, ExperimentalBadge, Loading } from "@/components/ui/Fields";
+import { Card, Loading } from "@/components/ui/Fields";
 import { t } from "@/lib/copy";
 import { useParticipantSession } from "@/lib/participant-session";
 import { downloadOwnPdf, reportApi } from "@/lib/report";
@@ -52,29 +53,31 @@ function ReportScreen({ me }: { me: Me }) {
   if (!me.emailVerified) {
     return (
       <ParticipantShell me={me}>
-        <Card>
-          <h1 className="font-display text-h2 font-bold text-ink">{t("report.title")}</h1>
-          <p className="mt-2 text-body text-ink2">{t("tracking.verify.body")}</p>
+        <PageHeader
+          title={t("report.title")}
+          intro={t("tracking.verify.body")}
+          image="/images/insights-blur.webp"
+          experimental={false}
+        >
           <Link
-            className="mt-4 inline-block text-body font-semibold text-primary underline"
+            className="mt-2 inline-flex min-h-[48px] items-center self-start rounded-pill bg-primary px-6 text-body font-semibold text-onPrimary"
             href="/participant/register"
           >
             {t("tracking.verify.link")}
           </Link>
-        </Card>
+        </PageHeader>
       </ParticipantShell>
     );
   }
 
   return (
     <ParticipantShell me={me}>
-      <Card>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-h2 font-bold text-ink">{t("report.title")}</h1>
-          <ExperimentalBadge label={t("common.experimental")} />
-        </div>
-        <p className="mt-2 text-body text-ink2">{t("report.intro")}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+      <PageHeader
+        title={t("report.title")}
+        intro={t("report.intro")}
+        image="/images/insights-blur.webp"
+      >
+        <div className="mt-2 flex flex-wrap items-center gap-3">
           <Button
             variant="secondary"
             data-testid="report-pdf"
@@ -91,7 +94,7 @@ function ReportScreen({ me }: { me: Me }) {
             </span>
           )}
         </div>
-      </Card>
+      </PageHeader>
       {failed && (
         <Card>
           <p role="alert" className="text-body text-danger">
@@ -104,8 +107,10 @@ function ReportScreen({ me }: { me: Me }) {
       )}
       {!failed && !report && <Loading label={t("common.loading")} />}
       {report && <ReportView report={report} />}
-      <ShareCreator onCreated={() => setRevision((r) => r + 1)} />
-      <ShareList refresh={revision} />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
+        <ShareCreator onCreated={() => setRevision((r) => r + 1)} />
+        <ShareList refresh={revision} />
+      </div>
     </ParticipantShell>
   );
 }

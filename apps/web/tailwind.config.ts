@@ -4,29 +4,36 @@ import type { Config } from "tailwindcss";
  * Every colour resolves to a CSS variable generated from docs/design/tokens.json
  * (packages/ui-tokens). No hex literals in components (design-guidelines §2).
  */
+/**
+ * A token colour that also takes Tailwind's opacity modifier (`bg-danger/10`): plain `var()` colours
+ * silently drop it, so the modifier is applied with `color-mix`. Without a modifier it is the token.
+ */
+const tint = (token: string) =>
+  `color-mix(in srgb, var(${token}) calc(<alpha-value> * 100%), transparent)`;
+
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        bg: "var(--color-bg)",
-        surface: "var(--color-surface)",
-        surface2: "var(--color-surface-2)",
-        line: "var(--color-line)",
-        ink: "var(--color-ink)",
-        ink2: "var(--color-ink-2)",
-        ink3: "var(--color-ink-3)",
-        primary: "var(--color-primary)",
-        primaryHover: "var(--color-primary-hover)",
-        onPrimary: "var(--color-on-primary)",
-        primarySoft: "var(--color-primary-soft)",
-        accent: "var(--color-accent)",
-        accentFill: "var(--color-accent-fill)",
-        onAccent: "var(--color-on-accent)",
-        success: "var(--color-success)",
-        warning: "var(--color-warning)",
-        danger: "var(--color-danger)",
-        focus: "var(--color-focus)",
+        bg: tint("--color-bg"),
+        surface: tint("--color-surface"),
+        surface2: tint("--color-surface-2"),
+        line: tint("--color-line"),
+        ink: tint("--color-ink"),
+        ink2: tint("--color-ink-2"),
+        ink3: tint("--color-ink-3"),
+        primary: tint("--color-primary"),
+        primaryHover: tint("--color-primary-hover"),
+        onPrimary: tint("--color-on-primary"),
+        primarySoft: tint("--color-primary-soft"),
+        accent: tint("--color-accent"),
+        accentFill: tint("--color-accent-fill"),
+        onAccent: tint("--color-on-accent"),
+        success: tint("--color-success"),
+        warning: tint("--color-warning"),
+        danger: tint("--color-danger"),
+        focus: tint("--color-focus"),
         // D58 effects: frosted glass surfaces, their hairline, the warm glow and the orb highlight.
         glass: "var(--effect-glass)",
         glassLine: "var(--effect-glass-line)",

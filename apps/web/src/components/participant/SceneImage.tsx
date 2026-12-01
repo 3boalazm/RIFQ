@@ -18,15 +18,7 @@ export function SceneImage({
   return (
     <div
       aria-hidden="true"
-      className={`relative w-full overflow-hidden ${orb ? "" : "rounded-lg"} ${className}`}
-      style={
-        orb
-          ? {
-              maskImage: "radial-gradient(circle, #000 52%, transparent 70%)",
-              WebkitMaskImage: "radial-gradient(circle, #000 52%, transparent 70%)",
-            }
-          : undefined
-      }
+      className={`relative w-full overflow-hidden ${orb ? "mask-orb" : "rounded-lg"} ${className}`}
     >
       <Image
         src={src}

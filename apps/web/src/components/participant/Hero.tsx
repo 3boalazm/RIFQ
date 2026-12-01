@@ -10,7 +10,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="participant-hero-title"
-      className="relative mx-auto h-[180px] w-full max-w-reading overflow-hidden rounded-xl bg-surface2"
+      className="relative h-[180px] w-full overflow-hidden rounded-xl bg-surface2 sm:h-[220px] lg:sticky lg:top-4 lg:h-[min(560px,calc(100dvh-8rem))]"
     >
       <Image
         src="/images/hero-dawn.webp"
@@ -23,8 +23,7 @@ export function Hero() {
       />
       <h2
         id="participant-hero-title"
-        className="absolute top-6 font-display text-h2 font-bold text-ink"
-        style={{ insetInlineStart: "1.5rem" }}
+        className="absolute start-6 top-6 font-display text-h2 font-bold text-ink"
       >
         {t("participant.hero.title")}
       </h2>

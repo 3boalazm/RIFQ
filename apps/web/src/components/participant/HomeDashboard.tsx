@@ -55,33 +55,89 @@ export function HomeDashboard({ me, children }: { me: Me; children?: React.React
         <h1 className="font-display text-h1 font-bold leading-tight text-ink">{t("home.title")}</h1>
       </header>
 
-      {/* Hero: the dawn scene with the day's one action. */}
-      <section
-        aria-labelledby="home-hero-title"
-        className="relative h-[180px] overflow-hidden rounded-xl bg-surface2 sm:h-[220px]"
+      {/* Desktop: the hero beside the two day cards; phones stack them. */}
+      <div
+        className={`grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 ${
+          streak && zone ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""
+        }`}
       >
-        <Image
-          src="/images/hero-dawn.webp"
-          alt=""
-          fill
-          priority
-          unoptimized
-          sizes="(max-width: 768px) 100vw, 900px"
-          className="object-cover [[data-theme=dark]_&]:brightness-[.45] [[data-theme=oled]_&]:brightness-[.4]"
-        />
-        <div className="absolute top-5 flex flex-col gap-3" style={{ insetInlineStart: "1.25rem" }}>
-          <h2 id="home-hero-title" className="font-display text-h2 font-bold leading-snug text-ink">
-            {t("participant.hero.title")}
-          </h2>
-          <Link
-            href="/participant/tracking"
-            className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-pill bg-ink px-5 text-small font-semibold text-bg hover:opacity-90"
-          >
-            {t("home.hero.action")}
-            {icon(ICONS.arrow, "h-4 w-4")}
-          </Link>
-        </div>
-      </section>
+        {/* Hero: the dawn scene with the day's one action. */}
+        <section
+          aria-labelledby="home-hero-title"
+          className="relative h-[180px] overflow-hidden rounded-xl bg-surface2 sm:h-[220px] lg:h-auto lg:min-h-[320px]"
+        >
+          <Image
+            src="/images/hero-dawn.webp"
+            alt=""
+            fill
+            priority
+            unoptimized
+            sizes="(max-width: 768px) 100vw, 900px"
+            className="object-cover [[data-theme=dark]_&]:brightness-[.45] [[data-theme=oled]_&]:brightness-[.4]"
+          />
+          <div className="absolute start-5 top-5 flex flex-col gap-3">
+            <h2
+              id="home-hero-title"
+              className="font-display text-h2 font-bold leading-snug text-ink"
+            >
+              {t("participant.hero.title")}
+            </h2>
+            <Link
+              href="/participant/tracking"
+              className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-pill bg-ink px-5 text-small font-semibold text-bg hover:opacity-90"
+            >
+              {t("home.hero.action")}
+              {icon(ICONS.arrow, "h-4 w-4")}
+            </Link>
+          </div>
+        </section>
+
+        {streak && zone ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-full">
+            <section
+              aria-label={t("home.streak.aria", { days: String(streak.currentStreakDays) })}
+              className="flex flex-col gap-1 rounded-xl bg-surface p-4 shadow-1 sm:p-6"
+              data-testid="home-streak"
+            >
+              <span className="text-caption text-ink2">{t("tracking.streak.current")}</span>
+              <span
+                aria-hidden="true"
+                className="font-dots text-[64px] font-black leading-none text-primary"
+              >
+                {streak.currentStreakDays}
+              </span>
+              <Wave checkIns={checkIns} today={today} />
+              <span className="text-caption text-ink3">
+                {t("home.streak.meta", {
+                  longest: String(streak.longestStreakDays),
+                  total: String(streak.totalCleanDays),
+                })}
+              </span>
+            </section>
+
+            <section
+              aria-labelledby="home-today-title"
+              className="flex flex-col gap-3 rounded-xl bg-primary p-4 text-onPrimary sm:p-6"
+              data-testid="home-today"
+            >
+              <h2 id="home-today-title" className="font-ui text-caption font-medium opacity-80">
+                {t("home.today.title")}
+              </h2>
+              <div className="flex flex-1 items-center justify-center">
+                <Moment filled={morning} label={t("home.today.morning")} />
+                <Moment filled={evening} label={t("home.today.evening")} overlap />
+              </div>
+              <p className="text-caption opacity-80" role="status">
+                {done === 2
+                  ? t("home.today.both")
+                  : done === 1
+                    ? t("home.today.one")
+                    : t("home.today.none")}
+              </p>
+            </section>
+          </div>
+        ) : null}
+      </div>
 
       {children}
 
@@ -95,52 +151,6 @@ export function HomeDashboard({ me, children }: { me: Me; children?: React.React
             {t("home.zone.action")}
           </Link>
         </Card>
-      ) : null}
-
-      {streak && zone ? (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4">
-          <section
-            aria-label={t("home.streak.aria", { days: String(streak.currentStreakDays) })}
-            className="flex flex-col gap-1 rounded-xl bg-surface p-4 shadow-1 sm:p-6"
-            data-testid="home-streak"
-          >
-            <span className="text-caption text-ink2">{t("tracking.streak.current")}</span>
-            <span
-              aria-hidden="true"
-              className="font-dots text-[64px] font-black leading-none text-primary"
-            >
-              {streak.currentStreakDays}
-            </span>
-            <Wave checkIns={checkIns} today={today} />
-            <span className="text-caption text-ink3">
-              {t("home.streak.meta", {
-                longest: String(streak.longestStreakDays),
-                total: String(streak.totalCleanDays),
-              })}
-            </span>
-          </section>
-
-          <section
-            aria-labelledby="home-today-title"
-            className="flex flex-col gap-3 rounded-xl bg-primary p-4 text-onPrimary sm:p-6"
-            data-testid="home-today"
-          >
-            <h2 id="home-today-title" className="font-ui text-caption font-medium opacity-80">
-              {t("home.today.title")}
-            </h2>
-            <div className="flex flex-1 items-center justify-center">
-              <Moment filled={morning} label={t("home.today.morning")} />
-              <Moment filled={evening} label={t("home.today.evening")} overlap />
-            </div>
-            <p className="text-caption opacity-80" role="status">
-              {done === 2
-                ? t("home.today.both")
-                : done === 1
-                  ? t("home.today.one")
-                  : t("home.today.none")}
-            </p>
-          </section>
-        </div>
       ) : null}
 
       <nav aria-label={t("home.shortcuts")} className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -161,8 +171,10 @@ export function HomeDashboard({ me, children }: { me: Me; children?: React.React
         ))}
       </nav>
 
-      <ReminderBanner me={me} />
-      <DailyArticleCard me={me} />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2 [&>*:only-child]:lg:col-span-2">
+        <ReminderBanner me={me} />
+        <DailyArticleCard me={me} />
+      </div>
 
       {/* The rest of the destinations, for phones where the bottom bar holds only four. */}
       <ul className="flex flex-col overflow-hidden rounded-xl bg-surface shadow-1 md:hidden">

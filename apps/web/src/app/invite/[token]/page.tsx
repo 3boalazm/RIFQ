@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, isConsentGate, requestProblem, type Problem } from "@/lib/api";
 import { RequestFailure } from "@/components/shell/ScreenState";
-import { ReviewBanner } from "@/components/shell/ReviewBanner";
+import { AuthFrame } from "@/components/shell/AuthFrame";
 import { t } from "@/lib/copy";
 import { Button } from "@/components/ui/Button";
 import { Card, Field, Loading, ProblemNotice } from "@/components/ui/Fields";
@@ -71,9 +71,8 @@ export default function InvitePage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-reading flex-col gap-4 px-4 py-6">
-      <ReviewBanner />
-      {state === "loading" ? <Loading label={t("common.loading")} /> : null}
+    <AuthFrame>
+      {state === "loading" ? <Loading label={t("common.loading")} rows={1} /> : null}
 
       {state === "expired" ? (
         <ProblemNotice title={t("invite.expired.title")} detail={t("invite.expired.body")} />
@@ -84,8 +83,8 @@ export default function InvitePage() {
       ) : null}
 
       {state === "valid" ? (
-        <Card>
-          <h1 className="text-h1 font-bold">{t("invite.accept.title")}</h1>
+        <Card className="sm:p-8">
+          <h1 className="font-display text-h1 font-bold">{t("invite.accept.title")}</h1>
           <p className="mt-2 text-body text-ink2">{t("invite.title")}</p>
           <form className="mt-6 flex flex-col gap-4" onSubmit={submit} noValidate>
             <Field
@@ -136,6 +135,6 @@ export default function InvitePage() {
           ) : null}
         </Card>
       ) : null}
-    </div>
+    </AuthFrame>
   );
 }

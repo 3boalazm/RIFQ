@@ -18,6 +18,9 @@ export function paletteFor(mode: ThemeMode) {
     primary: palette["primary"],
     onPrimary: palette["on-primary"],
     primarySoft: palette["primary-soft"],
+    accent: palette["accent"],
+    accentFill: palette["accent-fill"],
+    onAccent: palette["on-accent"],
     warning: palette["warning"],
     danger: palette["danger"],
     success: palette["success"],
@@ -37,13 +40,16 @@ export const spacing = {
   2: parseFloat(tokens.space[2]),
   3: parseFloat(tokens.space[3]),
   4: parseFloat(tokens.space[4]),
+  5: parseFloat(tokens.space[5]),
   6: parseFloat(tokens.space[6]),
   8: parseFloat(tokens.space[8]),
 };
 
 export const radius = {
+  sm: parseFloat(tokens.radius.sm),
   md: parseFloat(tokens.radius.md),
   lg: parseFloat(tokens.radius.lg),
+  xl: parseFloat(tokens.radius.xl),
   pill: parseFloat(tokens.radius.pill),
 };
 

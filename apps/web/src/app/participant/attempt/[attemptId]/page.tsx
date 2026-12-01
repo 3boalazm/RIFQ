@@ -66,6 +66,11 @@ function AttemptScreen({ me }: { me: Me }) {
   const [halt, setHalt] = useState<Halt>(null);
   const [busy, setBusy] = useState(false);
 
+  // A new step starts at its first question, not where the previous step's button was.
+  useEffect(() => {
+    if (typeof window.scrollTo === "function") window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [stepIndex]);
+
   const steps = useMemo(() => (bundle ? stepsOf(bundle.items) : []), [bundle]);
   const missingText = useMemo(
     () => (bundle ? bundle.items.some((item) => !hasText(item)) : false),

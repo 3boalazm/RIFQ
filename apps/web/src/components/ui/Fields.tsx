@@ -1,3 +1,6 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 
 const FIELD =
@@ -61,7 +64,7 @@ export function Card({
 /** «تجريبي» badge: unapproved experimental content is always labelled (AGENTS §11). */
 export function ExperimentalBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center rounded-pill bg-warning/12 px-3 py-1 text-caption font-medium text-warning">
+    <span className="inline-flex items-center rounded-pill bg-warning/10 px-3 py-1 text-caption font-medium text-warning">
       {label}
     </span>
   );
@@ -77,27 +80,61 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <Card className="flex flex-col items-center gap-3 text-center">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 120 60"
-        className="h-16 w-32 text-line"
-        role="presentation"
-      >
-        <path d="M4 48h112M16 40h88M28 32h64" stroke="currentColor" strokeWidth="2" fill="none" />
-      </svg>
-      <h2 className="text-h3 font-semibold text-ink">{title}</h2>
+    <Card className="flex flex-col items-center gap-4 py-10 text-center">
+      {/* A quiet orb on its halo (D58) instead of bare lines: nothing here yet, nothing wrong. */}
+      <span aria-hidden="true" className="relative flex h-24 w-24 items-center justify-center">
+        <span className="absolute inset-0 rounded-pill bg-primarySoft" />
+        <span className="orb-primary relative h-12 w-12 rounded-pill shadow-1" />
+      </span>
+      <h2 className="font-display text-h2 font-bold text-ink">{title}</h2>
       <p className="max-w-reading text-body text-ink2">{body}</p>
       {action}
     </Card>
   );
 }
 
-export function Loading({ label }: { label: string }) {
+/**
+ * Loading as the shape of what is coming (D58): quiet placeholder blocks instead of a bare line of
+ * text. The words stay for assistive tech, which hears the status, not the shapes.
+ */
+export function Loading({ label, rows = 3 }: { label: string; rows?: number }) {
   return (
-    <p role="status" aria-live="polite" className="text-body text-ink2">
-      {label}
-    </p>
+    <div role="status" aria-live="polite" className="flex flex-col gap-3" data-testid="loading">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-6 shadow-1 [[data-theme=light]_&]:border-transparent"
+        >
+          <span className="skeleton h-5 w-2/5 rounded-pill" />
+          <span className="skeleton h-3 w-full rounded-pill" />
+          <span className="skeleton h-3 w-4/5 rounded-pill" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A bar filled to `percent`. The width is set through the DOM (CSSOM), never a style attribute:
+ * the CSP forbids inline style attributes (`style-src-attr 'none'`, ARENA-012b).
+ */
+export function FillBar({ percent, className = "" }: { percent: number; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+  }, [percent]);
+  return (
+    <span
+      aria-hidden="true"
+      className={`block h-1.5 overflow-hidden rounded-pill bg-surface2 ${className}`}
+    >
+      <span
+        ref={ref}
+        className="block h-full w-0 rounded-pill bg-primary transition-[width] duration-500"
+      />
+    </span>
   );
 }
 

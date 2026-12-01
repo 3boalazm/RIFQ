@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { formatNumber } from "@masaha/i18n";
 import type { Me, ParticipantResult, Problem } from "@masaha/contracts";
+import { PageHeader } from "@/components/participant/PageHeader";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import {
   ParticipantGate,
@@ -128,8 +129,12 @@ function CompareScreen({ me }: { me: Me }) {
 
   return (
     <ParticipantShell me={me}>
-      <h1 className="text-h1 font-bold">{t("participant.compare.title")}</h1>
-      <p className="max-w-reading text-body text-ink2">{t("participant.compare.intro")}</p>
+      <PageHeader
+        title={t("participant.compare.title")}
+        intro={t("participant.compare.intro")}
+        image="/images/library-peak.webp"
+        experimental={false}
+      />
 
       {problem ? (
         <Card className="mx-auto max-w-reading">
@@ -206,9 +211,8 @@ function AttemptColumn({
 }) {
   if (result.pathwayState !== "SELF_GUIDED") return null;
   const scores = result.scores ?? {};
+  const latest = slot === "latest";
   const figures = [
-    { key: "stage", label: t("result.stage"), value: result.labels.stage },
-    { key: "ladder", label: t("result.ladder"), value: formatNumber(result.ladder ?? 0, "ar") },
     {
       key: "distressSource",
       label: t("result.distressSource"),
@@ -222,26 +226,47 @@ function AttemptColumn({
   ];
 
   return (
-    <Card data-testid={`participant-compare-${slot}`}>
+    <Card data-testid={`participant-compare-${slot}`} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-h2 font-semibold">{label}</h2>
+        <h2 className="font-display text-h2 font-bold">{label}</h2>
         <ExperimentalBadge label={t("common.experimental")} />
       </div>
-      <p className="mt-1 text-caption text-ink3">
+
+      {/* The stage as the column's lead, lit on the latest attempt; the ladder in the dotted face. */}
+      <div
+        className={`flex items-end justify-between gap-3 rounded-lg p-4 ${
+          latest ? "bg-primary text-onPrimary" : "bg-surface2 text-ink"
+        }`}
+      >
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-caption opacity-80">{t("result.stage")}</span>
+          <span className="font-display text-h3 font-bold">{result.labels.stage}</span>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <span className="text-caption opacity-80">{t("result.ladder")}</span>
+          <span className="font-dots text-h1 font-black leading-none numeric">
+            {formatNumber(result.ladder ?? 0, "ar")}
+          </span>
+        </div>
+      </div>
+
+      <dl className="flex flex-col text-small">
+        {figures.map((figure) => (
+          <div
+            key={figure.key}
+            className="flex items-center justify-between gap-3 border-b border-line py-2 last:border-b-0"
+          >
+            <dt className="text-ink2">{figure.label}</dt>
+            <dd className="numeric font-semibold text-ink">{figure.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <p className="text-caption text-ink3">
         {t("participant.compare.attempt")}: <span dir="ltr">{result.attemptId}</span>
-      </p>
-      <p className="mt-1 text-caption text-ink3">
+        <br />
         {t("result.pinnedVersion")}: <span dir="ltr">{result.assessmentVersionId}</span>
       </p>
-
-      <ul className="mt-3 flex flex-col gap-1 text-small">
-        {figures.map((figure) => (
-          <li key={figure.key} className="flex items-center justify-between gap-3">
-            <span className="text-ink2">{figure.label}</span>
-            <span className="numeric text-ink">{figure.value}</span>
-          </li>
-        ))}
-      </ul>
     </Card>
   );
 }
@@ -261,7 +286,7 @@ function RulesDiff({
 
   return (
     <Card data-testid="participant-compare-rules">
-      <h2 className="text-h2 font-semibold">{t("participant.compare.change")}</h2>
+      <h2 className="font-display text-h2 font-bold">{t("participant.compare.change")}</h2>
       {added.length === 0 && removed.length === 0 ? (
         <p className="mt-2 text-body text-ink2">{t("participant.compare.unchanged")}</p>
       ) : null}
@@ -270,7 +295,10 @@ function RulesDiff({
           <h3 className="mt-3 text-h3 font-semibold">{t("participant.compare.added")}</h3>
           <ul className="mt-2 flex flex-col gap-2">
             {added.map((rule) => (
-              <li key={rule.ruleId} className="rounded-md bg-surface2 p-3 text-body text-ink2">
+              <li
+                key={rule.ruleId}
+                className="rounded-md border-s-4 border-primary bg-surface2 p-3 text-body text-ink2"
+              >
                 <span dir="ltr" className="me-2 text-caption text-ink3">
                   {rule.ruleId}
                 </span>
@@ -285,7 +313,10 @@ function RulesDiff({
           <h3 className="mt-3 text-h3 font-semibold">{t("participant.compare.removed")}</h3>
           <ul className="mt-2 flex flex-col gap-2">
             {removed.map((rule) => (
-              <li key={rule.ruleId} className="rounded-md bg-surface2 p-3 text-body text-ink2">
+              <li
+                key={rule.ruleId}
+                className="rounded-md border-s-4 border-line bg-surface2 p-3 text-body text-ink2"
+              >
                 <span dir="ltr" className="me-2 text-caption text-ink3">
                   {rule.ruleId}
                 </span>
