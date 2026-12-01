@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: masaha API — v0 (first slice, DRAFT)
-  version: 0.16.0-draft
+  version: 0.17.0-draft
   description: |
     DRAFT contract for the first slice: health, invites, accounts, consents, permissions, reviewer mode
     on mock cases, and reviewer comments pinned to item + assessment version.
@@ -273,6 +273,105 @@ paths:
         "404": { description: NO_PENDING_REGISTRATION, content: { application/problem+json: { schema: { $ref: "#/components/schemas/NoPendingRegistrationProblem" } } } }
         "429": { $ref: "#/components/responses/VerificationLocked" }
         "503": { description: "EMAIL_UNAVAILABLE, or SERVICE_NOT_READY (the readiness gate, before every other gate)", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/problem+json: { schema: { oneOf: [{ $ref: "#/components/schemas/EmailUnavailableProblem" }, { $ref: "#/components/schemas/ServiceNotReadyProblem" }] } } } }
+  # ── Password reset and change (ARENA-014, D61; contract 0.17.0-draft) ────────────────────────
+  # Rules for the three operations in this block (D61, approved by the owner on 2026-12-01):
+  # - Not consent-gated, like login: a person who cannot sign in cannot accept a notice first.
+  # - For any account that has a password: a participant with a verified email, or a staff
+  #   account. A guest has no email and no password, so nothing here applies to one.
+  # - No email-existence signal: requestPasswordReset answers the same 202 PasswordResetPending for
+  #   every well-formed address, after the abuse limits and before any lookup is visible. An address
+  #   with no account (or whose account has no password) receives no mail, and the caller cannot
+  #   tell: every code entered for it answers exactly like a wrong one, on the same budgets.
+  # - Reset codes follow the D37 verification-code rules unchanged: 6 digits from a
+  #   cryptographically secure generator, single use, valid 15 minutes, stored only as an
+  #   HMAC-SHA256 under EMAIL_CODE_KEY and compared in constant time; a new issuance invalidates the
+  #   previous one, no sooner than 60 seconds after it. A reset code and a registration code are
+  #   different purposes: neither is ever accepted for the other.
+  # - Budgets, all counted atomically: per pending reset, wrong entries 1–4 answer 422
+  #   PASSWORD_RESET_CODE_INVALID with `attemptsLeft` 4..1 and the 5th answers 429
+  #   VERIFICATION_LOCKED and burns the code; per target address (under a lock keyed by the
+  #   normalised address hash, as in D37), at most 5 issuances and 10 wrong entries in any rolling
+  #   24 hours; per client address, the login rate limit. Past any of them: 429
+  #   VERIFICATION_LOCKED with Retry-After. The budgets are indistinguishable from outside.
+  # - A successful reset or change runs in ONE transaction under the account lifecycle lock: it
+  #   stores the new password hash (same policy and hashing as invite acceptance), burns the code,
+  #   and revokes every session of the account. changePassword keeps the caller's own session and
+  #   rotates it (new cookie and CSRF token). resetPassword does not sign in: the person signs in
+  #   with the new password afterwards.
+  # - The new password must differ from the current one (422 naming the field, never a value).
+  # - Audited (docs/security/audit-coverage.md): `password.reset.requested` (the address hash only,
+  #   whether or not an account exists), `password.reset.completed` and `password.changed`. Never
+  #   the code, the address in clear, or either password.
+  # - The code, the address and both passwords are never logged, never returned by the API and
+  #   never kept in browser storage. EVERY response in this block, success or error, carries
+  #   `Cache-Control: no-store`.
+  # - Email delivery as in D37: without a mail transport a production server answers 503
+  #   EMAIL_UNAVAILABLE and stores nothing.
+  /auth/password/forgot:
+    post:
+      operationId: requestPasswordReset
+      tags: [auth]
+      security: []
+      summary: |
+        Ask for a password-reset code by email (block rules). Answers 202 with the same body for
+        every well-formed address, whether or not an account exists. Check order: 422 (email) → 429
+        VERIFICATION_LOCKED (abuse limits, before any lookup) → 503 EMAIL_UNAVAILABLE → 202.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PasswordResetRequest" } } }
+      responses:
+        "202": { description: "accepted; a code was sent if the address has an account with a password", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/json: { schema: { $ref: "#/components/schemas/PasswordResetPending" } } } }
+        "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/VerificationLocked" }
+        "503": { description: "EMAIL_UNAVAILABLE (no mail transport configured; nothing stored), or SERVICE_NOT_READY (the readiness gate, before every other gate; nothing stored)", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/problem+json: { schema: { oneOf: [{ $ref: "#/components/schemas/EmailUnavailableProblem" }, { $ref: "#/components/schemas/ServiceNotReadyProblem" }] } } } }
+  /auth/password/reset:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      security: []
+      summary: |
+        Set a new password with the code sent by requestPasswordReset (block rules). On success the
+        password is replaced, the code is burned and every session of the account is revoked; no
+        session is opened. Check order: 422 (fields) → 429 VERIFICATION_LOCKED (budget exhausted) →
+        410 PASSWORD_RESET_CODE_EXPIRED → a wrong code, or any code for an address with no pending
+        reset: 422 PASSWORD_RESET_CODE_INVALID with `attemptsLeft` for wrong entries 1–4, 429
+        VERIFICATION_LOCKED on the 5th (code burned) → 204.
+      requestBody:
+        required: true
+        description: carries the new password — never logged, traced or echoed
+        content: { application/json: { schema: { $ref: "#/components/schemas/PasswordResetInput" } } }
+      responses:
+        "204": { description: "password replaced; every session of the account revoked", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } } }
+        "410": { description: PASSWORD_RESET_CODE_EXPIRED, headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/problem+json: { schema: { $ref: "#/components/schemas/PasswordResetCodeExpiredProblem" } } } }
+        "422": { description: "PASSWORD_RESET_CODE_INVALID, or a field that fails the schema or the password policy (fields named, values never echoed)", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/problem+json: { schema: { oneOf: [{ $ref: "#/components/schemas/PasswordResetCodeInvalidProblem" }, { $ref: "#/components/schemas/Problem" }] } } } }
+        "429": { $ref: "#/components/responses/VerificationLocked" }
+        "503": { $ref: "#/components/responses/ServiceNotReady" }
+  /auth/password:
+    put:
+      operationId: changePassword
+      tags: [auth]
+      summary: |
+        Change the caller's own password (block rules). Every OTHER session of the account is
+        revoked and this one is rotated (new cookie and CSRF token). Check order: 401 → 403
+        PERMISSION_DENIED (CSRF) → 403 NOT_REGISTERED (a guest has no password) → 422 (fields, or
+        the new password equals the current one) → 429 RATE_LIMITED (wrong current passwords, the
+        account-deletion budget) → 403 PASSWORD_INCORRECT (counted) → 200.
+      requestBody:
+        required: true
+        description: carries both passwords — never logged, traced or echoed
+        content: { application/json: { schema: { $ref: "#/components/schemas/PasswordChangeInput" } } }
+      responses:
+        "200":
+          description: changed; other sessions revoked, this session rotated
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+            Set-Cookie: { schema: { type: string } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/Me" } } }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { description: "PERMISSION_DENIED (CSRF), NOT_REGISTERED (guest) or PASSWORD_INCORRECT — nothing changed, never cached", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/problem+json: { schema: { oneOf: [{ $ref: "#/components/schemas/PermissionDeniedProblem" }, { $ref: "#/components/schemas/NotRegisteredProblem" }, { $ref: "#/components/schemas/PasswordIncorrectProblem" }] } } } }
+        "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/PrivacyRateLimited" }
+        "503": { $ref: "#/components/responses/ServiceNotReady" }
   /me:
     get:
       operationId: getMe
@@ -3419,6 +3518,59 @@ components:
           required: [code]
           properties:
             code: { type: string, const: ATTEMPT_NOT_SUBMITTED }
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      additionalProperties: false
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+    PasswordResetPending:
+      description: The same answer for every well-formed address (no email-existence signal, ARENA-014).
+      type: object
+      required: [expiresAt, resendAfter]
+      additionalProperties: false
+      properties:
+        expiresAt: { type: string, format: date-time }
+        resendAfter: { type: string, format: date-time }
+    PasswordResetInput:
+      type: object
+      required: [email, code, newPassword]
+      additionalProperties: false
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        code: { type: string, pattern: "^[0-9]{6}$" }
+        newPassword: { type: string, minLength: 12, maxLength: 256, description: same policy as invite acceptance }
+    PasswordChangeInput:
+      type: object
+      required: [currentPassword, newPassword]
+      additionalProperties: false
+      properties:
+        currentPassword: { type: string, minLength: 1, maxLength: 1024 }
+        newPassword: { type: string, minLength: 12, maxLength: 256, description: same policy as invite acceptance; must differ from the current one }
+    PasswordResetCodeExpiredProblem:
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [code]
+          properties:
+            code: { type: string, const: PASSWORD_RESET_CODE_EXPIRED }
+    PasswordResetCodeInvalidProblem:
+      description: A wrong code, or any code for an address with no pending reset (the two are indistinguishable).
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [code, attemptsLeft]
+          properties:
+            code: { type: string, const: PASSWORD_RESET_CODE_INVALID }
+            attemptsLeft: { type: integer, minimum: 1, maximum: 4 }
+    NotRegisteredProblem:
+      description: The caller is a guest (no email, no password), so there is no password to change.
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [code]
+          properties:
+            code: { type: string, const: NOT_REGISTERED }
     ParticipantRegistration:
       type: object
       required: [email, password]
