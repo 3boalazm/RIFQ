@@ -20,6 +20,9 @@ import { clearDeviceReminder } from "@/lib/device-reminder";
 export function ParticipantShell({ me, children }: { me: Me | null; children: React.ReactNode }) {
   const pathname = usePathname();
   const verified = Boolean(me?.emailVerified);
+  // Closed only once the account is known to be unconfirmed: while it loads (`me` is null) the
+  // links stay real, so a click during loading never lands on the registration by mistake.
+  const open = !me || verified;
   // One navigation for every participant (D58): a signed-in participant who has not confirmed the
   // email yet sees the same destinations, the closed ones marked and leading to the registration,
   // so the product looks the same before and after it.
@@ -29,33 +32,33 @@ export function ParticipantShell({ me, children }: { me: Me | null; children: Re
       href: "/participant/tracking",
       label: t("tracking.title"),
       icon: ICONS.tracking,
-      open: verified,
+      open,
     },
     {
       href: "/participant/result",
       label: t("participant.nav.result"),
       icon: ICONS.plan,
-      open: verified,
+      open,
     },
     {
       href: "/participant/exercises",
       label: t("participant.nav.exercises"),
       icon: ICONS.leaf,
-      open: verified,
+      open,
     },
     {
       href: "/participant/library",
       label: t("participant.nav.library"),
       icon: ICONS.book,
-      open: verified,
+      open,
     },
     {
       href: "/participant/compare",
       label: t("participant.nav.compare"),
       icon: ICONS.compare,
-      open: verified,
+      open,
     },
-    { href: "/participant/report", label: t("report.nav"), icon: ICONS.report, open: verified },
+    { href: "/participant/report", label: t("report.nav"), icon: ICONS.report, open },
   ];
 
   return (
@@ -160,7 +163,7 @@ export function ParticipantShell({ me, children }: { me: Me | null; children: Re
           ) : null}
         </main>
       </div>
-      <BottomBar verified={verified} pathname={pathname} />
+      <BottomBar verified={open} pathname={pathname} />
     </div>
   );
 }
