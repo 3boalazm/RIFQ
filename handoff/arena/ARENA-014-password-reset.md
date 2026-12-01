@@ -2,9 +2,9 @@
 
 Scope: a basic account feature the first slices left out. Today an account that forgets its password
 is locked out for good, and nobody can change a password. Contract **0.17.0-draft**
-(`contracts/openapi/masaha-v0.yaml`, block "Password reset and change"); the defaults are **D61, open
-for the owner** — do not start the server work before D61 is approved. Contract first (this PR),
-then the feature on `feat/014-password-reset` from `main`. References for the code, budgets, mail
+(`contracts/openapi/masaha-v0.yaml`, block "Password reset and change"); the defaults are **D61,
+approved by the owner on 2026-12-01**. Contract first (this PR), then the feature on
+`feat/014-password-reset` from `main`. References for the code, budgets, mail
 transport and no-enumeration rules: the D37 registration block and its implementation (#26), and the
 password check of account deletion (#58, `PASSWORD_INCORRECT`, the wrong-password budget).
 
@@ -59,7 +59,7 @@ password check of account deletion (#58, `PASSWORD_INCORRECT`, the wrong-passwor
 - Web e2e (mocks, then the real API): forget → code → new password → sign in with it; the old
   password no longer signs in; identical screens for a known and an unknown address.
 
-## Out of scope (open questions, see D61)
+## Out of scope (still open, see D61)
 
 - Changing the account's email address.
 - Forcing a password change (expiry, breach lists).

@@ -274,7 +274,7 @@ paths:
         "429": { $ref: "#/components/responses/VerificationLocked" }
         "503": { description: "EMAIL_UNAVAILABLE, or SERVICE_NOT_READY (the readiness gate, before every other gate)", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/problem+json: { schema: { oneOf: [{ $ref: "#/components/schemas/EmailUnavailableProblem" }, { $ref: "#/components/schemas/ServiceNotReadyProblem" }] } } } }
   # ── Password reset and change (ARENA-014, D61; contract 0.17.0-draft) ────────────────────────
-  # Rules for the three operations in this block (defaults proposed in D61, open for the owner):
+  # Rules for the three operations in this block (D61, approved by the owner on 2026-12-01):
   # - Not consent-gated, like login: a person who cannot sign in cannot accept a notice first.
   # - For any account that has a password: a participant with a verified email, or a staff
   #   account. A guest has no email and no password, so nothing here applies to one.
