@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: masaha API — v0 (first slice, DRAFT)
-  version: 0.17.0-draft
+  version: 0.18.0-draft
   description: |
     DRAFT contract for the first slice: health, invites, accounts, consents, permissions, reviewer mode
     on mock cases, and reviewer comments pinned to item + assessment version.
@@ -1364,6 +1364,39 @@ paths:
         "422": { $ref: "#/components/responses/TrackingInputRejected" }
         "503": { $ref: "#/components/responses/ServiceNotReady" }
 
+  /tracking/check-ins/{checkInId}:
+    parameters:
+      - { name: checkInId, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: deleteCheckIn
+      tags: [tracking]
+      summary: |
+        Remove a check-in the caller recorded by mistake (0.18.0-draft, D63). The same rule as
+        deleteLapse: allowed while the server clock is strictly before `deletableUntil`
+        (= the record's creation time + 24 elapsed hours, server time; `occurredAt` plays no part,
+        so a backdated check-in gets the same 24 h); at or after it, 409 CHECK_IN_LOCKED. There is
+        no edit: a wrong check-in is removed and entered again. One transaction: lock the row
+        (FOR UPDATE), check ownership (another account's check-in or an unknown id is 404), check
+        the cutoff, hard delete, write one audit entry (actor, check-in id, time; no content).
+        Concurrent deletes produce exactly one success and one audit entry; the other request
+        answers 404. A check-in never moves the streak, so nothing is returned; insights and
+        reminders are computed on read and follow at once.
+      responses:
+        "204": { description: removed, headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } } }
+        "401": { $ref: "#/components/responses/TrackingProblem" }
+        "403": { $ref: "#/components/responses/TrackingWriteForbidden", description: "PERMISSION_DENIED (CSRF), PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY or EMAIL_VERIFICATION_REQUIRED" }
+        "404": { $ref: "#/components/responses/TrackingProblem" }
+        "409":
+          description: CONSENT_VERSION_STALE or CHECK_IN_LOCKED
+          headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/ConsentRequiredProblem"
+                  - $ref: "#/components/schemas/CheckInLockedProblem"
+        "503": { $ref: "#/components/responses/ServiceNotReady" }
+
   /tracking/lapses:
     get:
       operationId: listLapses
@@ -1936,7 +1969,7 @@ paths:
     get:
       operationId: listReminders
       tags: [insights]
-      summary: The in-app reminders due now (derived on read; never stored or pushed). Empty before the tracking zone is set.
+      summary: The in-app reminders due now (derived on read; never stored). Empty before the tracking zone is set. Since 0.18.0-draft the same reminders may also reach a device the caller subscribed, as a content-free push (block "Push reminders").
       responses:
         "200": { description: ok, headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/json: { schema: { $ref: "#/components/schemas/ReminderList" } } } }
         "401": { $ref: "#/components/responses/TrackingProblem" }
@@ -1968,6 +2001,72 @@ paths:
         "401": { $ref: "#/components/responses/TrackingProblem" }
         "403": { $ref: "#/components/responses/TrackingWriteForbidden", description: "PERMISSION_DENIED (CSRF), PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY or EMAIL_VERIFICATION_REQUIRED" }
         "409": { $ref: "#/components/responses/TrackingConsentRequired" }
+        "503": { $ref: "#/components/responses/ServiceNotReady" }
+
+  # ── Push reminders (ARENA-016, D64; contract 0.18.0-draft) ─────────────────────────────────
+  # The reminders of listReminders, delivered to a browser or installed web app (Web Push) that the
+  # caller subscribed, so they reach a person who has not opened the app. Rules for the block:
+  # - Gates as putReminderSettings: 401 → 403 PERMISSION_DENIED (CSRF, the writes) /
+  #   PARTICIPANT_SURFACE_DISABLED / PARTICIPANT_ONLY / EMAIL_VERIFICATION_REQUIRED (guest) → 409
+  #   CONSENT_VERSION_STALE (the writes). Subscribing is a device setting: allowed during a
+  #   referral, but nothing is sent while the subscribed account's pathway is REFERRAL_ACTIVE,
+  #   exactly as listReminders shows nothing then.
+  # - CONTENT-FREE: the server sends a push message WITH NO PAYLOAD. The push service therefore
+  #   carries nothing but the fact that a message exists, and the web app's service worker shows
+  #   one fixed notification of its own: the product name and «لديك تذكير» — no topic word, no
+  #   reminder kind, no time, no count (AGENTS.md, design-guidelines §11). Tapping it opens the
+  #   participant home, where the in-app reminder says the rest.
+  # - What is sent: for each subscribed account, a reminder that listReminders would return at
+  #   that moment AND whose setting (riskReminder / checkInReminder) is on, at most once per
+  #   reminder kind per local date in the tracking zone, to every subscription of the account.
+  #   Turning a setting off stops its pushes; deleting every subscription stops all of them.
+  # - Subscriptions: at most 5 per account (a sixth replaces the least recently confirmed);
+  #   keyed by `endpoint`, so subscribing the same endpoint again only confirms it. The endpoint
+  #   and keys are personal data: never logged, never returned by any operation, deleted with the
+  #   account; the data export lists only how many devices are subscribed and when each was
+  #   confirmed. An endpoint the push service answers 404 or 410 for is deleted at once.
+  # - No email reminders and no SMS (D64). Native mobile push is a later block: it needs push
+  #   certificates, which the review build does not have (ARENA-MASTER §011).
+  # - Not audited (docs/security/audit-coverage.md, "Deliberately not audited"): the subscription
+  #   row is the record. EVERY response in this block carries `Cache-Control: no-store`.
+  /participant/push/key:
+    get:
+      operationId: getPushKey
+      tags: [insights]
+      summary: The server's public Web Push key (VAPID, RFC 8292), to subscribe a device. 503 PUSH_UNAVAILABLE when the server has no push key configured — the client then offers no push option.
+      responses:
+        "200": { description: ok, headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/json: { schema: { $ref: "#/components/schemas/PushKey" } } } }
+        "401": { $ref: "#/components/responses/TrackingProblem" }
+        "403": { $ref: "#/components/responses/TrackingGated", description: "PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY (staff) or EMAIL_VERIFICATION_REQUIRED (guest)" }
+        "503": { description: "PUSH_UNAVAILABLE (no push key on this server), or SERVICE_NOT_READY", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/problem+json: { schema: { oneOf: [{ $ref: "#/components/schemas/PushUnavailableProblem" }, { $ref: "#/components/schemas/ServiceNotReadyProblem" }] } } } }
+  /participant/push/subscription:
+    put:
+      operationId: putPushSubscription
+      tags: [insights]
+      summary: Subscribe this device, or confirm it again (idempotent by `endpoint`; block rules).
+      requestBody:
+        required: true
+        description: the browser's PushSubscription — never logged, traced or echoed
+        content: { application/json: { schema: { $ref: "#/components/schemas/PushSubscriptionInput" } } }
+      responses:
+        "204": { description: subscribed or confirmed, headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } } }
+        "400": { $ref: "#/components/responses/TrackingProblem", description: "body fails the schema — fields named, nothing stored" }
+        "401": { $ref: "#/components/responses/TrackingProblem" }
+        "403": { $ref: "#/components/responses/TrackingWriteForbidden", description: "PERMISSION_DENIED (CSRF), PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY or EMAIL_VERIFICATION_REQUIRED" }
+        "409": { $ref: "#/components/responses/TrackingConsentRequired" }
+        "503": { description: "PUSH_UNAVAILABLE, or SERVICE_NOT_READY", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } }, content: { application/problem+json: { schema: { oneOf: [{ $ref: "#/components/schemas/PushUnavailableProblem" }, { $ref: "#/components/schemas/ServiceNotReadyProblem" }] } } } }
+    delete:
+      operationId: deletePushSubscription
+      tags: [insights]
+      summary: Unsubscribe this device. Idempotent — 204 also when the endpoint is not (or no longer) subscribed, so nothing reveals what is stored. No consent check, so a device can always be removed.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PushSubscriptionRemoval" } } }
+      responses:
+        "204": { description: "removed, or was not subscribed", headers: { Cache-Control: { $ref: "#/components/headers/NoStore" } } }
+        "400": { $ref: "#/components/responses/TrackingProblem", description: "body fails the schema — fields named" }
+        "401": { $ref: "#/components/responses/TrackingProblem" }
+        "403": { $ref: "#/components/responses/TrackingWriteForbidden", description: "PERMISSION_DENIED (CSRF), PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY or EMAIL_VERIFICATION_REQUIRED" }
         "503": { $ref: "#/components/responses/ServiceNotReady" }
 
   # ── Therapist report and sharing (ARENA-MASTER §009; 0.14.0-draft, D48) ──
@@ -3926,6 +4025,10 @@ components:
         craving: { type: integer, minimum: 0, maximum: 10 }
         mood: { type: integer, minimum: 1, maximum: 5 }
         triggers: { type: array, items: { $ref: "#/components/schemas/TrackingOption" } }
+        deletableUntil:
+          type: string
+          format: date-time
+          description: "the record's creation time + 24 h, server time (0.18.0-draft). Sent by servers that implement deleteCheckIn; a client offers removal only while it is present and in the future."
     CheckInList:
       type: object
       required: [checkIns]
@@ -4388,6 +4491,47 @@ components:
           required: [code]
           properties:
             code: { type: string, const: OCCURRED_AT_OUT_OF_RANGE }
+    CheckInLockedProblem:
+      description: The check-in was recorded more than 24 hours ago and can no longer be removed (0.18.0-draft).
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [code]
+          properties:
+            code: { type: string, const: CHECK_IN_LOCKED }
+    PushKey:
+      type: object
+      required: [publicKey]
+      additionalProperties: false
+      properties:
+        publicKey: { type: string, pattern: "^[A-Za-z0-9_-]{80,100}$", description: "the VAPID public key, base64url without padding (an uncompressed P-256 point, 65 bytes)" }
+    PushSubscriptionInput:
+      type: object
+      required: [endpoint, keys]
+      additionalProperties: false
+      properties:
+        endpoint: { type: string, format: uri, pattern: "^https://", maxLength: 1024 }
+        keys:
+          type: object
+          required: [p256dh, auth]
+          additionalProperties: false
+          properties:
+            p256dh: { type: string, pattern: "^[A-Za-z0-9_-]{80,100}$" }
+            auth: { type: string, pattern: "^[A-Za-z0-9_-]{16,32}$" }
+    PushSubscriptionRemoval:
+      type: object
+      required: [endpoint]
+      additionalProperties: false
+      properties:
+        endpoint: { type: string, format: uri, pattern: "^https://", maxLength: 1024 }
+    PushUnavailableProblem:
+      description: This server has no Web Push key configured; nothing is stored and no push option should be offered.
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [code]
+          properties:
+            code: { type: string, const: PUSH_UNAVAILABLE }
     LapseLockedProblem:
       description: The lapse was recorded more than 24 hours ago and can no longer be removed.
       allOf:

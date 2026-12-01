@@ -1063,6 +1063,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tracking/check-ins/{checkInId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkInId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a check-in the caller recorded by mistake (0.18.0-draft, D63). The same rule as
+         *     deleteLapse: allowed while the server clock is strictly before `deletableUntil`
+         *     (= the record's creation time + 24 elapsed hours, server time; `occurredAt` plays no part,
+         *     so a backdated check-in gets the same 24 h); at or after it, 409 CHECK_IN_LOCKED. There is
+         *     no edit: a wrong check-in is removed and entered again. One transaction: lock the row
+         *     (FOR UPDATE), check ownership (another account's check-in or an unknown id is 404), check
+         *     the cutoff, hard delete, write one audit entry (actor, check-in id, time; no content).
+         *     Concurrent deletes produce exactly one success and one audit entry; the other request
+         *     answers 404. A check-in never moves the streak, so nothing is returned; insights and
+         *     reminders are computed on read and follow at once.
+         */
+        delete: operations["deleteCheckIn"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tracking/lapses": {
         parameters: {
             query?: never;
@@ -1375,7 +1405,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The in-app reminders due now (derived on read; never stored or pushed). Empty before the tracking zone is set. */
+        /** The in-app reminders due now (derived on read; never stored). Empty before the tracking zone is set. Since 0.18.0-draft the same reminders may also reach a device the caller subscribed, as a content-free push (block "Push reminders"). */
         get: operations["listReminders"];
         put?: never;
         post?: never;
@@ -1398,6 +1428,41 @@ export interface paths {
         put: operations["putReminderSettings"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/participant/push/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The server's public Web Push key (VAPID, RFC 8292), to subscribe a device. 503 PUSH_UNAVAILABLE when the server has no push key configured — the client then offers no push option. */
+        get: operations["getPushKey"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/participant/push/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Subscribe this device, or confirm it again (idempotent by `endpoint`; block rules). */
+        put: operations["putPushSubscription"];
+        post?: never;
+        /** Unsubscribe this device. Idempotent — 204 also when the endpoint is not (or no longer) subscribed, so nothing reveals what is stored. No consent check, so a device can always be removed. */
+        delete: operations["deletePushSubscription"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2632,6 +2697,11 @@ export interface components {
             craving: number;
             mood: number;
             triggers: components["schemas"]["TrackingOption"][];
+            /**
+             * Format: date-time
+             * @description the record's creation time + 24 h, server time (0.18.0-draft). Sent by servers that implement deleteCheckIn; a client offers removal only while it is present and in the future.
+             */
+            deletableUntil?: string;
         };
         CheckInList: {
             checkIns: components["schemas"]["CheckIn"][];
@@ -2986,6 +3056,32 @@ export interface components {
         OccurredAtOutOfRangeProblem: components["schemas"]["Problem"] & {
             /** @constant */
             code: "OCCURRED_AT_OUT_OF_RANGE";
+        };
+        /** @description The check-in was recorded more than 24 hours ago and can no longer be removed (0.18.0-draft). */
+        CheckInLockedProblem: components["schemas"]["Problem"] & {
+            /** @constant */
+            code: "CHECK_IN_LOCKED";
+        };
+        PushKey: {
+            /** @description the VAPID public key, base64url without padding (an uncompressed P-256 point, 65 bytes) */
+            publicKey: string;
+        };
+        PushSubscriptionInput: {
+            /** Format: uri */
+            endpoint: string;
+            keys: {
+                p256dh: string;
+                auth: string;
+            };
+        };
+        PushSubscriptionRemoval: {
+            /** Format: uri */
+            endpoint: string;
+        };
+        /** @description This server has no Web Push key configured; nothing is stored and no push option should be offered. */
+        PushUnavailableProblem: components["schemas"]["Problem"] & {
+            /** @constant */
+            code: "PUSH_UNAVAILABLE";
         };
         /** @description The lapse was recorded more than 24 hours ago and can no longer be removed. */
         LapseLockedProblem: components["schemas"]["Problem"] & {
@@ -5055,6 +5151,42 @@ export interface operations {
             503: components["responses"]["ServiceNotReady"];
         };
     };
+    deleteCheckIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkInId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description removed */
+            204: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["TrackingProblem"];
+            /** @description PERMISSION_DENIED (CSRF), PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY or EMAIL_VERIFICATION_REQUIRED */
+            403: components["responses"]["TrackingWriteForbidden"];
+            404: components["responses"]["TrackingProblem"];
+            /** @description CONSENT_VERSION_STALE or CHECK_IN_LOCKED */
+            409: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ConsentRequiredProblem"] | components["schemas"]["CheckInLockedProblem"];
+                };
+            };
+            503: components["responses"]["ServiceNotReady"];
+        };
+    };
     listLapses: {
         parameters: {
             query: {
@@ -5753,6 +5885,109 @@ export interface operations {
             /** @description PERMISSION_DENIED (CSRF), PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY or EMAIL_VERIFICATION_REQUIRED */
             403: components["responses"]["TrackingWriteForbidden"];
             409: components["responses"]["TrackingConsentRequired"];
+            503: components["responses"]["ServiceNotReady"];
+        };
+    };
+    getPushKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ok */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushKey"];
+                };
+            };
+            401: components["responses"]["TrackingProblem"];
+            /** @description PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY (staff) or EMAIL_VERIFICATION_REQUIRED (guest) */
+            403: components["responses"]["TrackingGated"];
+            /** @description PUSH_UNAVAILABLE (no push key on this server), or SERVICE_NOT_READY */
+            503: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["PushUnavailableProblem"] | components["schemas"]["ServiceNotReadyProblem"];
+                };
+            };
+        };
+    };
+    putPushSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description the browser's PushSubscription — never logged, traced or echoed */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSubscriptionInput"];
+            };
+        };
+        responses: {
+            /** @description subscribed or confirmed */
+            204: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description body fails the schema — fields named, nothing stored */
+            400: components["responses"]["TrackingProblem"];
+            401: components["responses"]["TrackingProblem"];
+            /** @description PERMISSION_DENIED (CSRF), PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY or EMAIL_VERIFICATION_REQUIRED */
+            403: components["responses"]["TrackingWriteForbidden"];
+            409: components["responses"]["TrackingConsentRequired"];
+            /** @description PUSH_UNAVAILABLE, or SERVICE_NOT_READY */
+            503: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["PushUnavailableProblem"] | components["schemas"]["ServiceNotReadyProblem"];
+                };
+            };
+        };
+    };
+    deletePushSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSubscriptionRemoval"];
+            };
+        };
+        responses: {
+            /** @description removed, or was not subscribed */
+            204: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description body fails the schema — fields named */
+            400: components["responses"]["TrackingProblem"];
+            401: components["responses"]["TrackingProblem"];
+            /** @description PERMISSION_DENIED (CSRF), PARTICIPANT_SURFACE_DISABLED, PARTICIPANT_ONLY or EMAIL_VERIFICATION_REQUIRED */
+            403: components["responses"]["TrackingWriteForbidden"];
             503: components["responses"]["ServiceNotReady"];
         };
     };
