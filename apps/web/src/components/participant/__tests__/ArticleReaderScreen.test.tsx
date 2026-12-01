@@ -87,6 +87,8 @@ describe("ArticleReaderScreen", () => {
     vi.spyOn(api, "request").mockImplementation(async (path: string, init?: { body?: unknown }) => {
       if (path.startsWith("/library/articles/"))
         return article(version, version === "v1" ? "قديم" : "جديد");
+      // «المقال التالي» reads the list once the read is recorded; it is not a read record.
+      if (path === "/library") return { articles: [] };
       posted.push(init?.body);
       if (posted.length === 1) {
         version = "v2";
@@ -211,6 +213,7 @@ describe("ArticleReaderScreen", () => {
       vi.spyOn(api, "request").mockImplementation(
         async (path: string, init?: { body?: unknown }) => {
           if (path.startsWith("/library/articles/")) return article(version, "مقال");
+          if (path === "/library") return { articles: [] };
           bodies.push(init?.body as { readAt: string; versionId: string });
           if (bodies.length === 1) {
             vi.setSystemTime(new Date("2026-11-28T21:00:30Z")); // past midnight in Riyadh

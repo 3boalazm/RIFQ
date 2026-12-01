@@ -296,6 +296,15 @@ function PlanCard({ result }: { result: ParticipantResult }) {
           ))}
         </ol>
       )}
+      {plan.length > 0 ? (
+        <Link
+          href="/participant/plan"
+          className="mt-5 inline-flex min-h-[48px] items-center rounded-pill bg-primary px-6 font-semibold text-onPrimary"
+          data-testid="open-plan"
+        >
+          {t("plan.open")}
+        </Link>
+      ) : null}
     </Card>
   );
 }

@@ -20,6 +20,7 @@ import { Card, Loading } from "@/components/ui/Fields";
 import { api } from "@/lib/api";
 import { t } from "@/lib/copy";
 import { useParticipantSession } from "@/lib/participant-session";
+import { TrackingOverview } from "@/components/participant/TrackingCharts";
 import { CheckInForm, LapseForm, chip, errorCopy, n } from "@/components/participant/TrackingForms";
 
 /**
@@ -141,7 +142,14 @@ function TrackingScreen({ me }: { me: Me }) {
             ))}
           </div>
           <div role="tabpanel">
-            {tab === "streak" && <StreakView streak={streak} />}
+            {tab === "streak" && (
+              <div className="flex flex-col gap-4">
+                <StreakView streak={streak} />
+                {streak.today ? (
+                  <TrackingOverview today={streak.today} startedOn={settings.startedOn ?? null} refresh={streak} />
+                ) : null}
+              </div>
+            )}
             {tab === "checkin" && <CheckInForm options={options} onStale={load} onSaved={load} />}
             {tab === "lapse" && (
               <LapseForm options={options} settings={settings} onStale={load} onSaved={(s) => setStreak(s)} />
@@ -151,7 +159,7 @@ function TrackingScreen({ me }: { me: Me }) {
         </>
       )}
       </div>
-      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
+      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-14">
       {/* ARENA-010: computed on read from the same records, re-read after every saved change. */}
       {settings?.timeZone && options && streak && <InsightsCard refresh={streak} />}
 

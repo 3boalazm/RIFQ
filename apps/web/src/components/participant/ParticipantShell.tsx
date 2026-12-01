@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Me } from "@masaha/contracts";
+import { QuickHideButton, useQuickHideShortcut } from "@/components/shell/QuickHide";
 import { ReviewBanner } from "@/components/shell/ReviewBanner";
 import { ThemeSwitch } from "@/components/shell/ThemeSwitch";
 import { Button } from "@/components/ui/Button";
@@ -19,6 +20,7 @@ import { clearDeviceReminder } from "@/lib/device-reminder";
  */
 export function ParticipantShell({ me, children }: { me: Me | null; children: React.ReactNode }) {
   const pathname = usePathname();
+  useQuickHideShortcut();
   const verified = Boolean(me?.emailVerified);
   // Closed only once the account is known to be unconfirmed: while it loads (`me` is null) the
   // links stay real, so a click during loading never lands on the registration by mistake.
@@ -47,6 +49,7 @@ export function ParticipantShell({ me, children }: { me: Me | null; children: Re
       icon: ICONS.plan,
       open,
     },
+    { href: "/participant/plan", label: t("result.plan.title"), icon: ICONS.checklist, open },
     {
       href: "/participant/exercises",
       label: t("participant.nav.exercises"),
@@ -73,26 +76,30 @@ export function ParticipantShell({ me, children }: { me: Me | null; children: Re
       <header className="glass flex flex-wrap items-center justify-between gap-2 rounded-xl py-2 pe-2 ps-3 shadow-1 sm:rounded-pill sm:ps-4">
         <Link
           href="/participant"
-          className="flex min-h-[44px] min-w-[44px] items-center gap-2 font-display text-h3 font-bold text-ink"
+          className="flex min-h-[44px] items-center gap-2 font-display text-h3 font-bold text-ink sm:min-w-[44px]"
         >
           <span aria-hidden="true" className="orb-primary inline-block h-7 w-7 rounded-pill" />
           {/* Phones show the orb alone so the bar stays on one line; the name is still read out. */}
           <span className="sr-only sm:not-sr-only">{t("app.title")}</span>
         </Link>
         <div className="flex items-center gap-1 sm:gap-2">
+          <QuickHideButton />
           <ThemeSwitch />
           {me ? (
             <Link
               href="/participant/privacy"
               aria-current={pathname === "/participant/privacy" ? "page" : undefined}
-              className={`inline-flex min-h-[44px] items-center rounded-pill px-2 text-small font-medium sm:px-3 ${
+              className={`inline-flex min-h-[44px] w-10 items-center justify-center rounded-pill text-small font-medium sm:w-auto sm:px-3 ${
                 pathname === "/participant/privacy"
                   ? "bg-primarySoft text-primary"
                   : "text-ink2 hover:bg-surface2"
               }`}
               data-testid="nav-privacy"
             >
-              {t("privacy.nav")}
+              <span className="sr-only sm:not-sr-only">{t("privacy.nav")}</span>
+              <span className="sm:hidden">
+                {icon("M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9.5 12l2 2 3.5-4")}
+              </span>
             </Link>
           ) : null}
           {me ? (
@@ -118,7 +125,7 @@ export function ParticipantShell({ me, children }: { me: Me | null; children: Re
       <div className="flex flex-1 items-start gap-6">
         {/* Tablets and up: every destination in a rail on the start side, the emergency tools
             first as the lit orange pill (never red, design-guidelines §2). */}
-        <aside className="sticky top-4 hidden w-56 shrink-0 md:block">
+        <aside className="sticky top-14 hidden w-56 shrink-0 md:block">
           <nav
             aria-label={t("participant.nav.bar")}
             className="glass flex flex-col gap-1 rounded-xl p-3 shadow-1"
@@ -205,6 +212,8 @@ export const ICONS = {
   book: "M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-4a2 2 0 0 0-2 2v10a2 2 0 0 1 2-2h4z",
   compare: "M4 8h13l-3-3M20 16H7l3 3",
   report: "M6 4h12v16H6zM9 9h6M9 13h6M9 17h3",
+  checklist:
+    "M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17",
   arrow: "M15 6l-6 6 6 6",
   lock: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z",
   emergency:

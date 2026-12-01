@@ -10,7 +10,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="participant-hero-title"
-      className="relative h-[180px] w-full overflow-hidden rounded-xl bg-surface2 sm:h-[220px] lg:sticky lg:top-4 lg:h-[min(560px,calc(100dvh-8rem))]"
+      className="relative h-[180px] w-full overflow-hidden rounded-xl bg-surface2 sm:h-[220px] lg:sticky lg:top-14 lg:h-[min(560px,calc(100dvh-10rem))]"
     >
       <Image
         src="/images/hero-dawn.webp"

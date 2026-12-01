@@ -7,6 +7,7 @@ import type { CheckIn, Me, StreakSummary } from "@masaha/contracts";
 import { DailyArticleCard } from "@/components/participant/DailyArticleCard";
 import { ICONS, icon } from "@/components/participant/ParticipantShell";
 import { ReminderBanner } from "@/components/participant/ReminderBanner";
+import { WelcomeTour } from "@/components/participant/WelcomeTour";
 import { Card } from "@/components/ui/Fields";
 import { api } from "@/lib/api";
 import { t } from "@/lib/copy";
@@ -54,6 +55,8 @@ export function HomeDashboard({ me, children }: { me: Me; children?: React.React
         </p>
         <h1 className="font-display text-h1 font-bold leading-tight text-ink">{t("home.title")}</h1>
       </header>
+
+      <WelcomeTour />
 
       {/* Desktop: the hero beside the two day cards; phones stack them. */}
       <div
@@ -158,7 +161,7 @@ export function HomeDashboard({ me, children }: { me: Me; children?: React.React
           { href: "/participant/tracking", label: t("home.shortcut.tracking"), d: ICONS.tracking },
           { href: "/participant/exercises", label: t("home.shortcut.exercises"), d: ICONS.leaf },
           { href: "/participant/library", label: t("home.shortcut.library"), d: ICONS.book },
-          { href: "/participant/result", label: t("home.shortcut.plan"), d: ICONS.plan },
+          { href: "/participant/plan", label: t("home.shortcut.plan"), d: ICONS.checklist },
         ].map((item) => (
           <Link
             key={item.href}

@@ -238,7 +238,7 @@ export function StepProgress({
   const percent = items === 0 ? 0 : Math.round((answered / items) * 100);
   return (
     <div
-      className="glass sticky top-2 z-10 flex flex-col gap-3 rounded-xl p-4 shadow-1"
+      className="glass sticky top-12 z-10 flex flex-col gap-3 rounded-xl p-4 shadow-1"
       data-testid="participant-progress"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

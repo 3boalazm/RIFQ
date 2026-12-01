@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/participant/PageHeader";
 import { useCallback, useEffect, useState } from "react";
 import type { Me, components } from "@masaha/contracts";
 import { BreathingTimer } from "@/app/participant/emergency/BreathingTimer";
+import { FocusGame, PushPull } from "@/components/participant/EmergencyInteractive";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { Button } from "@/components/ui/Button";
 import { Card, Loading } from "@/components/ui/Fields";
@@ -257,6 +258,11 @@ export function EmergencyScreen({ me }: { me: Me }) {
                       </li>
                     ))}
                   </ol>
+                  {/* The interactive shells follow the consultant's steps, never replace them. */}
+                  {!unavailable && tool.kind === "focusGame" ? <FocusGame /> : null}
+                  {!unavailable && tool.kind === "approachAvoidance" ? (
+                    <PushPull reminder={reminder} />
+                  ) : null}
                   {unavailable ? (
                     <p className="mt-2 text-small text-ink3">{t("emergency.unavailable")}</p>
                   ) : me.emailVerified && zoneReady ? (
