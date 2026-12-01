@@ -518,4 +518,53 @@ test.describe("ARENA-005b — participant self-assessment", () => {
     await expect(page.locator('fieldset[data-testid^="item-"]')).toHaveCount(0);
     await shot(page, "participant-surface-disabled");
   });
+
+  test("plan progress, the first-visit tour and quick hide", async ({ page }) => {
+    await signInAsParticipant(page);
+    await startAttempt(page);
+    await submitWholeQuestionnaire(page);
+    await expect(page).toHaveURL(/\/participant\/result$/);
+
+    // The plan with progress (contract 0.16.0-draft): mark an item, the counts follow the server's
+    // answer, and a reload shows what the server kept.
+    await page.getByTestId("open-plan").click();
+    await expect(page).toHaveURL(/\/participant\/plan$/);
+    await expect(page.getByTestId("plan-progress")).toBeVisible();
+    await expect(page.getByTestId("plan-count-done")).toHaveText("0");
+    const first = page.getByTestId("plan-progress-item").first();
+    await first.getByText("تمّت", { exact: true }).click();
+    await expect(first).toHaveAttribute("data-status", "done");
+    await expect(page.getByTestId("plan-count-done")).toHaveText("1");
+    await expectAccessible(page, "plan progress");
+    await shot(page, "participant-plan-progress");
+    await page.reload();
+    await expect(page.getByTestId("plan-progress-item").first()).toHaveAttribute(
+      "data-status",
+      "done",
+    );
+    // Any status may follow any other: the mark can be undone.
+    await page
+      .getByTestId("plan-progress-item")
+      .first()
+      .getByText("لم تبدأ", { exact: true })
+      .click();
+    await expect(page.getByTestId("plan-count-done")).toHaveText("0");
+
+    // The tour shows on the first visit to the home and stays away once dismissed.
+    await page.goto("/participant");
+    await expect(page.getByTestId("welcome-tour")).toBeVisible();
+    await expectAccessible(page, "home with the tour");
+    await page.getByRole("button", { name: "تخطَّ" }).click();
+    await expect(page.getByTestId("welcome-tour")).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "عقل أهدأ، يوم أوضح" })).toBeVisible();
+    await expect(page.getByTestId("welcome-tour")).toHaveCount(0);
+
+    // Quick hide: one press replaces the screen with a page that names nothing.
+    await page.getByTestId("quick-hide").click();
+    await expect(page).toHaveURL(/\/quiet$/);
+    await expect(page).toHaveTitle("صفحة فارغة");
+    await expect(page.getByTestId("quiet-page")).toBeVisible();
+    await expect(page.getByTestId("review-banner")).toHaveCount(0);
+  });
 });

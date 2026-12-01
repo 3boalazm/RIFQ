@@ -9,7 +9,7 @@ export function ReviewBanner() {
     <div
       role="status"
       data-testid="review-banner"
-      className="sticky top-0 z-10 flex items-center justify-center gap-2 rounded-pill border border-warning/40 bg-warning/10 px-4 py-2 text-center text-caption font-medium text-warning"
+      className="sticky top-0 z-10 flex items-center justify-center gap-2 rounded-pill border border-warning/40 bg-[color-mix(in_srgb,var(--color-warning)_10%,var(--color-bg))] px-4 py-2 text-center text-caption font-medium text-warning"
     >
       {t("review.banner")}
     </div>

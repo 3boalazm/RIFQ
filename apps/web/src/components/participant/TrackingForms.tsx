@@ -138,7 +138,13 @@ function Scale({
       <legend className="text-small font-medium text-ink">{label}</legend>
       {variant === "dial" ? <Dial min={min} max={max} value={value} /> : null}
       <div
-        className={`mt-3 ${variant === "faces" ? "grid grid-cols-5 gap-2" : "flex flex-wrap gap-2"}`}
+        className={`mt-3 ${
+          variant === "faces"
+            ? "grid grid-cols-5 gap-2"
+            : variant === "dial"
+              ? "grid grid-cols-6 gap-2"
+              : "flex flex-wrap gap-2"
+        }`}
       >
         {values.map((v, i) => (
           <label
@@ -147,7 +153,7 @@ function Scale({
               variant === "faces"
                 ? `${chip(value === v)} min-h-[64px] flex-col gap-1 rounded-xl px-2`
                 : variant === "dial"
-                  ? `${chip(value === v)} min-w-[44px] px-0`
+                  ? `${chip(value === v)} min-w-0 px-0`
                   : chip(value === v)
             }
           >

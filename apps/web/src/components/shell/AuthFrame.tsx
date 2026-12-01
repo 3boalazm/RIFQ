@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FillImage } from "@/components/ui/FillImage";
 import Link from "next/link";
 import { ReviewBanner } from "@/components/shell/ReviewBanner";
 import { t } from "@/lib/copy";
@@ -17,7 +17,7 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col gap-8 py-2 lg:py-6">
           <Link
             href="/"
-            className="flex items-center gap-2 self-start font-display text-h3 font-bold text-ink"
+            className="flex min-h-[44px] items-center gap-2 self-start font-display text-h3 font-bold text-ink"
           >
             <span aria-hidden="true" className="orb-primary inline-block h-8 w-8 rounded-pill" />
             {t("app.title")}
@@ -30,13 +30,9 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
           aria-hidden="true"
           className="relative hidden min-h-[560px] overflow-hidden rounded-xl bg-surface2 lg:block"
         >
-          <Image
+          <FillImage
             src="/images/hero-dawn.webp"
-            alt=""
-            fill
             priority
-            unoptimized
-            sizes="50vw"
             className="object-cover [[data-theme=dark]_&]:brightness-[.45] [[data-theme=oled]_&]:brightness-[.4]"
           />
           <div className="glass absolute inset-x-6 bottom-6 flex items-center gap-4 rounded-xl p-6 shadow-1">

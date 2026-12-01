@@ -262,7 +262,8 @@ function ProfileCard({ result }: { result: ParticipantResult }) {
 /** «خطة التعافي»: phases and items from the pinned version, grouped as `planPhases` says. */
 function PlanCard({ result }: { result: ParticipantResult }) {
   if (result.pathwayState !== "SELF_GUIDED") return null;
-  const plan: PlanPhase[] = result.plan ?? [];
+  // A phase the version leaves without items for this profile is not drawn as a bare heading.
+  const plan: PlanPhase[] = (result.plan ?? []).filter((phase) => phase.items.length > 0);
   return (
     <Card data-testid="participant-plan">
       <h2 className="font-display text-h2 font-semibold">{t("result.plan.title")}</h2>
@@ -295,6 +296,15 @@ function PlanCard({ result }: { result: ParticipantResult }) {
           ))}
         </ol>
       )}
+      {plan.length > 0 ? (
+        <Link
+          href="/participant/plan"
+          className="mt-5 inline-flex min-h-[48px] items-center rounded-pill bg-primary px-6 font-semibold text-onPrimary"
+          data-testid="open-plan"
+        >
+          {t("plan.open")}
+        </Link>
+      ) : null}
     </Card>
   );
 }

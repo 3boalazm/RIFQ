@@ -290,6 +290,50 @@ export function participantResultFor(
   };
 }
 
+const countProgress = (
+  items: { status: Schemas["PlanItemStatus"] }[],
+): Schemas["PlanProgress"] => ({
+  total: items.length,
+  done: items.filter((item) => item.status === "done").length,
+  skipped: items.filter((item) => item.status === "skipped").length,
+  pending: items.filter((item) => item.status === "pending").length,
+});
+
+/**
+ * The current plan with statuses (getCurrentPlan, 0.16.0-draft): the same phases, order and wording
+ * as `plan` in the self-guided result of the same attempt, plus `itemIndex`, `status` and
+ * `updatedAt`. Never an item `source`: it can name a rule.
+ */
+export function participantPlanFor(
+  attempt: MockParticipantAttempt,
+  store: ParticipantStore,
+): Schemas["ParticipantPlan"] {
+  const plan = attempt.evaluation?.plan;
+  if (!plan || !attempt.submittedAt) throw new Error("participantPlanFor: attempt has no plan");
+  const saved = store.planStatuses?.[attempt.attemptId] ?? {};
+  const phases = plan.map((phase) => {
+    const items = phase.items.map((item, itemIndex) => {
+      const row = saved[`${phase.phase}:${itemIndex}`];
+      return {
+        phase: phase.phase,
+        itemIndex,
+        text: item.text,
+        status: row?.status ?? ("pending" as const),
+        updatedAt: row?.updatedAt ?? attempt.submittedAt!,
+      };
+    });
+    return { phase: phase.phase, title: phase.title, items, progress: countProgress(items) };
+  });
+  return {
+    attemptId: attempt.attemptId,
+    assessmentVersionId: attempt.assessmentVersionId,
+    submittedAt: attempt.submittedAt,
+    approvalStatus: "experimental",
+    phases,
+    progress: countProgress(phases.flatMap((phase) => phase.items)),
+  };
+}
+
 export interface MockSubjectPathway {
   activatingAttemptId: string;
   assessmentVersionId: string;
@@ -298,15 +342,23 @@ export interface MockSubjectPathway {
   referralRules: MatchedRule[];
 }
 
+/** One plan item's status, keyed `${phase}:${itemIndex}` under its attempt (0.16.0-draft). */
+export type MockPlanStatuses = Record<
+  string,
+  { status: Schemas["PlanItemStatus"]; updatedAt: string }
+>;
+
 export interface ParticipantStore {
   attempts: MockParticipantAttempt[];
+  /** Plan item statuses by attempt id. Absent rows are `pending` since the submit. */
+  planStatuses?: Record<string, MockPlanStatuses>;
   /** Subject-scoped, one-way activations; storage keeps only the chosen attempt and rule IDs. */
   pathways: Record<string, MockSubjectPathway>;
   nextAttempt: number;
 }
 
 export function createParticipantStore(): ParticipantStore {
-  return { attempts: [], pathways: {}, nextAttempt: 0 };
+  return { attempts: [], pathways: {}, nextAttempt: 0, planStatuses: {} };
 }
 
 /**
@@ -329,6 +381,8 @@ export function serializeParticipantStore(
 ): unknown {
   return {
     nextAttempt: store.nextAttempt,
+    // Statuses only (three words and a time): never an item text, which stays in the version.
+    planStatuses: store.planStatuses ?? {},
     // Results, labels and referral text are deliberately memory-only (D37). The mock persists
     // answers/attempt metadata to simulate server storage across reloads, then derives results again.
     attempts: store.attempts.map((attempt) => ({
@@ -359,9 +413,11 @@ export function hydrateParticipantStore(
       answers?: [string, AnswerValue][];
     })[];
     pathways?: Record<string, { attemptId: string; ruleIds: string[] }>;
+    planStatuses?: Record<string, MockPlanStatuses>;
   } | null;
   if (!parsed || !Array.isArray(parsed.attempts)) return null;
   const store = createParticipantStore();
+  store.planStatuses = parsed.planStatuses ?? {};
   store.nextAttempt = parsed.nextAttempt ?? parsed.attempts.length;
   // Never restore result/pathway copy from web storage; reconstruct it from mock answers.
   store.attempts = parsed.attempts.map((attempt) => {
@@ -524,6 +580,22 @@ export function createParticipantHandlers(
       (attempt) => attempt.attemptId === attemptId && attempt.subjectId === subjectId,
     );
   };
+
+  /** The subject's most recently submitted attempt (greatest submittedAt, ties by attempt id). */
+  const currentAttempt = (subjectId: string): MockParticipantAttempt | undefined =>
+    store.attempts
+      .filter(
+        (attempt) =>
+          attempt.subjectId === subjectId &&
+          attempt.status === "submitted" &&
+          attempt.submittedAt &&
+          attempt.evaluation,
+      )
+      .sort(
+        (a, b) =>
+          Date.parse(b.submittedAt ?? "") - Date.parse(a.submittedAt ?? "") ||
+          b.attemptId.localeCompare(a.attemptId),
+      )[0];
 
   const submittedResponse = (attempt: MockParticipantAttempt) => {
     if (ctx.actor()?.emailVerified) {
@@ -759,6 +831,79 @@ export function createParticipantHandlers(
         headers: NO_STORE,
       });
     }),
+
+    /**
+     * Recovery-plan progress (0.16.0-draft). Gates in the block's order: the common gate → 403
+     * EMAIL_VERIFICATION_REQUIRED → 400 (the write's body) → 404 attempt not the caller's (the
+     * write) → 409 PATHWAY_REFERRAL_ACTIVE → 409 PLAN_NOT_CURRENT (the write) → 404.
+     */
+    http.get(`${baseUrl}/assessment/plan`, async ({ request }) => {
+      await pause();
+      const denied = gate(request);
+      if (denied) return denied;
+      if (!ctx.actor()?.emailVerified)
+        return problemResponse(403, "email verification required", "EMAIL_VERIFICATION_REQUIRED");
+      const subjectId = ctx.actor()!.accountId;
+      if (store.pathways[subjectId])
+        return problemResponse(409, "referral active", "PATHWAY_REFERRAL_ACTIVE");
+      const current = currentAttempt(subjectId);
+      if (!current) return problemResponse(404, "no submitted attempt");
+      if (!current.evaluation?.plan)
+        return problemResponse(409, "referral active", "PATHWAY_REFERRAL_ACTIVE");
+      return HttpResponse.json(participantPlanFor(current, store), { headers: NO_STORE });
+    }),
+
+    http.put(
+      `${baseUrl}/assessment/attempts/:attemptId/plan/items/:phase/:itemIndex`,
+      async ({ request, params }) => {
+        await pause();
+        const denied = gate(request);
+        if (denied) return denied;
+        if (!ctx.actor()?.emailVerified)
+          return problemResponse(403, "email verification required", "EMAIL_VERIFICATION_REQUIRED");
+        const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+        const status = body?.status;
+        if (
+          !body ||
+          typeof body !== "object" ||
+          Array.isArray(body) ||
+          Object.keys(body).some((key) => key !== "status") ||
+          (status !== "pending" && status !== "done" && status !== "skipped")
+        ) {
+          // Fields named, values never echoed.
+          return problemResponse(400, "request validation failed", undefined, ["/status"]);
+        }
+        const attempt = own(String(params.attemptId));
+        if (!attempt) return problemResponse(404, "attempt");
+        const subjectId = ctx.actor()!.accountId;
+        if (store.pathways[subjectId])
+          return problemResponse(409, "referral active", "PATHWAY_REFERRAL_ACTIVE");
+        const current = currentAttempt(subjectId);
+        if (!current || current.attemptId !== attempt.attemptId)
+          return problemResponse(409, "plan is not the current one", "PLAN_NOT_CURRENT");
+        if (!current.evaluation?.plan)
+          return problemResponse(409, "referral active", "PATHWAY_REFERRAL_ACTIVE");
+        // A path parameter that is not an integer in range is the same 404 as a missing item.
+        const integer = (raw: unknown) =>
+          /^(0|[1-9][0-9]?)$/.test(String(raw)) ? Number(raw) : -1;
+        const phase = integer(params.phase);
+        const itemIndex = integer(params.itemIndex);
+        const plan = participantPlanFor(current, store);
+        const item = plan.phases
+          .find((candidate) => candidate.phase === phase)
+          ?.items.find((candidate) => candidate.itemIndex === itemIndex);
+        if (!item) return problemResponse(404, "plan item");
+        if (item.status !== status) {
+          const statuses = (store.planStatuses ??= {});
+          (statuses[current.attemptId] ??= {})[`${phase}:${itemIndex}`] = {
+            status,
+            updatedAt: new Date().toISOString(),
+          };
+          ctx.persist?.();
+        }
+        return HttpResponse.json(participantPlanFor(current, store), { headers: NO_STORE });
+      },
+    ),
 
     http.post(`${baseUrl}/assessment/reassessments`, async ({ request }) => {
       await pause();

@@ -5,6 +5,7 @@ import "./globals.css";
 import "@masaha/ui-tokens/fonts.css";
 import { DEMO_REVIEW_TITLE } from "@/lib/page-meta";
 import { MockProvider } from "@/components/shell/MockProvider";
+import { PwaRegister } from "@/components/shell/PwaRegister";
 import { API_MODE } from "@/lib/api";
 import { PARTICIPANT_SURFACE_ENABLED } from "@/lib/participant-flag";
 
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
   title: DEMO_REVIEW_TITLE,
   description: "",
   robots: { index: false, follow: false },
+  // The neutral orb (public/icons): the tab and the home-screen icon name nothing.
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -41,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-participant-surface={PARTICIPANT_SURFACE_ENABLED ? "on" : "off"}
     >
       <body className="min-h-dvh bg-bg font-ui text-ink antialiased">
+        <PwaRegister />
         <MockProvider>{children}</MockProvider>
       </body>
     </html>
