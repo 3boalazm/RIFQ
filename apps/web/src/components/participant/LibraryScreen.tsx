@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Me, components } from "@masaha/contracts";
-import { ParticipantShell } from "@/components/participant/ParticipantShell";
-import { SceneImage } from "@/components/participant/SceneImage";
-import { Card, ExperimentalBadge, Loading } from "@/components/ui/Fields";
+import { ICONS, ParticipantShell, icon } from "@/components/participant/ParticipantShell";
+import { PageHeader } from "@/components/participant/PageHeader";
+import { Card, Loading } from "@/components/ui/Fields";
 import { api } from "@/lib/api";
 import { libraryHalt, type LibraryHalt } from "@/lib/library-access";
 import { LibraryGuest, LibraryHaltView } from "@/components/participant/LibraryHalts";
@@ -37,15 +37,11 @@ export function LibraryScreen({ me }: { me: Me }) {
 
   return (
     <ParticipantShell me={me}>
-      <Card className="flex flex-col gap-3">
-        {/* Travel reference: an editorial landscape over the library title. */}
-        <SceneImage src="/images/library-peak.webp" className="h-44" />
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="font-display text-h2 font-bold text-ink">{t("library.title")}</h1>
-          <ExperimentalBadge label={t("common.experimental")} />
-        </div>
-        <p className="text-body text-ink2">{t("library.intro")}</p>
-      </Card>
+      <PageHeader
+        title={t("library.title")}
+        intro={t("library.intro")}
+        image="/images/library-peak.webp"
+      />
 
       {!me.emailVerified ? (
         <LibraryGuest />
@@ -63,34 +59,46 @@ export function LibraryScreen({ me }: { me: Me }) {
         </Card>
       ) : (
         <ul className="flex flex-col gap-3" data-testid="library-list">
-          {library.articles.map((article) => (
+          {library.articles.map((article, index) => (
             <li key={article.key}>
-              <Card className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-col gap-1">
+              {/* Travel / meditation-list references: a dotted index, the editorial title, the
+                  facts as quiet chips and a round action at the end. */}
+              <Card className="flex items-center gap-4 p-4 sm:p-5">
+                <span
+                  aria-hidden="true"
+                  className="hidden w-12 shrink-0 font-dots text-h1 font-black leading-none text-primary sm:block"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <h2 className="font-display text-h3 font-semibold text-ink">{article.title}</h2>
-                  <div className="flex flex-wrap items-center gap-3 text-small text-ink2">
-                    <span>
+                  <div className="flex flex-wrap items-center gap-2 text-caption text-ink2">
+                    <span className="rounded-pill bg-surface2 px-3 py-1">
                       {t("library.article.minutes", { minutes: String(article.readingMinutes) })}
                     </span>
-                    <span>
+                    <span className="rounded-pill bg-surface2 px-3 py-1">
                       {article.stage !== null
                         ? t("library.article.stage", { stage: String(article.stage) })
                         : t("library.article.allStages")}
                     </span>
                     {article.lastReadOn ? (
-                      <span>{t("library.article.lastRead", { date: article.lastReadOn })}</span>
+                      <span className="rounded-pill bg-primarySoft px-3 py-1 text-primary">
+                        {t("library.article.lastRead", { date: article.lastReadOn })}
+                      </span>
                     ) : null}
                   </div>
                 </div>
                 {article.available ? (
                   <Link
                     href={`/participant/library/${encodeURIComponent(article.key)}`}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-pill bg-primary px-5 py-2 text-small font-semibold text-onPrimary hover:opacity-95"
+                    className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-pill bg-ink px-4 text-small font-semibold text-bg hover:opacity-90 sm:px-5"
                   >
-                    {t("library.article.open")}
+                    <span className="hidden sm:inline">{t("library.article.open")}</span>
+                    <span className="sr-only sm:hidden">{t("library.article.open")}</span>
+                    {icon(ICONS.arrow, "h-5 w-5")}
                   </Link>
                 ) : (
-                  <span className="inline-flex min-h-[44px] items-center rounded-pill border border-line bg-surface2 px-4 py-2 text-small text-ink2">
+                  <span className="inline-flex min-h-[44px] shrink-0 items-center rounded-pill border border-line bg-surface2 px-4 text-caption text-ink2">
                     {t("library.article.awaiting")}
                   </span>
                 )}

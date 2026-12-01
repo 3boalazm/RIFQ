@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { SceneImage } from "@/components/participant/SceneImage";
+import { PageHeader } from "@/components/participant/PageHeader";
 import { useCallback, useEffect, useState } from "react";
 import type { Me, components } from "@masaha/contracts";
 import { BreathingTimer } from "@/app/participant/emergency/BreathingTimer";
 import { ParticipantShell } from "@/components/participant/ParticipantShell";
 import { Button } from "@/components/ui/Button";
-import { Card, ExperimentalBadge, Loading } from "@/components/ui/Fields";
+import { Card, Loading } from "@/components/ui/Fields";
 import { api, ApiError } from "@/lib/api";
 import { t } from "@/lib/copy";
 import { readDeviceReminder, saveDeviceReminder } from "@/lib/device-reminder";
@@ -146,18 +146,12 @@ export function EmergencyScreen({ me }: { me: Me }) {
 
   return (
     <ParticipantShell me={me}>
-      <Card>
-        <SceneImage
-          src="/images/emergency-orb.webp"
-          className="mx-auto mb-2 h-44 max-w-[176px]"
-          orb
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-h2 font-bold text-ink">{t("emergency.title")}</h1>
-          <ExperimentalBadge label={t("common.experimental")} />
-        </div>
-        <p className="mt-2 text-body text-ink2">{t("emergency.intro")}</p>
-      </Card>
+      <PageHeader
+        title={t("emergency.title")}
+        intro={t("emergency.intro")}
+        image="/images/emergency-orb.webp"
+        orb
+      />
       {loading ? (
         <Loading label={t("common.loading")} />
       ) : failed ? (
