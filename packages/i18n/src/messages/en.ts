@@ -54,6 +54,11 @@ export const en: Record<string, string> = {
   "mobile.stealth.neutralName":
     "Neutral identity is on: a neutral icon name and notification text with no details.",
   "mobile.mock": "Review build · mock data · experimental content, not approved",
+  "mobile.participant.start": "Start",
+  "mobile.participant.start.body":
+    "You start as a guest with no account, and register your email later to see the result.",
+  "mobile.participant.reminder.deviceOnly":
+    "This text stays on your device only and is never sent to the server. In this build it is erased when the app closes or when you sign out.",
 
   "app.title": "RIFQ",
   "review.banner": "Review build · mock data · experimental content, not approved",
