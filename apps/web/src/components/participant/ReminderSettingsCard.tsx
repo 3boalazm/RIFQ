@@ -5,6 +5,7 @@ import type { ReminderSettings } from "@masaha/contracts";
 import { api } from "@/lib/api";
 import { t } from "@/lib/copy";
 import { Card, Loading } from "@/components/ui/Fields";
+import { isSubscribed, pushDevice, subscribe, unsubscribe, type PushDevice } from "@/lib/push";
 
 /**
  * The two in-app reminder switches (ARENA-010, contract 0.13.0-draft /participant/reminder-settings,
@@ -89,6 +90,7 @@ export function ReminderSettingsCard() {
             disabled={saving}
             onToggle={() => void save({ ...settings, checkInReminder: !settings.checkInReminder })}
           />
+          <PushRow />
         </div>
       )}
 
@@ -144,6 +146,68 @@ function SwitchRow({
           aria-hidden="true"
         />
       </button>
+    </div>
+  );
+}
+
+type PushState = "hidden" | "off" | "on" | "denied" | "failed";
+
+/**
+ * «أرسلها كإشعار على هذا الجهاز» (contract 0.18.0-draft, D64). Shown only on a device that can
+ * receive pushes from this server (a real build with the offline worker and a server push key).
+ * The notification says only «لديك تذكير»; the switches above decide which reminders exist.
+ */
+function PushRow() {
+  const [device, setDevice] = useState<PushDevice | null>(null);
+  const [state, setState] = useState<PushState>("hidden");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void pushDevice()
+      .then(async (found) => {
+        if (!live || !found) return;
+        setDevice(found);
+        setState((await isSubscribed(found)) ? "on" : "off");
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (!device || state === "hidden") return null;
+  const toggle = async () => {
+    setBusy(true);
+    try {
+      if (state === "on") {
+        await unsubscribe(device);
+        setState("off");
+      } else {
+        setState((await subscribe(device)) === "subscribed" ? "on" : "denied");
+      }
+    } catch {
+      setState("failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div data-testid="reminder-push">
+      <SwitchRow
+        id="reminder-push-switch"
+        label={t("reminders.push.label")}
+        checked={state === "on"}
+        disabled={busy}
+        onToggle={() => void toggle()}
+      />
+      <p className="pb-2 text-caption text-ink3">
+        {state === "denied"
+          ? t("reminders.push.denied")
+          : state === "failed"
+            ? t("reminders.settings.error")
+            : t("reminders.push.hint")}
+      </p>
     </div>
   );
 }

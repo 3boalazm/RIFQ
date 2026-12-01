@@ -158,6 +158,35 @@ describe("tracking mock: behaviour", () => {
     expect((await call("POST", "/tracking/check-ins", checkIn({ occurredAt: at(-6 * 60_000) }))).body.code).toBe("OCCURRED_AT_OUT_OF_RANGE");
   });
 
+  it("check-in removal (0.18.0-draft): deletableUntil, 204 inside 24 h, CHECK_IN_LOCKED after", async () => {
+    clock = Date.parse("2026-11-25T09:00:00Z");
+    await call("PUT", "/tracking/settings", { timeZone: "Asia/Riyadh" });
+    clock = Date.parse("2026-11-28T09:00:00Z");
+    const kept = await call("POST", "/tracking/check-ins", checkIn());
+    const wrong = await call("POST", "/tracking/check-ins", checkIn({ craving: 9 }));
+    conforms("CheckIn", wrong.body);
+    expect(wrong.body.deletableUntil).toBe("2026-11-29T09:00:00.000Z");
+    const remove = (id: string) =>
+      fetch(`${ORIGIN}/api/tracking/check-ins/${id}`, {
+        method: "DELETE",
+        headers: { "x-masaha-csrf": CSRF },
+      });
+    const removed = await remove(wrong.body.checkInId);
+    expect(removed.status).toBe(204);
+    expect(removed.headers.get("cache-control")).toBe("no-store");
+    expect((await remove(wrong.body.checkInId)).status).toBe(404);
+    const list = await call("GET", "/tracking/check-ins?from=2026-11-01&to=2026-11-29");
+    expect(list.body.checkIns.map((c: { checkInId: string }) => c.checkInId)).toEqual([kept.body.checkInId]);
+    clock += 24 * 3_600_000;
+    const locked = await remove(kept.body.checkInId);
+    expect(locked.status).toBe(409);
+    conforms("CheckInLockedProblem", await locked.json());
+    // Without the CSRF header nothing is removed.
+    clock -= 60_000;
+    const noCsrf = await fetch(`${ORIGIN}/api/tracking/check-ins/${kept.body.checkInId}`, { method: "DELETE" });
+    expect(noCsrf.status).toBe(403);
+  });
+
   it("lapse, streak, delete inside 24 h, LAPSE_LOCKED after", async () => {
     clock = Date.parse("2026-11-25T09:00:00Z");
     await call("PUT", "/tracking/settings", { timeZone: "Asia/Riyadh" });

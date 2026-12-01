@@ -17,7 +17,7 @@ import { ReminderSettingsCard } from "@/components/participant/ReminderSettingsC
 import { ParticipantGate, ParticipantSurface } from "@/components/participant/ParticipantStates";
 import { Button } from "@/components/ui/Button";
 import { Card, Loading } from "@/components/ui/Fields";
-import { api } from "@/lib/api";
+import { ApiError, api } from "@/lib/api";
 import { t } from "@/lib/copy";
 import { useParticipantSession } from "@/lib/participant-session";
 import { TrackingOverview } from "@/components/participant/TrackingCharts";
@@ -242,6 +242,7 @@ function HistoryView({ settings, onStreak }: { settings: TrackingSettings; onStr
   const [confirming, setConfirming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [confirmingCheckIn, setConfirmingCheckIn] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const zone = settings.timeZone ?? "UTC";
@@ -259,6 +260,23 @@ function HistoryView({ settings, onStreak }: { settings: TrackingSettings; onStr
   useEffect(() => {
     load().catch(() => setError(t("common.error.generic")));
   }, [load]);
+
+  // 0.18.0-draft (D63): a check-in recorded by mistake can be removed for 24 h, then entered again.
+  const removeCheckIn = async (checkInId: string) => {
+    setError(null);
+    try {
+      await api.request(`/tracking/check-ins/${encodeURIComponent(checkInId)}`, { method: "DELETE" });
+      setConfirmingCheckIn(null);
+      await load();
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.isProblemCode("CHECK_IN_LOCKED")
+          ? t("tracking.checkin.locked")
+          : errorCopy(e),
+      );
+      setConfirmingCheckIn(null);
+    }
+  };
 
   const remove = async (lapseId: string) => {
     setError(null);
@@ -346,6 +364,36 @@ function HistoryView({ settings, onStreak }: { settings: TrackingSettings; onStr
                             {x.title}
                           </span>
                         ))}
+                        {c.deletableUntil && Date.now() < Date.parse(c.deletableUntil) ? (
+                          confirmingCheckIn === c.checkInId ? (
+                            <span className="flex w-full flex-wrap items-center gap-3">
+                              <span className="text-caption text-ink2">{t("tracking.checkin.delete.confirm")}</span>
+                              <button
+                                type="button"
+                                className="min-h-[44px] text-small font-semibold text-danger underline"
+                                onClick={() => void removeCheckIn(c.checkInId)}
+                              >
+                                {t("tracking.checkin.delete.yes")}
+                              </button>
+                              <button
+                                type="button"
+                                className="min-h-[44px] text-small text-ink2 underline"
+                                onClick={() => setConfirmingCheckIn(null)}
+                              >
+                                {t("tracking.lapse.delete.no")}
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="ms-auto min-h-[44px] text-caption font-medium text-ink2 underline"
+                              onClick={() => setConfirmingCheckIn(c.checkInId)}
+                              data-testid="history-checkin-delete"
+                            >
+                              {t("tracking.checkin.delete")}
+                            </button>
+                          )
+                        ) : null}
                       </li>
                     ))}
                 </ul>

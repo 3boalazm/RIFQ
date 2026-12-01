@@ -43,11 +43,24 @@ const invalid = (fields: string[]) =>
 
 export interface InsightStore {
   settings: Record<string, ReminderSettings>;
+  /** Web Push subscriptions by account (0.18.0-draft): endpoints only, newest last, at most 5. */
+  pushEndpoints?: Record<string, string[]>;
 }
 
 export function createInsightStore(): InsightStore {
-  return { settings: {} };
+  return { settings: {}, pushEndpoints: {} };
 }
+
+/**
+ * The mock's VAPID public key: a well-formed, fixed P-256 point (65 bytes, base64url). It signs
+ * nothing — the mock never sends a push — and only lets the client build a subscription.
+ */
+export const MOCK_PUSH_PUBLIC_KEY =
+  "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U";
+const PUSH_KEY = /^[A-Za-z0-9_-]{80,100}$/;
+const PUSH_AUTH = /^[A-Za-z0-9_-]{16,32}$/;
+const isEndpoint = (value: unknown): value is string =>
+  typeof value === "string" && value.length <= 1024 && /^https:\/\/\S+$/.test(value);
 
 export interface InsightsMockContext {
   baseUrl: string;
@@ -304,6 +317,66 @@ export function createInsightsHandlers(
   };
 
   return [
+    /** Push reminders (0.18.0-draft): the key, and the subscriptions keyed by endpoint. */
+    http.get(`${baseUrl}/participant/push/key`, async ({ request }) => {
+      await pause();
+      const g = gate(request, false);
+      if ("denied" in g) return g.denied;
+      return ok({ publicKey: MOCK_PUSH_PUBLIC_KEY });
+    }),
+
+    http.put(`${baseUrl}/participant/push/subscription`, async ({ request }) => {
+      await pause();
+      const value = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+      const g = gate(request, false);
+      if ("denied" in g) return g.denied;
+      const keys = value?.keys as Record<string, unknown> | undefined;
+      const bad: string[] = [];
+      if (!value || typeof value !== "object" || Array.isArray(value)) bad.push("/");
+      else {
+        if (Object.keys(value).some((k) => k !== "endpoint" && k !== "keys")) bad.push("/");
+        if (!isEndpoint(value.endpoint)) bad.push("/endpoint");
+        if (
+          !keys ||
+          typeof keys !== "object" ||
+          Object.keys(keys).some((k) => k !== "p256dh" && k !== "auth") ||
+          typeof keys.p256dh !== "string" ||
+          !PUSH_KEY.test(keys.p256dh) ||
+          typeof keys.auth !== "string" ||
+          !PUSH_AUTH.test(keys.auth)
+        )
+          bad.push("/keys");
+      }
+      if (bad.length) return invalid(bad);
+      const endpoints = ((store.pushEndpoints ??= {})[g.accountId] ??= []);
+      const endpoint = value!.endpoint as string;
+      const kept = endpoints.filter((known) => known !== endpoint);
+      kept.push(endpoint);
+      store.pushEndpoints[g.accountId] = kept.slice(-5);
+      return new HttpResponse(null, { status: 204, headers: NO_STORE });
+    }),
+
+    http.delete(`${baseUrl}/participant/push/subscription`, async ({ request }) => {
+      await pause();
+      const value = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+      // A device can always be removed: no consent gate (the block's rule).
+      const actor = ctx.actor();
+      if (!actor) return problem(401, "no session");
+      if (!ctx.csrfValid(request)) return problem(403, "csrf token missing", "PERMISSION_DENIED");
+      if (ctx.surfaceDisabled)
+        return problem(403, "participant surface disabled", "PARTICIPANT_SURFACE_DISABLED");
+      if (actor.roles.some((role) => (STAFF_ROLES as readonly string[]).includes(role)))
+        return problem(403, "staff account", "PARTICIPANT_ONLY");
+      if (!actor.emailVerified)
+        return problem(403, "email verification required", "EMAIL_VERIFICATION_REQUIRED");
+      if (!value || !isEndpoint(value.endpoint) || Object.keys(value).length !== 1)
+        return invalid(["/endpoint"]);
+      const endpoints = store.pushEndpoints?.[actor.accountId] ?? [];
+      if (store.pushEndpoints)
+        store.pushEndpoints[actor.accountId] = endpoints.filter((known) => known !== value.endpoint);
+      return new HttpResponse(null, { status: 204, headers: NO_STORE });
+    }),
+
     http.get(`${baseUrl}/insights`, async ({ request }) => {
       await pause();
       const g = gate(request, true);

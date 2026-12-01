@@ -1,5 +1,6 @@
 /*
  * RIFQ service worker (PWA). Deliberately small:
+ *  - it shows the content-free reminder notification (below) and nothing else on a push;
  *  - it caches NOTHING the server sends for a signed-in person: pages and every /api answer go to
  *    the network untouched (the API's answers are `no-store`, and stay that way);
  *  - when a page navigation fails because the device is offline, it answers with a small offline
@@ -62,6 +63,36 @@ self.addEventListener("activate", (event) => {
         Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))),
       )
       .then(() => self.clients.claim()),
+  );
+});
+
+/*
+ * Push reminders (contract 0.18.0-draft, D64). The server sends a push WITH NO PAYLOAD, and
+ * whatever arrives is ignored: the notification is always the same neutral text, so neither the
+ * push service nor a glance at the screen learns anything (design-guidelines §11). A tap opens the
+ * participant home, where the in-app reminder says the rest.
+ */
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    self.registration.showNotification("رِفق", {
+      body: "لديك تذكير",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: "rifq-reminder",
+      lang: "ar",
+      dir: "rtl",
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (open) return open.navigate("/participant").then((client) => (client || open).focus());
+      return self.clients.openWindow("/participant");
+    }),
   );
 });
 

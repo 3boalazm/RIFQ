@@ -58,7 +58,9 @@ export const en: Record<string, string> = {
   "mobile.participant.start.body":
     "You start as a guest with no account, and register your email later to see the result.",
   "mobile.participant.reminder.deviceOnly":
-    "This text stays on your device only and is never sent to the server. In this build it is erased when the app closes or when you sign out.",
+    "This text stays on your device only, in secure storage, and is never sent to the server. It is erased when you sign out.",
+  "mobile.participant.lock.optional":
+    "The PIN lock is optional for your account: turn it on if someone else uses this device.",
 
   "app.title": "RIFQ",
   "review.banner": "Review build · mock data · experimental content, not approved",

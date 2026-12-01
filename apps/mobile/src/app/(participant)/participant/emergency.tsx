@@ -55,7 +55,17 @@ export default function ParticipantEmergencyScreen() {
   const [zoneReady, setZoneReady] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [reminder, setReminder] = useState(() => readDeviceReminder(owner));
+  const [reminder, setReminder] = useState("");
+  // Read from the device's secure store once per identity (D62); nothing is read for another one.
+  useEffect(() => {
+    let live = true;
+    void readDeviceReminder(owner).then((text) => {
+      if (live) setReminder(text);
+    });
+    return () => {
+      live = false;
+    };
+  }, [owner]);
   const [reminderSaved, setReminderSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState<EmergencyTool | null>(null);
@@ -240,8 +250,7 @@ export default function ParticipantEmergencyScreen() {
                   label={t("emergency.reminder.save")}
                   testID="device-reminder-save"
                   onPress={() => {
-                    saveDeviceReminder(owner, reminder);
-                    setReminderSaved(true);
+                    void saveDeviceReminder(owner, reminder).then(() => setReminderSaved(true));
                   }}
                 />
                 {reminderSaved ? (

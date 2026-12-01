@@ -36,7 +36,9 @@ export const ar: Record<string, string> = {
   "mobile.participant.start": "ابدأ التجربة",
   "mobile.participant.start.body": "تبدأ زائراً بلا حساب، وتسجّل بريدك لاحقاً لعرض النتيجة.",
   "mobile.participant.reminder.deviceOnly":
-    "يبقى هذا النص على جهازك فقط ولا يُرسل إلى الخادم. في هذه النسخة يُمحى عند إغلاق التطبيق أو عند الخروج.",
+    "يبقى هذا النص على جهازك فقط، في التخزين الآمن، ولا يُرسل إلى الخادم. يُمحى عند الخروج من الحساب.",
+  "mobile.participant.lock.optional":
+    "القفل برمز اختياري لحسابك: فعّله إن كان غيرك يستخدم هذا الجهاز.",
 
   "app.title": "رِفق",
   "app.tagline": "مساحة هادئة وخطة واضحة",
@@ -573,6 +575,13 @@ export const ar: Record<string, string> = {
   "reminders.settings.intro": "تذكيرات داخل التطبيق فقط، ومقفولة حتى تفتحها.",
   "reminders.settings.risk": "تذكير قبل ساعتك الأكثر تكراراً بنصف ساعة",
   "reminders.settings.checkIn": "تذكير بالتسجيل اليومي من السادسة مساءً",
+  "reminders.push.label": "أرسلها كإشعار على هذا الجهاز",
+  "reminders.push.hint": "إشعار بلا تفاصيل: «لديك تذكير» فقط، ويفتح رِفق عند لمسه.",
+  "reminders.push.denied": "المتصفح لا يسمح بالإشعارات. فعّلها من إعدادات المتصفح ثم حاول مجدداً.",
+  "tracking.checkin.delete": "أزل هذا التسجيل",
+  "tracking.checkin.delete.confirm": "يُزال نهائياً، ويمكنك تسجيله من جديد.",
+  "tracking.checkin.delete.yes": "نعم، أزله",
+  "tracking.checkin.locked": "مرّ أكثر من 24 ساعة على هذا التسجيل، فلم تعد إزالته ممكنة.",
   "reminders.settings.saved": "تم حفظ الإعدادات.",
   "reminders.settings.error": "تعذّر حفظ الإعدادات.",
   "reminders.banner.title": "تذكير",

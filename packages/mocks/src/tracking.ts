@@ -36,6 +36,8 @@ export interface StoredCheckIn {
   craving: number;
   mood: number;
   triggerKeys: string[];
+  /** When the record was created (server time); absent on seeded demo history. */
+  recordedAt?: string;
 }
 export interface StoredLapse {
   lapseId: string;
@@ -189,6 +191,10 @@ export function createTrackingHandlers(store: TrackingStore, ctx: TrackingMockCo
       craving: row.craving,
       mood: row.mood,
       triggers: row.triggerKeys.map((key) => l.triggers.get(key)!),
+      // 0.18.0-draft: removable for 24 h from creation (server time); seeded history has none.
+      ...(row.recordedAt
+        ? { deletableUntil: new Date(Date.parse(row.recordedAt) + DAY_MS).toISOString() }
+        : {}),
     };
   };
 
@@ -332,9 +338,24 @@ export function createTrackingHandlers(store: TrackingStore, ctx: TrackingMockCo
         craving: input.craving as number,
         mood: input.mood as number,
         triggerKeys: keys as string[],
+        recordedAt: new Date(now()).toISOString(),
       };
       g.account.checkIns.push(row);
       return ok(checkInOut(row), 201);
+    }),
+
+    http.delete(`${baseUrl}/tracking/check-ins/:checkInId`, async ({ request, params }) => {
+      await pause();
+      const g = gate(request);
+      if ("denied" in g) return g.denied;
+      const index = g.account.checkIns.findIndex((c) => c.checkInId === params.checkInId);
+      if (index < 0) return problem(404, "not found: check-in");
+      const recordedAt = g.account.checkIns[index]!.recordedAt;
+      if (!recordedAt || now() >= Date.parse(recordedAt) + DAY_MS) {
+        return problem(409, "check-in can no longer be removed", "CHECK_IN_LOCKED");
+      }
+      g.account.checkIns.splice(index, 1);
+      return new HttpResponse(null, { status: 204, headers: NO_STORE });
     }),
 
     http.get(`${baseUrl}/tracking/lapses`, async ({ request }) => {

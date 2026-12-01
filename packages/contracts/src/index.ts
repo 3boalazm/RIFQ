@@ -116,7 +116,7 @@ export const PERMISSIONS: readonly Permission[] = [
 ];
 
 /** Contract version implemented by this package. Keep in sync with the OpenAPI `info.version`. */
-export const CONTRACT_VERSION = "0.17.0-draft";
+export const CONTRACT_VERSION = "0.18.0-draft";
 
 /** Error thrown for any non-2xx API response. Mirrors RFC 9457 problem details. */
 export class ApiError extends Error {

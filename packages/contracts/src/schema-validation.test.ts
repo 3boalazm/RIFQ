@@ -711,8 +711,9 @@ describe("contract 0.10.0-draft: daily tracking (ARENA-MASTER §006, D5)", () =>
       "recordCheckIn",
       "recordLapse",
       "deleteLapse",
+      "deleteCheckIn",
     ]);
-    expect(trackingOps.length).toBe(9);
+    expect(trackingOps.length).toBe(10);
     for (const op of trackingOps) {
       for (const [status, response] of Object.entries(op.responses ?? {})) {
         expect(
@@ -1967,5 +1968,81 @@ describe("0.17.0-draft: password reset and change (D61, ARENA-014)", () => {
     expect(block).toContain("resetPassword does not sign in");
     expect(block).toContain("Never\n  #   the code, the address in clear, or either password");
     expect(block).toContain("`Cache-Control: no-store`");
+  });
+});
+
+describe("0.18.0-draft: check-in removal and push reminders (D63, D64)", () => {
+  type Op = { operationId: string; responses: Record<string, unknown> };
+  const source = readFileSync(
+    path.join(__dirname, "..", "..", "..", "contracts", "openapi", "masaha-v0.yaml"),
+    "utf8",
+  );
+  const full = parse(source) as { paths: Record<string, Record<string, Op>> };
+  const json = (value: unknown) => JSON.stringify(value);
+  const problem = { type: "about:blank", title: "t", status: 409 };
+  const key = "B" + "A".repeat(86);
+  const checkIn = {
+    checkInId: "c1",
+    versionId: "assessment-v1",
+    occurredAt: "2026-12-01T09:00:00Z",
+    localDate: "2026-12-01",
+    craving: 3,
+    mood: 4,
+    triggers: [],
+  };
+
+  it("removes a check-in like a lapse, within 24 hours, with nothing to return", () => {
+    const remove = full.paths["/tracking/check-ins/{checkInId}"]!.delete!;
+    expect(remove.operationId).toBe("deleteCheckIn");
+    expect(Object.keys(remove.responses).sort()).toEqual(["204", "401", "403", "404", "409", "503"]);
+    expect(json(remove.responses["409"])).toContain("CheckInLockedProblem");
+    expect(validator("CheckInLockedProblem")({ ...problem, code: "CHECK_IN_LOCKED" })).toBe(true);
+    expect(validator("CheckInLockedProblem")({ ...problem, code: "LAPSE_LOCKED" })).toBe(false);
+  });
+
+  it("keeps a check-in without deletableUntil valid, so a server before 0.18 still conforms", () => {
+    expect(validator("CheckIn")(checkIn)).toBe(true);
+    expect(validator("CheckIn")({ ...checkIn, deletableUntil: "2026-12-02T09:00:00Z" })).toBe(true);
+    expect(validator("CheckIn")({ ...checkIn, deletableUntil: 86_400 })).toBe(false);
+  });
+
+  it("names the three push operations and their responses", () => {
+    const getKey = full.paths["/participant/push/key"]!.get!;
+    const subscribe = full.paths["/participant/push/subscription"]!.put!;
+    const unsubscribe = full.paths["/participant/push/subscription"]!.delete!;
+    expect(getKey.operationId).toBe("getPushKey");
+    expect(subscribe.operationId).toBe("putPushSubscription");
+    expect(unsubscribe.operationId).toBe("deletePushSubscription");
+    expect(Object.keys(subscribe.responses).sort()).toEqual(["204", "400", "401", "403", "409", "503"]);
+    // A device can always be removed: no consent gate on unsubscribe.
+    expect(Object.keys(unsubscribe.responses)).not.toContain("409");
+    expect(json(getKey.responses["503"])).toContain("PushUnavailableProblem");
+  });
+
+  it("accepts only an https endpoint and base64url keys, and nothing else", () => {
+    const subscription = {
+      endpoint: "https://push.example.invalid/abc",
+      keys: { p256dh: key, auth: "A".repeat(22) },
+    };
+    expect(validator("PushSubscriptionInput")(subscription)).toBe(true);
+    expect(validator("PushSubscriptionInput")({ ...subscription, endpoint: "http://push.example.invalid/abc" })).toBe(false);
+    expect(validator("PushSubscriptionInput")({ ...subscription, expirationTime: null })).toBe(false);
+    expect(validator("PushSubscriptionInput")({ ...subscription, keys: { p256dh: key } })).toBe(false);
+    expect(validator("PushSubscriptionRemoval")({ endpoint: subscription.endpoint })).toBe(true);
+    expect(validator("PushKey")({ publicKey: key })).toBe(true);
+    expect(validator("PushKey")({ publicKey: "short" })).toBe(false);
+    expect(validator("PushUnavailableProblem")({ ...problem, status: 503, code: "PUSH_UNAVAILABLE" })).toBe(true);
+  });
+
+  it("states that a push carries no content and that there are no email reminders", () => {
+    const block = source.slice(
+      source.indexOf("Push reminders (ARENA-016"),
+      source.indexOf("  /participant/push/key:"),
+    );
+    expect(block).toContain("WITH NO PAYLOAD");
+    expect(block).toContain("no topic word, no\n  #   reminder kind, no time, no count");
+    expect(block).toContain("nothing is sent while the subscribed account's pathway is REFERRAL_ACTIVE");
+    expect(block).toContain("No email reminders and no SMS (D64)");
+    expect(block).toContain("never logged, never returned by any operation, deleted with the\n  #   account");
   });
 });

@@ -96,6 +96,10 @@ test.describe("ARENA-007 — daily tracking", () => {
     await page.getByRole("button", { name: "احذف" }).click();
     await page.getByRole("button", { name: "نعم، احذف" }).click();
     await expect(page.getByTestId("history-lapse")).toHaveCount(0);
+    // A check-in inside 24 h can be removed too (0.18.0-draft, D63), after a confirmation.
+    await page.getByTestId("history-checkin-delete").click();
+    await page.getByRole("button", { name: "نعم، أزله" }).click();
+    await expect(page.getByTestId("history-checkin")).toHaveCount(0);
     await page.getByRole("tab", { name: "سلسلتك" }).click();
     await expect(streak.locator("dd").first()).toHaveText("1");
 

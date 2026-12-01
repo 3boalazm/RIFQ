@@ -8,6 +8,10 @@
  * (`@babel/runtime/helpers/...`) are not resolvable from that package under pnpm's strict layout,
  * so they are pinned to this app's own copy (a declared dependency).
  */
+// The participant surface is a build switch (EXPO_PUBLIC_PARTICIPANT_SURFACE, D62); the tests
+// exercise it, so this run is built with it on.
+process.env.EXPO_PUBLIC_PARTICIPANT_SURFACE = "on";
+
 module.exports = {
   preset: "jest-expo",
   moduleNameMapper: {
