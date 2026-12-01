@@ -6,6 +6,7 @@ import { deviceLock, useLock } from "@/lib/lock";
 import { useStore } from "@/lib/use-store";
 import { Button, Field, Heading, Screen, ProblemNotice } from "@/components/kit";
 import { endAccount, api } from "@/lib/api";
+import { entryRoute } from "@/lib/account";
 
 export default function LockScreen() {
   const { configured, obscured } = useLock();
@@ -54,7 +55,7 @@ export default function LockScreen() {
           setPin("");
           setConfirmation("");
           setFailed(!ok);
-          if (ok) router.replace(me.pendingConsents.length ? "/consents" : "/home");
+          if (ok) router.replace(entryRoute(me));
         }}
       />
       <Button

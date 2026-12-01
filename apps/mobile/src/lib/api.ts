@@ -1,12 +1,24 @@
 import { getState, setState, transitionAccount } from "./store";
 import { deviceLock } from "./lock";
+import { clearDeviceReminder } from "./device-reminder";
 import { createClient, CSRF_COOKIE, type FetchLike } from "@masaha/contracts";
 import { Platform } from "react-native";
 
-const baseUrl = process.env.EXPO_PUBLIC_API_URL ?? "/api";
+export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? "/api";
 const cookies = new Map<string, string>();
 
 let authSequence = 0;
+
+/**
+ * The operations that answer with a session (cookie + CSRF token): sign-in, invite acceptance, a
+ * guest participant session (D37) and the email verification, which rotates the session.
+ */
+const ISSUES_SESSION =
+  /\/(auth\/login|auth\/participant\/guest|auth\/participant\/verify|invites\/[^/]+\/accept)$/;
+/** Idempotent for a caller who already has a session: 200, nothing created, no new cookie. */
+const GUEST_SESSION = /\/auth\/participant\/guest$/;
+/** A 401 here is a wrong password, not a lost session: the current session is left as it was. */
+const SIGN_IN = /\/auth\/login$/;
 
 function saveIssuedCookies(response: Response) {
   const issued = new Map<string, string>();
@@ -28,8 +40,7 @@ function saveIssuedCookies(response: Response) {
 export const withSession: FetchLike = async (input, init) => {
   const { epoch } = getState();
   const native = Platform.OS !== "web";
-  const opensSession =
-    init?.method === "POST" && /\/(auth\/login|invites\/[^/]+\/accept)$/.test(input);
+  const opensSession = init?.method === "POST" && ISSUES_SESSION.test(input);
   const auth = opensSession ? ++authSequence : undefined;
   const current = () => epoch === getState().epoch && (auth === undefined || auth === authSequence);
   const headers = { ...init?.headers };
@@ -42,7 +53,7 @@ export const withSession: FetchLike = async (input, init) => {
     ...(native ? { credentials: "omit" } : {}),
   });
   if (!current()) throw new Error("Session changed");
-  if (getState().me && response.status === 401) {
+  if (getState().me && response.status === 401 && !SIGN_IN.test(input)) {
     endAccount();
   } else if (getState().me && response.status === 409 && !input.endsWith("/me")) {
     const problem = await response
@@ -68,7 +79,10 @@ export const withSession: FetchLike = async (input, init) => {
       const body = await response.text();
       if (response.ok) {
         if (!current()) throw new Error("Session changed");
-        if (native && opensSession) saveIssuedCookies(response);
+        // The guest operation answers 200 without a cookie when the caller's session is kept.
+        const keepsSession =
+          GUEST_SESSION.test(input) && response.status === 200 && cookies.size > 0;
+        if (native && opensSession && !keepsSession) saveIssuedCookies(response);
       }
       return body;
     },
@@ -86,10 +100,12 @@ export function csrfToken() {
 export function clearSession() {
   cookies.clear();
 }
-export const api = createClient({ baseUrl, fetch: withSession, csrfToken });
+export const api = createClient({ baseUrl: API_BASE_URL, fetch: withSession, csrfToken });
 
 export function endAccount() {
   clearSession();
   deviceLock.reset();
+  // The one thing kept on the device for a participant goes with the account (ADR-006).
+  clearDeviceReminder();
   transitionAccount(null);
 }

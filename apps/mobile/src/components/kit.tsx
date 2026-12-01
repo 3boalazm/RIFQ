@@ -23,15 +23,22 @@ export function Screen({
   children,
   testID,
   brand = true,
+  scrollKey,
 }: {
   children: ReactNode;
   testID?: string;
   brand?: boolean;
+  /** A new value starts the scroll at the top again (a new questionnaire step). */
+  scrollKey?: string | number;
 }) {
   const colors = useColors();
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} testID={testID}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        key={scrollKey}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         {brand ? <BrandBar /> : null}
         {children}
       </ScrollView>
@@ -176,10 +183,19 @@ export function Button({
   );
 }
 
-export function Card({ children, urgent }: { children: ReactNode; urgent?: boolean }) {
+export function Card({
+  children,
+  urgent,
+  testID,
+}: {
+  children: ReactNode;
+  urgent?: boolean;
+  testID?: string;
+}) {
   const colors = useColors();
   return (
     <View
+      testID={testID}
       style={[
         styles.card,
         styles.lifted,
@@ -243,17 +259,28 @@ export function Choice({
   selected,
   onPress,
   testID,
+  role = "radio",
+  disabled,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   testID?: string;
+  /** "checkbox" when several choices of the group may be selected together. */
+  role?: "radio" | "checkbox";
+  disabled?: boolean;
 }) {
   const colors = useColors();
   return (
     <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityRole={role}
+      accessibilityLabel={label}
+      accessibilityState={
+        role === "checkbox"
+          ? { checked: selected, disabled: Boolean(disabled) }
+          : { selected, disabled: Boolean(disabled) }
+      }
+      disabled={disabled}
       onPress={onPress}
       testID={testID}
       style={[
@@ -266,6 +293,99 @@ export function Choice({
     >
       <Text style={[type.body, styles.rtl, { color: colors.ink }]}>{label}</Text>
     </Pressable>
+  );
+}
+
+/**
+ * A whole-number scale as round targets (questionnaire scale items, craving 0–10, mood 1–5). The
+ * points carry their number only: any wording for the ends comes from the caller, i.e. the API.
+ */
+export function NumberScale({
+  label,
+  min,
+  max,
+  value,
+  onChange,
+  testID,
+}: {
+  label: string;
+  min: number;
+  max: number;
+  value: number | null;
+  onChange: (value: number) => void;
+  testID: string;
+}) {
+  const colors = useColors();
+  const points: number[] = [];
+  for (let point = min; point <= max; point += 1) points.push(point);
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.scale}>
+      {points.map((point) => {
+        const selected = value === point;
+        return (
+          <Pressable
+            key={point}
+            accessibilityRole="radio"
+            accessibilityLabel={String(point)}
+            accessibilityState={{ selected }}
+            onPress={() => onChange(point)}
+            testID={`${testID}-${point}`}
+            style={[
+              styles.scalePoint,
+              {
+                borderColor: selected ? colors.primary : colors.line,
+                backgroundColor: selected ? colors.primary : colors.surface2,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                type.body,
+                styles.buttonLabel,
+                { color: selected ? colors.onPrimary : colors.ink2 },
+              ]}
+            >
+              {point}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** A status line in a quiet box. Never red: red is kept for an urgent referral only. */
+export function Notice({
+  children,
+  tone = "info",
+  testID,
+}: {
+  children: ReactNode;
+  tone?: "info" | "attention" | "success";
+  testID?: string;
+}) {
+  const colors = useColors();
+  const color =
+    tone === "attention" ? colors.warning : tone === "success" ? colors.success : colors.ink2;
+  return (
+    <View
+      accessibilityRole={tone === "attention" ? "alert" : "text"}
+      accessibilityLiveRegion="polite"
+      style={[styles.notice, { backgroundColor: colors.surface2 }]}
+      testID={testID}
+    >
+      <Text style={[type.small, styles.rtl, { color }]}>{children}</Text>
+    </View>
+  );
+}
+
+/** «تجريبي» beside one unapproved item (AGENTS §4). */
+export function ExperimentalBadge({ testID }: { testID?: string }) {
+  const colors = useColors();
+  return (
+    <View style={[styles.badge, { borderColor: colors.warning }]} testID={testID}>
+      <Text style={[type.caption, { color: colors.warning }]}>{t("common.experimental")}</Text>
+    </View>
   );
 }
 
@@ -317,6 +437,24 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[3],
     justifyContent: "center",
+  },
+  scale: { flexDirection: "row", flexWrap: "wrap", gap: spacing[2] },
+  scalePoint: {
+    minWidth: TOUCH_TARGET,
+    minHeight: TOUCH_TARGET,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing[2],
+  },
+  notice: { borderRadius: radius.md, padding: spacing[3] },
+  badge: {
+    alignSelf: "flex-start",
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1],
   },
   center: { alignItems: "center", gap: spacing[2], paddingVertical: spacing[8] },
   row: { flexDirection: "row", gap: spacing[2], alignItems: "center" },

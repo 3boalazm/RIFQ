@@ -5,8 +5,10 @@ import { TextInput, Text } from "react-native";
 import { ApiError } from "@masaha/contracts";
 import { t } from "@/lib/copy";
 import { api } from "@/lib/api";
-import { transitionAccount } from "@/lib/store";
+import { getState, setState, transitionAccount } from "@/lib/store";
 import { deviceLock } from "@/lib/lock";
+import { entryRoute } from "@/lib/account";
+import { participantApi } from "@/lib/participant";
 import { useColors, type } from "@/lib/theme";
 import {
   Body,
@@ -22,6 +24,11 @@ import {
 /**
  * Login (same contract as the web). Unknown email and wrong password get the same message, so the
  * screen never reveals whether an account exists.
+ *
+ * Two ways in, two surfaces: a staff account signs in (or accepts its invite) and lands on the
+ * reviewer screens; «ابدأ التجربة» opens a guest participant session (D37) with no email and no
+ * password. A registered participant signs in with the same form and lands on the participant
+ * screens; a guest who signs in here keeps the answers (the server moves them to the account).
  */
 export default function LoginScreen() {
   const colors = useColors();
@@ -38,11 +45,34 @@ export default function LoginScreen() {
       const me = await api.auth.login(email, password);
       deviceLock.reset();
       transitionAccount(me);
-      router.replace(me.pendingConsents.length > 0 ? "/consents" : "/home");
+      router.replace(entryRoute(me));
     } catch (cause) {
       setError(
         cause instanceof ApiError && cause.status === 401
           ? t("login.failed")
+          : t("common.error.generic"),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const startGuest = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      // Idempotent: a caller who already holds a session gets that session back, nothing created.
+      const me = await participantApi.startGuestSession();
+      if (getState().me?.accountId === me.accountId) setState({ me });
+      else {
+        deviceLock.reset();
+        transitionAccount(me);
+      }
+      router.replace(entryRoute(me));
+    } catch (cause) {
+      setError(
+        cause instanceof ApiError && cause.isProblemCode("PARTICIPANT_SURFACE_DISABLED")
+          ? t("participant.unavailable.body")
           : t("common.error.generic"),
       );
     } finally {
@@ -100,6 +130,15 @@ export default function LoginScreen() {
           testID="login-submit"
           disabled={busy}
           onPress={() => void submit()}
+        />
+      </Card>
+      <Card>
+        <Body>{t("mobile.participant.start.body")}</Body>
+        <Button
+          label={t("mobile.participant.start")}
+          testID="start-guest"
+          disabled={busy}
+          onPress={() => void startGuest()}
         />
       </Card>
       <Button
